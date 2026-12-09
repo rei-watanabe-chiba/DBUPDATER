@@ -33,4 +33,7 @@ Excel(.xlsx)の表記ゆれを検索・一括置換して整理する、ブラ�
    - CI(GitHub Actions: `.github/workflows/test.yml`)でも push ごとに同じテストが動く。
 4. 動作確認は Playwright(`require('playwright')`、Chromium 導入済み)で行う。`setInputFiles` は日本語ファイル名だと読めない環境があるため、ASCII名のコピーを渡す(`make_mock.js` 参照)。
 5. 実データ・個人情報はコミットしない。testdata は架空データのみ。
-6. 開発ブランチは `claude/intelligent-goldberg-j0c1bk`。PR はユーザーが求めたときだけ作る。
+6. `main` を常に最新の正とする。作業ブランチは使い捨てで、PR はユーザーが求めたときだけ作る。
+   - 作業前: `git fetch --prune` して `origin/main` を取り込む。main に未マージのブランチがあれば先にユーザーへ報告する(`.claude/hooks/session-start.js` がセッション開始時に表示する)。
+   - 作業後: commit・push し、テストが通ったら `main` にマージして push し、作業ブランチ(ローカル・リモート)を削除する。
+   - ローカルとクラウドで同時に改修しない(特に `mock/` の画像は競合すると手で直せない)。
