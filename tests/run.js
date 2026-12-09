@@ -236,6 +236,12 @@ T('replace.bar-checkall', async t => {
 T('replace.disabled-states', async t => {
   await t.sec('r'); t.ok(await t.ev(() => $('#subGo').disabled), '未入力では実行不可'); await t.setRepl(8, '紙・', '紙・'); await t.p.click('#subAll'); await t.settle(150); t.ok(await t.ev(() => $('#subGo').disabled), '検索=置換なら実行不可');
 });
+T('replace.badge', async t => {
+  await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#subAll'); await t.settle(150); const cnt = () => t.p.textContent('#rCnt');
+  await t.ev(() => { S.rp.sel = new Set(); S.rp.manual = true; updateSel(true) }); await t.settle(150); t.eq(await cnt(), '', 'チェックが無ければバッジなし');
+  await t.p.click('#subAll'); await t.settle(150); const n = await t.ev(() => S.rp.effv.size); t.ok(n > 0, '選択あり'); t.eq(await cnt(), String(n), '実行できる項目数をバッジに表示');
+  await t.setRepl(8, '紙・', '紙・'); await t.p.click('#subAll'); await t.settle(150); t.ok(await t.ev(() => $('#subGo').disabled), '実行不可'); t.eq(await cnt(), '', '実行不可ならバッジなし(検索=置換)');
+});
 T('replace.col-pinned', async t => {
   await t.sec('r'); await t.p.click('[data-act=cols]'); await t.p.uncheck('#cvList input[data-c="8"]'); await t.sec('r'); await t.sec('q'); await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.settle(200); t.ok(await t.ev(() => !S.hidden.has(8)), '対象列は表示固定');
 });

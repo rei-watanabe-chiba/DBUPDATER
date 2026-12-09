@@ -1030,11 +1030,11 @@ function renderRP(relist=true){
   const tx=rp.unit==='text';
   $('#scopeB').innerHTML=`<b>${rp.scope==='all'?'全データ':'フィルター結果'}<i>⇄</i></b><span>${(rp.scope==='all'?tot:fn).toLocaleString()}行が対象</span>`;$('#scopeB').classList.toggle('on',rp.scope!=='all');$('#scopeB').title='クリックで対象行を切り替え(フィルター結果 / 全データ)';
   const ex=rp.unit==='expr';$('#unitB').innerHTML=`<b>${ex?'条件式':tx?'文字列':'項目'}<i>⇄</i></b><span>${ex?'条件式で値変更':tx?'文字列を部分置換':'項目を一括置換'}</span>`;$('#sr').classList.toggle('xm',ex);const ao=$('#rCol').querySelector('option[value="-1"]');if(ao)ao.disabled=ex;$('#subGo .xt b').textContent=ex?'変更を実行':'置換を実行';
-  $('#rCnt').textContent=ex?(rp.xres.size||''):'';if(ex){renderXState();return}
+  $('#rCnt').textContent=ex?(rp.selRows.size||''):'';if(ex){renderXState();return}
   $('#unitB').title='クリックで切替: 文字列を部分置換 → 項目を一括置換 → 条件式で値変更';
     $('#og').classList.toggle('hid',tx||rp.mode!=='fuzzy');$('#meth [data-m=fuzzy]').disabled=tx;
   $$('#meth button').forEach(b=>b.classList.toggle('on',b.dataset.m===rp.mode));
-  $('#rCnt').textContent=rp.rows.length||'';
+  $('#rCnt').textContent=rp.effv.size||'';
   const n=rp.effv.size,cells=effCells();
   $('#subSum').textContent='候補一覧';
   let b='';
