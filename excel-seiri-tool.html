@@ -752,9 +752,9 @@ sc.addEventListener('click',e=>{
     const rp=S.rp;
     if(h.x<G.k*BASE.cb){
       if(inRepl()){if(rp.cand.has(h.r)){rp.selRows.has(h.r)?rp.off.add(h.r):rp.off.delete(h.r);touch();updateSel(false)}return}
-      G.act=null;G.actI=-1;S.rsel.has(h.r)?S.rsel.delete(h.r):S.rsel.add(h.r);S.ranchor=h.r;draw();renderBars();renderInfo(true);return}
+      G.act=null;G.actI=-1;S.rsel.has(h.r)?S.rsel.delete(h.r):S.rsel.add(h.r);S.ranchor=h.r;rselChanged();return}
     selectRow(h,e);return}
-  if(h.t==='cell'){S.rsel=new Set();S.ranchor=null;G.act={r:h.r,c:h.c};G.actI=h.i;draw();renderInfo(true)}});
+  if(h.t==='cell'){const had=S.rsel.size>0;S.rsel=new Set();S.ranchor=null;G.act={r:h.r,c:h.c};G.actI=h.i;if(had&&S.pin&&!inRepl()){S.view=computeView();layout();G.actI=S.view.indexOf(h.r)}draw();renderInfo(true)}});
 sc.addEventListener('dblclick',e=>{
   if(!S.sh)return;const h=hit(e);
   if(h.t==='rs'){const c=h.c;S.colw[c]=fitWidth(c,true);renderHead();renderBars();return}
@@ -778,7 +778,9 @@ function selectRow(h,e){
   else if(e.ctrlKey||e.metaKey){S.rsel.has(r)?S.rsel.delete(r):S.rsel.add(r);S.ranchor=r}
   else if(S.rsel.size===1&&S.rsel.has(r)){S.rsel=new Set();S.ranchor=null}
   else{S.rsel=new Set([r]);S.ranchor=r}
-  draw();renderBars();renderInfo(true)}
+  rselChanged()}
+/* 行選択が変わったとき: 先頭表示中は並べ直す(一括変更中は updateSel が行う) */
+function rselChanged(){if(S.pin&&!inRepl()){S.view=computeView();layout()}draw();renderBars();renderInfo(true)}
 function ensureVisible(i,j){
   const top=i*G.rh,bot=top+G.rh,vh=G.vh-G.hh;
   if(top<sc.scrollTop)sc.scrollTop=top;else if(bot>sc.scrollTop+vh)sc.scrollTop=bot-vh;
@@ -797,7 +799,7 @@ sc.addEventListener('keydown',e=>{
   if(mod&&e.key.toLowerCase()==='c'&&S.rsel.size){e.preventDefault();const rows=S.view.filter(r=>S.rsel.has(r));copyText(rows.map(r=>G.vis.map(c=>S.sh.grid[r][c].replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n'));toast(rows.length+'行をコピーしました');return}
   if(mod&&e.key.toLowerCase()==='c'&&G.act){e.preventDefault();copyText(S.sh.grid[G.act.r][G.act.c]);toast('セルをコピーしました');return}
   if(mod||e.altKey)return;
-  if(e.key==='Escape'&&S.rsel.size){S.rsel=new Set();S.ranchor=null;draw();renderBars();renderInfo(true);return}
+  if(e.key==='Escape'&&S.rsel.size){S.rsel=new Set();S.ranchor=null;rselChanged();return}
   const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
   if(m){e.preventDefault();moveAct(m[0],m[1]);return}
   if((e.key==='Enter'||e.key==='F2')&&G.act&&G.actI>=0){e.preventDefault();const j=G.vis.indexOf(G.act.c);if(j>=0&&!S.sh.fcells.has(KEY(G.act.r,G.act.c)))startEdit(G.actI,j)}});
@@ -915,7 +917,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.bar button[data
   else if(a==='pin'){S.pin=!S.pin;reorderView()}});
 function selRows(on){
   if(inRepl()){const rp=S.rp;if(on)rp.off=new Set();else rp.off=new Set(rp.cand);touch();updateSel(false);return}
-  G.act=null;G.actI=-1;S.rsel=on?new Set(S.view):new Set();S.ranchor=null;draw();renderBars();renderInfo(true)}
+  G.act=null;G.actI=-1;S.rsel=on?new Set(S.view):new Set();S.ranchor=null;rselChanged()}
 function reorderView(){S.view=computeView();S.toTop=1;renderBody();renderBars()}
 
 /* ============ フィルタータブ ============ */
