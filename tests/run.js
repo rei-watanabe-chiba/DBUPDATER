@@ -381,6 +381,11 @@ T('ui.responsive', async t => {
 T('ui.hint-tooltips', async t => {
   const n = await t.ev(() => [...document.querySelectorAll('#tbar1 button')].filter(b => !b.textContent.trim() && !b.title && !b.getAttribute('aria-label')).length); t.eq(n, 0, 'アイコンのみのボタンに説明がある');
 });
+T('ui.rail-icon-only', async t => {
+  const r = await t.ev(() => [...document.querySelectorAll('#rail button')].map(b => ({ txt: [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(''), tip: b.title, al: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), w: Math.round(b.getBoundingClientRect().width) })));
+  t.eq(r.length, 4, 'ボタン数'); t.ok(r.every(x => x.txt === '' && x.svg && x.tip && x.al), '左メニューはアイコンのみ(説明はツールチップ/aria-label)'); t.eq(r.map(x => x.tip.replace('Excelファイルを', '')).slice(1), ['フィルター', '一括変更', '出力']);
+  t.ok(await t.ev(() => ![...document.querySelectorAll('#rail .ri svg path')].some(p => p.getAttribute('d') === P.repl)), '一括変更のアイコンは切り替えマーク(⇄)と別');
+});
 T('ui.sheet-select', async t => {
   t.eq(await t.ev(() => $('#sheetSel').style.display), 'none', '1シートでは選択欄を隠す');
 });
