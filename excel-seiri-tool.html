@@ -36,7 +36,7 @@ svg.i{flex:none;vertical-align:middle}
 #rail{width:calc(44px*var(--uh));flex:none;background:#f7f9fb;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:calc(4px*var(--uv));padding:calc(8px*var(--uv)) 0;min-height:0;position:relative;z-index:40}
 #rail button{position:relative;width:calc(36px*var(--uh));height:calc(36px*var(--uv));padding:0;border:0;border-radius:8px;background:none;color:var(--sub);display:flex;align-items:center;justify-content:center}
 /* ラベルはホバー/キーボードフォーカスで右に表示(ツールチップ代わり) */
-#rail .rl{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);background:#1f2933;color:#fff;font-size:calc(12px*var(--uf));font-weight:700;line-height:1.2;white-space:nowrap;padding:calc(5px*var(--uv)) calc(10px*var(--uh));border-radius:6px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#rail .rl{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);background:#1f2933;color:#fff;font-size:calc(12px*var(--uf));font-weight:700;line-height:1.2;white-space:nowrap;padding:calc(5px*var(--uv)) calc(10px*var(--uh));border-radius:6px;opacity:0;visibility:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;caret-color:transparent;transition:opacity .12s;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 #rail .rl::before{content:"";position:absolute;left:-4px;top:50%;margin-top:-4px;border:4px solid transparent;border-left:0;border-right-color:#1f2933}
 #rail button:hover .rl,#rail button:focus-visible .rl{opacity:1;visibility:visible}
 #rail button:hover{background:var(--tint)}
