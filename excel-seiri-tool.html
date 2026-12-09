@@ -563,11 +563,13 @@ function computeFilter(){
   if(!preds.length){S.frows=sh.all;S.fset=new Set();return}
   const out=[];for(const r of sh.all){let ok=true;for(const p of preds)if(!p(r)){ok=false;break}if(ok)out.push(r)}
   S.frows=out;S.fset=new Set(out)}
+/* チェックされた行: 一括変更では置換対象、それ以外(フィルター等)では選択行。上部バーの「選択」「全選択」「全解除」の対象 */
+const checkedRows=()=>inRepl()?S.rp.selRows:S.rsel;
 function computeView(){
   const sh=S.sh;let out=(S.filterOn&&S.npred)?S.frows.slice():sh.all.slice();
   if(S.sort){const{c,dir}=S.sort,g=sh.grid;const num=out.every(r=>g[r][c]===''||isFinite(Number(g[r][c])));
     out.sort((x,y)=>{const a=g[x][c],b=g[y][c];let d;if(num)d=(a===''?Infinity:+a)-(b===''?Infinity:+b);else d=a.localeCompare(b,'ja');return(d||x-y)*dir})}
-  if(S.pin&&S.rp.selRows.size){const a=[],b=[];for(const r of out)(S.rp.selRows.has(r)?a:b).push(r);out=a.concat(b)}
+  const ck=checkedRows();if(S.pin&&ck.size){const a=[],b=[];for(const r of out)(ck.has(r)?a:b).push(r);out=a.concat(b)}
   return out}
 function refreshView(){
   if(!S.sh)return;computeFilter();S.view=computeView();
@@ -895,9 +897,9 @@ const SLOTMAX=8,nSlots=()=>Math.max(1,Math.min(S.ns,SLOTMAX,S.sh?S.sh.ncols:SLOT
 function renderBars(){
   $$('#rail button[data-sec]').forEach(b=>b.disabled=!S.sh);
   if(!S.sh){$('#saveX').disabled=true;$('#logOut').disabled=true;return}
-  const sh=S.sh,rp=S.rp,rep=inRepl(),nsel=rp.selRows.size,fon=S.filterOn&&S.npred>0;
+  const sh=S.sh,rp=S.rp,rep=inRepl(),nsel=checkedRows().size,fon=S.filterOn&&S.npred>0;
   const fb=tbtn('filter',S.filterOn?P.funnel:P.funnelOff,S.filterOn?'有効':'解除',{on:fon,dis:!S.npred,title:S.npred?(S.filterOn?'クリックで解除(全データを表示)':'クリックで有効に戻す(絞り込み結果のみ表示)'):'フィルタータブで条件を追加してください'});
-  const pb=tbtn('pin',S.pin?P.back:P.top,'選択',{on:S.pin,dis:!nsel&&!S.pin,title:S.pin?'先頭表示を戻す':'選択行を先頭へ(一括変更で選択した行を先頭にまとめて表示)'});
+  const pb=tbtn('pin',S.pin?P.back:P.top,'選択',{on:S.pin,dis:!nsel&&!S.pin,title:S.pin?'先頭表示を戻す':'選択行を先頭へ(チェックした行を先頭にまとめて表示)'});
   const rb=tbtn('cols',P.col,`表示 ${vcount()}/${sh.ncols}`,{on:$('#cvm').classList.contains('on'),title:'表示する列を選択(表示の初期化もここから)'});
   const nrow=S.view.length,allOn=rep?rp.cand.size>0&&rp.cand.size===nsel:nrow>0&&S.rsel.size>=nrow;
   $('#tbar1').innerHTML=undoRedoHtml()+'<span class="sepv"></span>'+fb+rb+pb+'<span class="sp1"></span>'+tbtn('selall','','全選択',{dis:!nrow||allOn,title:rep?'候補の行をすべて置換対象にする':'表示中の行をすべて選択'})+tbtn('selnone','','全解除',{dis:rep?!nsel:!S.rsel.size,title:rep?'置換対象をすべて外す':'行の選択をすべて解除'});
@@ -1246,7 +1248,7 @@ $('#rail button[data-sec="o"] .ri').innerHTML=IC(RIC.out,'currentColor',20);
 function syncRail(){const hid=$('#sb').classList.contains('hid');$$('#rail button[data-sec]').forEach(b=>b.classList.toggle('on',!hid&&b.dataset.sec===sbSec))}
 function setSbHid(on){$('#sb').classList.toggle('hid',on);try{localStorage.setItem('dbu.sbc',on?'1':'0')}catch(_){}syncRail();if(S.sh)onResize()}
 function showSec(sec){sbSec=sec;$('#sq').classList.toggle('on',sec==='q');$('#sr').classList.toggle('on',sec==='r');$('#so').classList.toggle('on',sec==='o');
-  if(S.sh){if(inRepl())S.hidden.delete(fixedCol());renderTable();renderBars()}}
+  if(S.sh){if(inRepl())S.hidden.delete(fixedCol());S.view=computeView();renderTable();renderBars()}}
 $('#rOpen').onclick=()=>$('#file').click();
 (()=>{const rz=$('#rz');let raf=0;
   const setW=w=>{sbPx=Math.max(sbMin(),Math.min(sbMax(),Math.round(w)));applySbw();if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(S.sh)onResize()})};

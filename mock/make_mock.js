@@ -24,7 +24,7 @@ const STEPS = [
     run: async p => { await p.setInputFiles('#file', globalThis.XLSX); await p.waitForFunction(() => S.sh); } },
   { screen: 'filter', id: 'filter-2', title: '条件を追加して絞り込み', note: '「＋ 条件を追加」→列「分類」・検索文字列「洋」。ボタンは「有効」表示。',
     run: async p => { await p.click('#addCard'); await p.selectOption('#cards select[data-k=col]', '2'); await p.fill('#cards input[data-k=text]', '洋'); await p.waitForTimeout(500); } },
-  { screen: 'filter', id: 'filter-3', title: '行をチェックで選択 / 全選択', note: '行頭のチェックで選択。「全選択」で表示中の全行を選択、「全解除」で解除。',
+  { screen: 'filter', id: 'filter-3', title: '行をチェックで選択 / 全選択', note: '行頭のチェックで選択。「全選択」で表示中の全行を選択、「全解除」で解除。「選択」でチェックした行を先頭にまとめる(一括変更画面と同じ上部バー)。',
     tag: 'ボタンバー再構成 / チェックボックス常時表示',
     run: async p => { await p.click('#tbar1 [data-act=selall]'); await p.waitForTimeout(200); } },
   { screen: 'replace', id: 'replace-1', title: '一括変更: 対象列と置換内容を入力', note: '対象列「材質・技法」、検索「紙・」、置換「和紙・」。候補一覧が表示される。',
