@@ -1203,7 +1203,7 @@ const RIC={open:'M2 4.5h4l1.5 1.5H14v7H2z',out:'M8 2v8M4.5 7L8 10.5 11.5 7M3 13h
 $('#rOpen .ri').innerHTML=IC(RIC.open,'currentColor',20);
 $('#rail button[data-sec="q"] .ri').innerHTML=IC(P.funnel,'currentColor',20);
 $('#rail button[data-sec="r"] .ri').innerHTML=IC(P.repl,'currentColor',20);
-$('#rail button[data-sec="x"] .ri').innerHTML=IC('M3 5h6M6 2v6M9 12h5M3 12l3-3M6 12L3 9','currentColor',20);
+$('#rail button[data-sec="x"] .ri').innerHTML=IC('M6.5 14V5a2.5 2.5 0 0 1 4-2M4.5 7.5h5M9.5 9l4 5M13.5 9l-4 5','currentColor',20);
 $('#rail button[data-sec="o"] .ri').innerHTML=IC(RIC.out,'currentColor',20);
 function syncRail(){const hid=$('#sb').classList.contains('hid');$$('#rail button[data-sec]').forEach(b=>b.classList.toggle('on',!hid&&b.dataset.sec===sbSec))}
 function setSbHid(on){$('#sb').classList.toggle('hid',on);try{localStorage.setItem('dbu.sbc',on?'1':'0')}catch(_){}syncRail();if(S.sh)onResize()}
