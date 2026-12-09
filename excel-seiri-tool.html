@@ -22,6 +22,7 @@ button:disabled{cursor:default;color:#9aa5b1;background:#fff;border-color:#e5e9e
 button:disabled:hover{background:#fff}
 header select{padding:calc(3px*var(--uv)) calc(6px*var(--uh));border-radius:6px;border:1px solid var(--line)}
 .muted{color:var(--sub);font-size:calc(12px*var(--uf))}
+#tbar1 .muted,#tbar2 .muted{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #app{flex:1;min-height:0;display:flex;position:relative}
 #drop{position:absolute;inset:0 0 0 calc(58px*var(--uh));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:calc(12px*var(--uv));text-align:center;color:var(--sub);z-index:30;background:var(--bg)}
 #drop.hide{display:none}
@@ -37,10 +38,13 @@ svg.i{flex:none;vertical-align:middle}
 #rail button:hover{background:var(--tint)}
 #rail button.on{background:var(--acc2);color:var(--acc)}
 #rail button:disabled{opacity:.4;background:none}
-#rail hr{width:64%;border:0;border-top:1px solid var(--line);margin:calc(4px*var(--uv)) 0}
 #rail .cnt{position:absolute;top:1px;right:0;margin:0;font-size:10px;line-height:14px;padding:0 4px}
 #rail .cnt:empty{display:none}
-#sb.hid{display:none}
+#sb.hid,#sb.hid+#rz{display:none}
+#rz{position:relative;width:0;flex:none;z-index:6;cursor:col-resize}
+#rz::before{content:"";position:absolute;top:0;bottom:0;left:-5px;width:10px}
+#rz i{position:absolute;top:50%;left:-8px;width:16px;height:16px;margin-top:-8px;border:1px solid #b8c2cd;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10' fill='none' stroke='%2366727f' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2L1 5l2 3M7 2l2 3-2 3'/%3E%3C/svg%3E") center/10px 10px no-repeat;pointer-events:none}
+#rz:hover i,#rz.drag i{border-color:#8a97a5;background-color:#f0f1f3}
 .outb{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:calc(10px*var(--uv)) calc(12px*var(--uh))}
 .outb b{font-size:calc(13px*var(--uf))}
 .outb span{font-size:calc(12px*var(--uf));color:var(--sub);font-weight:400}
@@ -115,7 +119,7 @@ svg.i{flex:none;vertical-align:middle}
 .okbtn:hover{background:#9c6516}
 .sbar{display:flex;gap:calc(4px*var(--uh));align-items:center;margin:calc(12px*var(--uv)) 0 calc(6px*var(--uv))}
 .sbar b{font-size:calc(12px*var(--uf));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sbar button{flex:none;white-space:nowrap;padding-left:calc(8px*var(--uh));padding-right:calc(8px*var(--uh))}
+.sbar button{flex:none;white-space:nowrap;font-size:calc(12px*var(--uf));padding:calc(2px*var(--uv)) calc(8px*var(--uh))}
 #subBody{flex:1;min-height:calc(120px*var(--uv));overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .sr{display:flex;gap:calc(6px*var(--uh));align-items:center;padding:calc(6px*var(--uv)) calc(8px*var(--uh));border-bottom:1px solid #eceff3;cursor:pointer}
 .sr.sel{background:#eaf1ff}
@@ -140,7 +144,13 @@ svg.i{flex:none;vertical-align:middle}
 #mtabs .cnt2{background:#e5e9ee;border-radius:99px;font-size:calc(11px*var(--uf));padding:0 calc(7px*var(--uh));margin-left:calc(5px*var(--uh));color:var(--ink)}
 .wb{display:flex;gap:calc(4px*var(--uh));padding:0 calc(2px*var(--uh))}
 .wb button{width:calc(30px*var(--uh));height:calc(26px*var(--uv));padding:0;display:flex;align-items:center;justify-content:center;border-radius:6px}
-.wb button.on{border-color:var(--acc);background:var(--acc2)}
+.wb button.on{border-color:var(--acc);background:var(--acc2);color:var(--acc)}
+.wb button:disabled{opacity:.35;cursor:default}
+.wb button:disabled:hover{background:#fff}
+header .wb button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:#cbd5e1}
+header .wb button:hover{background:rgba(255,255,255,.18)}
+header .wb button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+header .wb{padding:0}
 .pane{flex:1;min-height:0;display:none;flex-direction:column;padding:calc(8px*var(--uv)) calc(12px*var(--uh));gap:calc(6px*var(--uv))}
 .pane.on{display:flex}
 .stp{display:inline-flex;align-items:center;border:1px solid #cfd6de;border-radius:6px;overflow:hidden;background:#fff}
@@ -233,6 +243,7 @@ svg.i{flex:none;vertical-align:middle}
   <span class="sp1"></span>
   <select id="sheetSel" style="display:none"></select>
   <input type="file" id="file" accept=".xlsx,.xlsm" hidden>
+  <div class="wb" id="wb" role="group" aria-label="画面サイズ"></div>
 </header>
 <div id="app">
   <div id="drop">
@@ -245,10 +256,8 @@ svg.i{flex:none;vertical-align:middle}
 
   <nav id="rail" aria-label="メニュー">
     <button type="button" id="rOpen" title="Excelファイルを開く" aria-label="ファイルを開く"><span class="ri"></span>開く</button>
-    <hr>
     <button type="button" data-sec="q" class="on" disabled><span class="ri"></span>フィルター<span class="cnt" id="qCnt"></span></button>
     <button type="button" data-sec="r" disabled><span class="ri"></span>一括変更<span class="cnt" id="rCnt"></span></button>
-    <hr>
     <button type="button" data-sec="o" disabled><span class="ri"></span>出力</button>
   </nav>
   <aside id="sb"><div id="sbi">
@@ -286,9 +295,10 @@ svg.i{flex:none;vertical-align:middle}
       <button type="button" id="logOut" class="outb" disabled><b>変更一覧出力</b><span>変更前後の一覧をCSVで保存</span></button>
     </div></div>
   </div></aside>
+  <div id="rz" title="ドラッグで幅を変更(ダブルクリックで初期の幅に戻す)" role="separator" aria-orientation="vertical"><i></i></div>
 
   <div id="mainw">
-    <div id="mtabs"><button class="t on" data-t="table">テーブル</button><button class="t" data-t="chg">変更一覧<span class="cnt2" id="chgCnt">0</span></button><span class="sp1"></span><div class="wb" id="tz"></div><span class="sepv"></span><div class="wb" id="wb"></div><span class="sepv"></span><div class="wb" id="ipb"><button id="ipt" title="情報パネルの表示切替(選択行の情報)" aria-label="情報パネルの表示切替"></button></div></div>
+    <div id="mtabs"><button class="t on" data-t="table">テーブル</button><button class="t" data-t="chg">変更一覧<span class="cnt2" id="chgCnt">0</span></button><span class="sp1"></span><div class="wb" id="tz"></div><span class="sepv"></span><div class="wb" id="ipb"><button id="ipt" title="情報パネルの表示切替(選択行の情報)" aria-label="情報パネルの表示切替"></button></div></div>
     <section class="pane on" id="p-table">
       <div class="bar" id="tbar1"></div>
       <div class="tw gw" id="tw"><div id="sc" tabindex="0"><div id="sizer"></div></div><canvas id="cv"></canvas><input type="text" id="ed" hidden></div>
@@ -574,7 +584,10 @@ let GW=46;const inRepl=()=>$('#sr').classList.contains('on');
    DPR(OS拡大率・ブラウザズーム)に合わせて物理ピクセルで描画し、線は物理1pxに揃える。 */
 const BASE={rh:27,hh:30,fs:13,pad:8,cb:24};
 const FONTF='"Yu Gothic UI","Meiryo UI","Hiragino Sans",sans-serif';
+let uiLv=1;
 const ZLV=[{k:.85,t:'小',f:11},{k:1,t:'標準',f:14},{k:1.25,t:'大',f:18}];
+/* テーブルの実倍率 = 画面サイズ(UI)の倍率 × テーブルの大中小。UI小のときテーブル小、UI大のときテーブル大は無効 */
+const tblK=()=>ZLV[G.lv].k*UIL[uiLv].t;
 const sc=$('#sc'),cv=$('#cv'),ed=$('#ed'),g2=cv.getContext('2d',{alpha:false});
 const G={k:1,dpr:1,rh:27,hh:30,fs:13,font:'',bfont:'',vis:[],cx:[],gw:46,W:0,vw:0,vh:0,hov:-1,hotRs:-1,act:null,actI:-1,ed:null,drag:null,skip:false,lv:1,raf:0,wc:new Map(),tc:new Map(),tip:''};
 G.lv=innerWidth<1280?0:innerWidth>=2200?2:1;
@@ -583,7 +596,7 @@ const snap=v=>Math.round(v*G.dpr)/G.dpr;
 const cw=j=>(j+1<G.vis.length?G.cx[j+1]:G.W)-G.cx[j];
 function layout(){
   if(!S.sh)return;
-  const d=window.devicePixelRatio||1,k0=G.k;G.dpr=d;G.k=ZLV[G.lv].k;const k=G.k;
+  const d=window.devicePixelRatio||1,k0=G.k;G.dpr=d;G.k=tblK();const k=G.k;
   G.rh=snap(BASE.rh*k);G.hh=snap(BASE.hh*k);G.fs=Math.round(BASE.fs*k*2)/2;
   G.font=`${G.fs}px ${FONTF}`;G.bfont='700 '+G.font;
   if(k!==k0||G.fontD!==d){G.wc.clear();G.tc.clear();G.fontD=d}
@@ -677,7 +690,9 @@ function updInfo(){
   if(!n){$('#pInfo').textContent='該当なし';return}
   const a=Math.min(n,Math.floor(sc.scrollTop/G.rh)+1),b=Math.min(n,Math.ceil((sc.scrollTop+sc.clientHeight-G.hh)/G.rh));
   $('#pInfo').textContent=`${a.toLocaleString()}–${Math.max(a,b).toLocaleString()} / ${n.toLocaleString()}行`}
-function updZoomUi(){$('#tz').innerHTML=ZLV.map((z,i)=>`<button data-z="${i}" class="${i===G.lv?'on':''}" style="font-size:${z.f}px" title="テーブルの表示サイズ:${z.t}" aria-label="テーブルの表示サイズ:${z.t}">A</button>`).join('')}
+const ZIC=['M6 8h4','','M6 8h4M8 6v4'].map(m=>`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4${m}"/></svg>`);
+function zoomBlocked(i){return (uiLv===0&&i===0)||(uiLv===2&&i===2)}
+function updZoomUi(){$('#tz').innerHTML=ZLV.map((z,i)=>`<button data-z="${i}" class="${i===G.lv?'on':''}"${zoomBlocked(i)?' disabled':''} title="テーブルの表示サイズ:${z.t}" aria-label="テーブルの表示サイズ:${z.t}">${ZIC[i]}</button>`).join('')}
 function setZoom(i){
   if(i===G.lv)return;
   const rows=S.sh?sc.scrollTop/G.rh:0,left=S.sh?sc.scrollLeft/G.k:0;
@@ -1006,7 +1021,7 @@ function renderRP(relist=true){
   $$('#meth button').forEach(b=>b.classList.toggle('on',b.dataset.m===rp.mode));
   $('#rCnt').textContent=rp.rows.length||'';
   const n=rp.effv.size,cells=effCells();
-  $('#subSum').textContent=rp.q===''&&rp.col<0?'検索文字列を入力するか、対象列を選択してください':rp.rows.length?`該当 ${rp.rows.length}値 / 選択${n}値・${cells.toLocaleString()}セル`:'該当なし';
+  $('#subSum').textContent='候補一覧';
   let b='';
   if(rp.done)b=`<div class="banner ok"><b>✓ ${rp.done.n}項目を置換</b><br>「変更一覧」で確認、「取り消し」で取消</div>`;
   $('#rBanner').innerHTML=b;
@@ -1197,6 +1212,13 @@ function setSbHid(on){$('#sb').classList.toggle('hid',on);try{localStorage.setIt
 function showSec(sec){sbSec=sec;$('#sq').classList.toggle('on',sec==='q');$('#sr').classList.toggle('on',sec==='r');$('#so').classList.toggle('on',sec==='o');
   if(S.sh){if(inRepl())S.hidden.delete(fixedCol());renderTable();renderBars()}}
 $('#rOpen').onclick=()=>$('#file').click();
+(()=>{const rz=$('#rz');let raf=0;
+  const setW=w=>{sbPx=Math.max(sbMin(),Math.min(sbMax(),Math.round(w)));applySbw();if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(S.sh)onResize()})};
+  rz.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();rz.setPointerCapture(e.pointerId);rz.classList.add('drag');const left=$('#sb').getBoundingClientRect().left;
+    const mv=ev=>setW(ev.clientX-left),up=()=>{rz.classList.remove('drag');rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up);rz.removeEventListener('pointercancel',up);try{localStorage.setItem('dbu.sbpx',String(sbPx))}catch(_){}};
+    rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up);rz.addEventListener('pointercancel',up)});
+  rz.addEventListener('dblclick',()=>{sbPx=null;try{localStorage.removeItem('dbu.sbpx')}catch(_){}applySbw();if(S.sh)onResize()});
+  addEventListener('resize',()=>{applySbw()});})();
 $('#rail').addEventListener('click',e=>{const b=e.target.closest('button[data-sec]');if(!b||b.disabled)return;const sec=b.dataset.sec;
   if(sec===sbSec&&!$('#sb').classList.contains('hid'))setSbHid(true);else{showSec(sec);setSbHid(false)}syncRail()});
 try{if(localStorage.getItem('dbu.sbc')==='1')$('#sb').classList.add('hid')}catch(_){}
@@ -1212,16 +1234,25 @@ document.addEventListener('keydown',e=>{
   if(!(e.ctrlKey||e.metaKey)||e.altKey||e.target.matches('input,textarea,select'))return;const k=e.key.toLowerCase();
   if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo()}});
 /* UIサイズ(小/標準/大): 文字・縦・横を別々の倍率で調整。大は縦を広げ横は抑える。サイドバー幅は横倍率に連動(ドラッグで個別調整も可) */
-const UIL=[{n:'小',f:.92,v:.88,h:.94},{n:'標準',f:1,v:1,h:1},{n:'大',f:1.12,v:1.35,h:1.06}];
-let uiLv=1;
+const UIL=[{n:'小',f:.92,v:.88,h:.94,t:.9},{n:'標準',f:1,v:1,h:1,t:1},{n:'大',f:1.12,v:1.35,h:1.06,t:1.15}];
 try{const v=localStorage.getItem('dbu.ui');if(v!==null&&UIL[+v])uiLv=+v}catch(e){}
-const uiIco=(l,on)=>{const c=on?'#1f6feb':'#5f5e5a',h=[8,11,14][l],t=(22-h)/2;return`<svg width="22" height="17" viewBox="0 0 28 22" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="${t}" width="16" height="${h}" rx="2"/><path d="M24 ${t+1}V${t+h-1}M21.5 ${t+3.5}L24 ${t+1}L26.5 ${t+3.5}M21.5 ${t+h-3.5}L24 ${t+h-1}L26.5 ${t+h-3.5}"/></svg>`};
+/* 左パネルの幅: 既定は340px×横倍率。ドラッグで変更可。下限はUIが崩れない幅(文字・横の倍率に応じて動的に決める) */
+const sbMin=()=>{const u=UIL[uiLv];return Math.round(280*Math.max(u.h,u.f))};
+const sbMax=()=>Math.max(sbMin()+40,Math.min(640,Math.round(innerWidth*.6)));
+const sbDef=()=>Math.round(340*UIL[uiLv].h);
+let sbPx=null;
+try{const v=parseInt(localStorage.getItem('dbu.sbpx'),10);if(v>0)sbPx=v}catch(e){}
+function curSbw(){return Math.max(sbMin(),Math.min(sbMax(),sbPx==null?sbDef():sbPx))}
+function applySbw(){document.documentElement.style.setProperty('--sbw',curSbw()+'px')}
 function applyUi(){
+  const rows=S.sh?sc.scrollTop/G.rh:0,left=S.sh?sc.scrollLeft/G.k:0;
+  if(zoomBlocked(G.lv)){G.lv=1;try{localStorage.setItem('dbu.zlv','1')}catch(_){}}
   const u=UIL[uiLv],st=document.documentElement.style;
   st.setProperty('--uf',u.f);st.setProperty('--uv',u.v);st.setProperty('--uh',u.h);
-  $('#wb').innerHTML=UIL.map((x,i)=>`<button data-u="${i}" class="${i===uiLv?'on':''}" title="UIサイズ:${x.n}" aria-label="UIサイズ:${x.n}">${uiIco(i,i===uiLv)}</button>`).join('');
-  st.setProperty('--sbw',Math.round(340*u.h)+'px');
-  if(S.sh)onResize()}
+  $('#wb').innerHTML=UIL.map((x,i)=>`<button data-u="${i}" class="${i===uiLv?'on':''}" title="UIサイズ:${x.n}" aria-label="UIサイズ:${x.n}"><span style="font-size:${[11,15,19][i]}px;font-weight:700;line-height:1">A</span></button>`).join('');
+  applySbw();
+  updZoomUi();
+  if(S.sh){onResize();sc.scrollTop=rows*G.rh;sc.scrollLeft=left*G.k;draw()}}
 $('#wb').onclick=e=>{const b=e.target.closest('button[data-u]');if(!b)return;uiLv=+b.dataset.u;try{localStorage.setItem('dbu.ui',String(uiLv))}catch(_){}applyUi()};
 applyUi();
 </script>
