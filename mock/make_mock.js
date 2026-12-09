@@ -19,6 +19,9 @@ const sel = (p, s) => p.evaluate(s);
 const STEPS = [
   { screen: 'open', id: 'open-1', title: 'ファイル未選択の状態', note: 'ドラッグ&ドロップまたはクリックでExcelを選ぶ。左メニューは無効。',
     run: async () => {} },
+  { screen: 'open', id: 'open-2', title: '冒頭画面でも左メニューのラベルが前面に出る', note: '「開く」にマウスを乗せると、ファイル入力画面の上にラベルが表示される。',
+    tag: '左メニューをアイコンレール+ホバーラベルに変更',
+    run: async p => { await p.hover('#rOpen'); await p.waitForTimeout(300); } },
   { screen: 'filter', id: 'filter-1', title: 'ファイル読込後: テーブル', note: '上部バー: 取り消し/やり直し(アイコン)→フィルター→表示列→選択、右端に全選択/全解除。行番号列に常時チェックボックス。',
     tag: 'ボタンバー再構成 / チェックボックス常時表示',
     run: async p => { await p.setInputFiles('#file', globalThis.XLSX); await p.waitForFunction(() => S.sh); } },

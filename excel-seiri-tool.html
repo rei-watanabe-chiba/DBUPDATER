@@ -24,7 +24,7 @@ header select{padding:calc(3px*var(--uv)) calc(6px*var(--uh));border-radius:6px;
 .muted{color:var(--sub);font-size:calc(12px*var(--uf))}
 #tbar1 .muted,#tbar2 .muted{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #app{flex:1;min-height:0;display:flex;position:relative}
-#drop{position:absolute;inset:0 0 0 calc(58px*var(--uh));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:calc(12px*var(--uv));text-align:center;color:var(--sub);z-index:30;background:var(--bg)}
+#drop{position:absolute;inset:0 0 0 calc(44px*var(--uh));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:calc(12px*var(--uv));text-align:center;color:var(--sub);z-index:30;background:var(--bg)}
 #drop.hide{display:none}
 #drop .box{cursor:pointer;border:3px dashed #aab4bf;border-radius:16px;padding:calc(46px*var(--uv)) calc(70px*var(--uh));background:#fff}
 #drop .box:hover{border-color:var(--acc)}
@@ -33,7 +33,7 @@ svg.i{flex:none;vertical-align:middle}
 /* ---- sidebar ---- */
 #sb{width:var(--sbw);flex:none;background:#fff;border-right:1px solid var(--line);min-height:0;overflow:hidden}
 #sbi{width:100%;height:100%;display:flex;flex-direction:column;min-height:0}
-#rail{width:calc(44px*var(--uh));flex:none;background:#f7f9fb;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:calc(4px*var(--uv));padding:calc(8px*var(--uv)) 0;min-height:0;position:relative;z-index:20}
+#rail{width:calc(44px*var(--uh));flex:none;background:#f7f9fb;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:calc(4px*var(--uv));padding:calc(8px*var(--uv)) 0;min-height:0;position:relative;z-index:40}
 #rail button{position:relative;width:calc(36px*var(--uh));height:calc(36px*var(--uv));padding:0;border:0;border-radius:8px;background:none;color:var(--sub);display:flex;align-items:center;justify-content:center}
 /* ラベルはホバー/キーボードフォーカスで右に表示(ツールチップ代わり) */
 #rail .rl{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);background:#1f2933;color:#fff;font-size:calc(12px*var(--uf));font-weight:700;line-height:1.2;white-space:nowrap;padding:calc(5px*var(--uv)) calc(10px*var(--uh));border-radius:6px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.18)}

@@ -392,6 +392,11 @@ T('ui.rail-hover-labels', async t => {
   const w = await t.ev(() => document.querySelector('#rail').getBoundingClientRect().width); t.ok(w <= 46, `レールが細い(${w}px)`);
   t.ok(await t.ev(() => ![...document.querySelectorAll('#rail .ri svg path')].some(p => p.getAttribute('d') === P.repl)), '一括変更のアイコンは切り替えマーク(⇄)と別');
 });
+T('ui.rail-over-dropzone', async t => {
+  const t2 = await open(t.browser, { file: false }); const r = await t2.ev(() => { const rail = document.querySelector('#rail').getBoundingClientRect(), dz = document.querySelector('#drop').getBoundingClientRect(); return { gap: Math.round(dz.left - rail.right), zr: +getComputedStyle(document.querySelector('#rail')).zIndex, zd: +getComputedStyle(document.querySelector('#drop')).zIndex } });
+  t2.ok(r.zr > r.zd, `冒頭のファイル入力画面よりレールを前面に(${r.zr}>${r.zd})`); t2.eq(r.gap, 0, '入力画面とレールの隙間');
+  await t2.p.hover('#rOpen'); await t2.settle(250); const top = await t2.ev(() => { const l = document.querySelector('#rOpen .rl'); l.style.pointerEvents = 'auto'; const b = l.getBoundingClientRect(), e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return e === l && getComputedStyle(l).visibility === 'visible' }); t2.ok(top, '冒頭画面でもホバーラベルが入力画面の前面に表示される'); await t2.ctx.close();
+});
 T('ui.sheet-select', async t => {
   t.eq(await t.ev(() => $('#sheetSel').style.display), 'none', '1シートでは選択欄を隠す');
 });
