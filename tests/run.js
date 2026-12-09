@@ -219,6 +219,14 @@ T('replace.item-fuzzy', async t => {
   await t.p.click('#subAll'); await t.settle(200); t.eq(await t.ev(() => S.rp.rep), 'キャンバス・油彩', '置換文字列は最多件数の値を自動入力'); await t.p.click('#subGo'); await t.settle(200);
   const g1 = await t.grid(); const sel = new Set(vals); const bad = g0.flatMap((r, i) => i ? [[i, r[8]]] : []).filter(([i, v]) => g1[i][8] !== (sel.has(v) ? 'キャンバス・油彩' : v)); t.eq(bad.length, 0, '選択した表記が全て統一される');
 });
+T('replace.item-fuzzy-top-selectable', async t => {
+  await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.p.click('#meth [data-m=fuzzy]'); await t.p.fill('#rQ', 'キャンバス・油彩'); await t.settle(600);
+  await t.p.click('#subBody .sr:nth-child(1)'); await t.settle(300);
+  t.ok(await t.ev(() => S.rp.selRows.size > 0), '置換後と同じ値の最上位候補でも対象行になる');
+  t.ok(await t.ev(() => $('#subGo').disabled), '変更されるセルがなければ実行できない');
+  await t.p.click('#subBody .sr:nth-child(2)'); await t.settle(300);
+  t.ok(await t.ev(() => !$('#subGo').disabled && S.rp.ncell === 2), '他の候補を足すと変更セルだけ数える');
+});
 T('replace.item-fuzzy-symbol-variants', async t => {
   const g0 = await t.grid(); await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.p.click('#meth [data-m=fuzzy]'); await t.p.fill('#rQ', '紙・墨'); await t.settle(600);
   const vals = await t.ev(() => S.rp.rows.map(x => x.v)); const want = [...new Set(g0.slice(1).map(r => r[8]).filter(v => v.normalize('NFKC').replace(/[\s・]/g, '') === '紙墨'))]; t.ok(want.length >= 2 && want.every(v => vals.includes(v)), `記号・空白違いが全て候補に出る(語順無視ON既定) 欠落=${want.filter(v => !vals.includes(v)).join('|')}`);
