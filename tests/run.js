@@ -32,7 +32,7 @@ const mk = p => ({
   async dbl(kind, i, jj) { const { x, y } = await this.xy(kind, i, jj); await p.mouse.dblclick(x, y) },
   async edit(i, jj, text) { await this.dbl('cell', i, jj); if (text === '') await p.keyboard.press('Backspace'); else await p.keyboard.type(text); await p.keyboard.press('Enter'); await p.waitForTimeout(50) },
   async dl(sel) { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), p.click(sel)]); const f = path.join(TMP, 'dl-' + Math.random().toString(36).slice(2) + '.xlsx'); await d.saveAs(f); return { file: f, name: await p.evaluate(() => window.__dlname) } },
-  async sec(s) { const st = await p.evaluate(s => ({ hid: $('#sb').classList.contains('hid'), on: $('#s' + s).classList.contains('on') }), s); if (st.hid || !st.on) { if (!st.hid && !st.on) await p.click(`#rail [data-sec=${s}]`); else if (st.hid) { await p.click(`#rail [data-sec=${s}]`); if (!(await p.evaluate(s => $('#s' + s).classList.contains('on'), s))) await p.click(`#rail [data-sec=${s}]`) } } },
+  async sec(s) { const st = await p.evaluate(s => ({ hid: $('#sb').classList.contains('hid'), on: sbSec === s }), s); if (st.hid || !st.on) { if (!st.hid && !st.on) await p.click(`#rail [data-sec=${s}]`); else if (st.hid) { await p.click(`#rail [data-sec=${s}]`); if (!(await p.evaluate(s => sbSec === s, s))) await p.click(`#rail [data-sec=${s}]`) } } },
   async setRepl(col, q, rep) { await this.sec('r'); if (col != null) await p.selectOption('#rCol', String(col)); if (q != null) await p.fill('#rQ', q); if (rep != null) await p.fill('#rRep', rep); await p.waitForTimeout(450) },
   async setFilter(col, text, mode) { await p.selectOption('#cards .qc:last-child select[data-k=col]', String(col)); if (mode) await p.check(`#cards .qc:last-child input[value=${mode}]`); if (text != null) await p.fill('#cards .qc:last-child input[data-k=text]', text); await p.waitForTimeout(350) },
 });
@@ -201,29 +201,31 @@ T('replace.text', async t => {
 T('replace.scope-filter', async t => {
   const g0 = await t.grid(); await t.setFilter(2, '洋'); await t.setRepl(8, '紙・', '和紙・'); await applyAll(t); const g1 = await t.grid();
   const diff = g1.map((r, i) => i && r[8] !== g0[i][8] ? i : 0).filter(Boolean); t.ok(diff.length > 0 && diff.every(i => g0[i][2] === '洋'), 'フィルター結果の行のみ変更');
-  const t2 = await open(t.browser); await t2.setRepl(8, '紙・', '和紙・'); await t2.p.click('#scopeB'); await t2.settle(); await applyAll(t2); const n2 = await t2.chg(); t.ok(n2 > diff.length || n2 === diff.length, '全データ対象'); await t2.ctx.close();
+  const all = g0.slice(1).filter(r => r[8].includes('紙・')).length; t.ok(all > diff.length, '前提: フィルター外にも候補がある');
 });
-T('replace.scope-all', async t => {
-  const g0 = await t.grid(); await t.setFilter(2, '洋'); await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#scopeB'); await t.settle(); await t.p.click('#tbar1 [data-act=filter]'); await t.settle(200); await applyAll(t);
-  const exp = g0.slice(1).filter(r => r[8].includes('紙・')).length; t.eq(await t.chg(), exp, '全データ対象+全体表示');
+T('replace.no-toggle-buttons', async t => {
+  await t.sec('r'); t.eq(await t.ev(() => [!!$('#scopeB'), !!$('#unitB')]), [false, false], '対象切替・モード切替ボタンは無い');
+  t.eq(await t.ev(() => [...document.querySelectorAll('#rail button[data-sec]')].map(b => b.dataset.sec).join('')), 'qrxo', '左メニュー: フィルター/一括変更/条件式/出力');
 });
-T('replace.visible-only', async t => {
-  const g0 = await t.grid(); await t.setFilter(2, '洋'); await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#scopeB'); await t.settle(); await applyAll(t);
-  const exp = g0.slice(1).filter(r => r[2] === '洋' && r[8].includes('紙・')).length, all = g0.slice(1).filter(r => r[8].includes('紙・')).length; t.ok(all > exp, '前提: 表示外にも候補がある'); t.eq(await t.chg(), exp, '対象=全データでも、表示中の行だけが実行対象');
+T('replace.string-vs-item', async t => {
+  const g0 = await t.grid(); await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.p.fill('#rQ', '紙・'); await t.p.fill('#rRep', '和紙・'); await t.settle(400);
+  t.eq(await t.ev(() => S.rp.mode), 'part', '既定は部分一致(文字列置換)'); t.eq(await t.ev(() => rpNew('紙・墨')), '和紙・墨', '部分一致は一致部分だけ置換');
+  await t.p.click('#meth [data-m=exact]'); await t.p.fill('#rRep', '和紙・'); await t.settle(200); t.eq(await t.ev(() => rpNew('紙・墨')), '和紙・墨', '完全一致も文字列置換');
+  await t.p.click('#meth [data-m=fuzzy]'); await t.settle(300); t.eq(await t.ev(() => rpNew('紙・墨')), await t.ev(() => S.rp.rep), 'あいまい検索はセル全体を置換');
 });
 T('replace.item-fuzzy', async t => {
-  const g0 = await t.grid(); await t.sec('r'); await t.p.click('#unitB'); await t.p.selectOption('#rCol', '8'); await t.p.click('#meth [data-m=fuzzy]'); await t.p.fill('#rQ', 'キャンバス・油彩'); await t.settle(600);
+  const g0 = await t.grid(); await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.p.click('#meth [data-m=fuzzy]'); await t.p.fill('#rQ', 'キャンバス・油彩'); await t.settle(600);
   const vals = await t.ev(() => S.rp.rows.map(x => x.v)); const want = [...new Set(g0.slice(1).map(r => r[8]).filter(v => v.normalize('NFKC').replace(/\s/g, '') === 'キャンバス・油彩'))]; t.ok(want.length >= 2 && want.every(v => vals.includes(v)), `表記ゆれ候補が全て出る(期待${want.length}種)`);
   await t.p.click('#subAll'); await t.settle(200); t.eq(await t.ev(() => S.rp.rep), 'キャンバス・油彩', '置換文字列は最多件数の値を自動入力'); await t.p.click('#subGo'); await t.settle(200);
   const g1 = await t.grid(); const sel = new Set(vals); const bad = g0.flatMap((r, i) => i ? [[i, r[8]]] : []).filter(([i, v]) => g1[i][8] !== (sel.has(v) ? 'キャンバス・油彩' : v)); t.eq(bad.length, 0, '選択した表記が全て統一される');
 });
 T('replace.item-fuzzy-symbol-variants', async t => {
-  const g0 = await t.grid(); await t.sec('r'); await t.p.click('#unitB'); await t.p.selectOption('#rCol', '8'); await t.p.click('#meth [data-m=fuzzy]'); await t.p.fill('#rQ', '紙・墨'); await t.settle(600);
+  const g0 = await t.grid(); await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.p.click('#meth [data-m=fuzzy]'); await t.p.fill('#rQ', '紙・墨'); await t.settle(600);
   const vals = await t.ev(() => S.rp.rows.map(x => x.v)); const want = [...new Set(g0.slice(1).map(r => r[8]).filter(v => v.normalize('NFKC').replace(/[\s・]/g, '') === '紙墨'))]; t.ok(want.length >= 2 && want.every(v => vals.includes(v)), `記号・空白違いが全て候補に出る(語順無視ON既定) 欠落=${want.filter(v => !vals.includes(v)).join('|')}`);
   t.ok(vals.includes('紙・墨書'), '部分一致(紙・墨書)も出る');
 });
 T('replace.item-modes', async t => {
-  const g0 = await t.grid(); await t.sec('r'); await t.p.click('#unitB'); await t.p.selectOption('#rCol', '2');
+  const g0 = await t.grid(); await t.sec('r'); await t.p.selectOption('#rCol', '2');
   for (const [m, f] of [['exact', v => v === '洋'], ['part', v => v.includes('洋')]]) { await t.p.click(`#meth [data-m=${m}]`); await t.p.fill('#rQ', '洋'); await t.settle(500); const n = await t.ev(() => S.rp.rows.reduce((a, x) => a + x.n, 0)); t.eq(n, g0.slice(1).filter(r => f(r[2])).length, m + 'の件数'); }
 });
 T('replace.empty-rep-confirm', async t => {
@@ -245,7 +247,7 @@ T('replace.activate-auto-check', async t => {
   await t.p.locator('#subBody .sr').first().click(); await t.settle(150); t.eq(await t.ev(() => S.rp.selRows.size), 0, '無効に戻すとチェックも外れる');
 });
 T('replace.manual-row', async t => {
-  const g0 = await t.grid(); await t.sec('r'); await t.p.click('#unitB'); await t.p.selectOption('#rCol', '8'); await t.p.fill('#rQ', '紙・'); await t.p.fill('#rRep', '和紙'); await t.settle(500);
+  const g0 = await t.grid(); await t.sec('r'); await t.p.click('#meth [data-m=fuzzy]'); await t.p.selectOption('#rCol', '8'); await t.p.fill('#rQ', '紙・'); await t.p.fill('#rRep', '和紙'); await t.settle(500);
   const r = await t.ev(() => S.view.find(r => !S.rp.cand.has(r) && S.sh.grid[r][8] !== '')); const i = await t.ev(r => S.view.indexOf(r), r);
   await t.click('cb', i); t.ok(await t.ev(r => S.rp.on.has(r) && S.rp.selRows.has(r), r), '候補一覧にない値の行も個別にチェックできる'); t.ok(await t.ev(r => !S.rp.cand.has(r), r), '有効な値の行(青)にはならない');
   await t.p.click('#subGo'); await t.settle(200); t.eq((await t.grid())[r][8], '和紙', 'チェックした行だけ置換'); t.eq(await t.chg(), 1, '変更は1セルのみ'); t.ok(g0[r][8] !== '和紙');
@@ -254,7 +256,7 @@ T('replace.manual-row', async t => {
 T('replace.manual-row-limits', async t => {
   await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.p.fill('#rQ', '紙・'); await t.p.fill('#rRep', '和紙・'); await t.settle(500);
   const r = await t.ev(() => S.view.find(r => !S.sh.grid[r][8].includes('紙・') && S.sh.grid[r][8] !== '')); t.eq(await t.ev(r => rowChk(r), r), false, '文字列モードでは一致文字のない行は選べない');
-  await t.p.click('#unitB'); await t.p.selectOption('#rCol', '-1'); await t.p.fill('#rQ', '紙・'); await t.settle(500); t.eq(await t.ev(r => rowChk(r), r), false, '全列検索では候補一覧にない値の行は選べない');
+  await t.p.click('#meth [data-m=fuzzy]'); await t.p.selectOption('#rCol', '-1'); await t.p.fill('#rQ', '紙・'); await t.settle(500); t.eq(await t.ev(r => rowChk(r), r), false, '全列検索では候補一覧にない値の行は選べない');
 });
 T('replace.disabled-states', async t => {
   await t.sec('r'); t.ok(await t.ev(() => $('#subGo').disabled), '未入力では実行不可'); await t.setRepl(8, '紙・', '紙・'); await t.p.click('#subAll'); await t.settle(150); t.ok(await t.ev(() => $('#subGo').disabled), '検索=置換なら実行不可');
@@ -270,7 +272,7 @@ T('replace.col-pinned', async t => {
 });
 
 /* 条件式 */
-const exprSetup = async (t, xt, col) => { await t.sec('r'); await t.p.click('#unitB'); await t.p.click('#unitB'); await t.p.selectOption('#rCol', String(col)); await t.ev(xt => { S.rp.xt = xt; xChanged() }, xt); await t.settle(300) };
+const exprSetup = async (t, xt, col) => { await t.sec('x'); await t.p.selectOption('#rCol', String(col)); await t.ev(xt => { S.rp.xt = xt; xChanged() }, xt); await t.settle(300) };
 T('expr.divide', async t => {
   const g0 = await t.grid(); await exprSetup(t, [{ t: 'col', c: 9 }, { t: 'op', v: '/' }, { t: 'num', v: '10' }], 10);
   const exp = new Map(); let skipE = 0, skipN = 0; g0.forEach((r, i) => { if (!i) return; const s = r[9]; if (s.trim() === '') { skipE++; return } const v = Number(s.replace(/,/g, '')); if (!Number.isFinite(v)) { skipN++; return } const x = fmtN(v / 10); if (x !== r[10]) exp.set(i, x) });
@@ -291,7 +293,7 @@ T('expr.errors', async t => {
   await t.ev(() => { S.rp.xt = [{ t: 'num', v: '1' }, { t: 'op', v: '+' }]; xChanged() }); await t.settle(200); t.ok(await t.ev(() => S.rp.xs.inc && S.rp.xres.size === 0), '未完成の式は適用対象なし');
 });
 T('expr.ops-buttons', async t => {
-  await t.sec('r'); await t.p.click('#unitB'); await t.p.click('#unitB'); const st = () => t.ev(() => [...document.querySelectorAll('#xops button')].map(b => b.disabled).join('')); const s0 = await st();
+  await t.sec('x'); const st = () => t.ev(() => [...document.querySelectorAll('#xops button')].map(b => b.disabled).join('')); const s0 = await st();
   await t.ev(() => { S.rp.xt = [{ t: 'num', v: '1' }]; xChanged() }); await t.settle(100); const s1 = await st(); t.ok(s0 !== s1, '値の後は演算子が有効になる'); await t.p.click('#xclr'); t.eq(await t.ev(() => S.rp.xt.length), 0, '式の消去');
 });
 
@@ -412,7 +414,7 @@ T('ui.hint-tooltips', async t => {
 });
 T('ui.rail-hover-labels', async t => {
   const btns = await t.ev(() => [...document.querySelectorAll('#rail button')].map(b => ({ txt: b.querySelector('.rl').textContent, al: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), title: b.title })));
-  t.eq(btns.map(x => x.txt), ['開く', 'フィルター', '一括変更', '出力'], 'ラベル文言'); t.ok(btns.every(x => x.svg && x.al && !x.title), 'アイコン+aria-label(二重ツールチップなし)');
+  t.eq(btns.map(x => x.txt), ['開く', 'フィルター', '一括変更', '条件式', '出力'], 'ラベル文言'); t.ok(btns.every(x => x.svg && x.al && !x.title), 'アイコン+aria-label(二重ツールチップなし)');
   const vis = i => t.ev(i => { const l = document.querySelectorAll('#rail .rl')[i], r = l.getBoundingClientRect(), s = getComputedStyle(l); return { v: s.visibility === 'visible' && +s.opacity > .5, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, right: r.left >= document.querySelector('#rail').getBoundingClientRect().right } }, i);
   await t.settle(200); for (let i = 0; i < 4; i++) t.ok(!(await vis(i)).v, `通常時はラベル非表示(${i})`);
   t.ok(await t.ev(() => getComputedStyle(document.querySelector('#rail')).overflow === 'visible'), 'レールがラベルを切らない');
@@ -442,7 +444,7 @@ T('unit.makeKey', async t => {
   t.eq(await t.ev(() => { const m = makeKey({ width: 0, case: 0, kana: 0, sym: 0, glyph: 0, order: 0 }); return [m.key('ABC') === m.key('abc'), m.key('ｱ') === m.key('ア')] }), [false, false], 'オプションを切ると区別する');
 });
 T('unit.lev', async t => { t.eq(await t.ev(() => [lev('abcd', 'abcd', 2), lev('abcd', 'abce', 2), lev('abcd', 'abxy', 2), lev('abcd', 'wxyz', 2) > 2, digitOnlyDiff('a1b', 'a2b')]), [0, 1, 2, true, true]) });
-T('unit.rpNew', async t => { t.eq(await t.ev(() => { S.rp.unit = 'text'; S.rp.q = '紙'; S.rp.rep = '和紙'; const a = rpNew('紙・墨紙'); S.rp.unit = 'item'; S.rp.rep = 'X'; return [a, rpNew('なんでも')] }), ['和紙・墨和紙', 'X']) });
+T('unit.rpNew', async t => { t.eq(await t.ev(() => { S.rp.mode = 'part'; S.rp.q = '紙'; S.rp.rep = '和紙'; const a = rpNew('紙・墨紙'); S.rp.mode = 'fuzzy'; S.rp.rep = 'X'; return [a, rpNew('なんでも')] }), ['和紙・墨和紙', 'X']) });
 T('unit.xlsx-writer', async t => {
   t.eq(await t.ev(() => { const z = writeZip([{ name: 'a.txt', method: 0, raw: new TextEncoder().encode('hello'), crc: crc32(new TextEncoder().encode('hello')), csize: 5, usize: 5, time: 0, date: 0x21 }]); return z.size > 20 }), true);
   t.eq(await t.ev(() => crc32(new TextEncoder().encode('123456789'))), 0xCBF43926, 'CRC32 標準値');

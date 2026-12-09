@@ -264,6 +264,7 @@ header .wb{padding:0}
     <button type="button" id="rOpen" aria-label="ファイルを開く"><span class="ri"></span><span class="rl">開く</span></button>
     <button type="button" data-sec="q" class="on" disabled aria-label="フィルター"><span class="ri"></span><span class="rl">フィルター</span><span class="cnt" id="qCnt"></span></button>
     <button type="button" data-sec="r" disabled aria-label="一括変更"><span class="ri"></span><span class="rl">一括変更</span><span class="cnt" id="rCnt"></span></button>
+    <button type="button" data-sec="x" disabled aria-label="条件式"><span class="ri"></span><span class="rl">条件式</span><span class="cnt" id="xCnt"></span></button>
     <button type="button" data-sec="o" disabled aria-label="出力"><span class="ri"></span><span class="rl">出力</span></button>
   </nav>
   <aside id="sb"><div id="sbi">
@@ -274,16 +275,15 @@ header .wb{padding:0}
     </div>
 
     <div class="spane" id="sr">
-      <div class="scope" id="scope"><button type="button" id="scopeB"></button><button type="button" id="unitB"></button></div>
       <div class="hw fw"><span class="ic" id="icCol"></span><select id="rCol" aria-label="対象列"></select><div class="hint"><div><span>変更対象の列を選択</span></div></div></div>
       <div class="hw fw xhide"><span class="ic" id="icSrch"></span><input type="text" id="rQ" placeholder="検索文字列" aria-label="検索文字列"><button type="button" class="clr" data-for="rQ" title="入力を消去" aria-label="検索文字列を消去">×</button><div class="hint"><div><span>検索する文字列を入力</span></div></div></div>
-      <div class="hw fw xhide"><span class="ic" id="icRepl"></span><input type="text" id="rRep" placeholder="置換文字列" aria-label="置換文字列"><button type="button" class="clr" data-for="rRep" title="入力を消去" aria-label="置換文字列を消去">×</button><div class="hint"><div><span>置換する文字列を入力</span></div></div></div>
-      <div class="meth xhide" id="meth"><button data-m="exact">完全一致</button><button data-m="part">部分一致</button><button data-m="fuzzy" class="on">あいまい検索</button></div>
+      <div class="meth xhide" id="meth"><button data-m="exact" title="一致した部分を文字列置換">完全一致</button><button data-m="part" title="一致した部分を文字列置換">部分一致</button><button data-m="fuzzy" title="表記ゆれの候補を項目ごと置換" class="on">あいまい検索</button></div>
       <div class="og xhide" id="og">
         <div class="optt">検索オプション(複数選択可・あいまい検索で有効)</div>
         <div class="chips" id="chips"></div>
         <div class="hint"><div id="oh"></div></div>
       </div>
+      <div class="hw fw xhide"><span class="ic" id="icRepl"></span><input type="text" id="rRep" placeholder="置換文字列" aria-label="置換文字列"><button type="button" class="clr" data-for="rRep" title="入力を消去" aria-label="置換文字列を消去">×</button><div class="hint"><div><span>置換する文字列を入力</span></div></div></div>
       <div id="rBanner" class="xhide"></div>
       <div class="sbar xhide"><b id="subSum">検索文字列を入力してください</b><span class="sp1"></span><button id="subAll" title="候補の値をすべて有効にする(表示中の該当行が置換対象になります)">全て有効</button><button id="subNone" title="有効を解除し、チェックもすべて外す">全て解除</button></div>
       <div id="subBody" class="xhide"></div>
@@ -508,7 +508,7 @@ $('#icCol').innerHTML=IC(P.col,'#66727f');$('#icSrch').innerHTML=IC(P.search,'#6
 /* ============ 状態 ============ */
 const OPTS=[['width','全角半角','「ABC」と「ＡＢＣ」'],['case','大・小文字','「ABC」と「abc」'],['kana','ひらがな⇔カタカナ','「ゆず」と「ユズ」'],['sym','記号・スペース','「油彩・紙」と「油彩 紙」'],['glyph','字形の違い','「髙」と「高」、「ー」と「‐」'],['order','語順不同','「油彩・紙」と「紙・油彩」']];
 const S={wb:null,sh:null,view:[],frows:[],fset:new Set(),npred:0,toTop:0,rsel:new Set(),ranchor:null,rh:27,rf:0,rl:0,sort:null,cards:[],cid:0,hidden:new Set(),csel:new Set(),canchor:null,colw:[],colw0:[],filterOn:true,pin:false,slots:[0,1,2,5,3,4,6,7],ns:4,history:[],redo:[],saved:true,
-  rp:{scope:'filter',col:0,q:'',rep:'',mode:'part',opt:{width:1,case:1,kana:1,sym:1,glyph:1,order:1},unit:'text',mI:'fuzzy',xt:[],xres:new Map(),xsk:new Map(),xskc:{},xs:{},xskip:0,rows:[],sel:new Set(),manual:false,ack:false,done:null,selRows:new Set(),eff:new Set(),effv:new Set(),cand:new Set(),off:new Set(),on:new Set(),cr:new Set(),listed:new Set()}};
+  rp:{col:0,q:'',rep:'',mode:'part',opt:{width:1,case:1,kana:1,sym:1,glyph:1,order:1},unit:'item',xt:[],xres:new Map(),xsk:new Map(),xskc:{},xs:{},xskip:0,rows:[],sel:new Set(),manual:false,ack:false,done:null,selRows:new Set(),eff:new Set(),effv:new Set(),cand:new Set(),off:new Set(),on:new Set(),cr:new Set(),listed:new Set()}};
 const dirty=()=>S.wb&&S.wb.sheets.some(s=>s.changed.size>0);
 window.addEventListener('beforeunload',e=>{if(dirty()&&!S.saved){e.preventDefault();e.returnValue=''}});
 function setVal(sh,r,c,v){const k=KEY(r,c);if(!sh.changed.has(k))sh.changed.set(k,sh.grid[r][c]);sh.grid[r][c]=v;if(sh.changed.get(k)===v)sh.changed.delete(k)}
@@ -659,7 +659,7 @@ function draw(){
         g2.save();g2.beginPath();g2.rect(x,top,cwid-px1,rh);g2.clip();
         let tx=x+pad;g2.fillStyle='#9a3b3b';g2.fillText(v,tx,my);const ow=textW(v);g2.fillRect(tx,my,ow,px1);tx+=ow;
         g2.fillStyle='#1f2933';g2.fillText(' → ',tx,my);tx+=textW(' → ');
-        g2.font=G.bfont;g2.fillStyle='#14632c';g2.fillText(rp.unit==='text'?(rpNew(v)||'(空欄)'):rp.unit==='expr'?(rp.xres.get(r)||'(空欄)'):pvv,tx,my);g2.font=G.font;g2.restore()}
+        g2.font=G.bfont;g2.fillStyle='#14632c';g2.fillText(rp.unit==='expr'?(rp.xres.get(r)||'(空欄)'):(rpNew(v)||'(空欄)'),tx,my);g2.font=G.font;g2.restore()}
       else if(v!==''){g2.fillStyle=isf?'#8a4fff':'#1f2933';g2.fillText(fitText(v,tw),x+pad,my)}
       if(rep&&rp.unit==='expr'&&rp.xsk.has(r)&&(c===rp.col||c===rp.xsk.get(r).c)){const sk=rp.xsk.get(r),tg=c===rp.col;g2.save();g2.beginPath();g2.rect(x,top,cwid-px1,rh);g2.clip();
         if(!tg){g2.fillStyle='rgba(245,158,11,.18)';g2.fillRect(x,top,cwid,rh)}
@@ -982,7 +982,7 @@ function lev(a,b,max){
   return prev[b.length]}
 const digitOnlyDiff=(a,b)=>a.replace(/[0-9]/g,'')===b.replace(/[0-9]/g,'');
 const searchCols=()=>S.rp.col<0?Array.from({length:S.sh.ncols},(_,c)=>c):[S.rp.col];
-const scopeRows=()=>S.rp.scope==='all'?S.sh.all:S.frows;
+const scopeRows=()=>S.frows;
 const MAXROWS=1500;
 function runSearch(opt={}){
   if(!S.sh)return;const rp=S.rp,sh=S.sh,q=rp.q;
@@ -994,7 +994,7 @@ function runSearch(opt={}){
   const out=[];
   if(q==='')for(const[v,n]of cnt)out.push({v,n,kind:'all',tag:''});
   else if(rp.mode==='exact'){for(const[v,n]of cnt)if(v===q)out.push({v,n,kind:'base',tag:'完全一致'})}
-  else if(rp.mode==='part'||rp.unit==='text'){for(const[v,n]of cnt)if(v.includes(q))out.push({v,n,kind:v===q?'base':'part',tag:v===q?'完全一致':'部分一致'})}
+  else if(rp.mode==='part'){for(const[v,n]of cnt)if(v.includes(q))out.push({v,n,kind:v===q?'base':'part',tag:v===q?'完全一致':'部分一致'})}
   else{
     const km=makeKey(rp.opt),qr=km.run(q),qk=qr.key,qt=new Set(qr.tags);
     for(const[v,n]of cnt){
@@ -1012,21 +1012,21 @@ function runSearch(opt={}){
   else{rp.manual=false;rp.sel=defaultSel()}
   autoRepSel();
   updateSel(true)}
-/* 置換後の値: 項目=セル全体を置換文字列に / 文字列=セル内の一致部分だけ置換 */
-const rpNew=v=>S.rp.unit==='text'&&S.rp.q!==''?v.split(S.rp.q).join(S.rp.rep):S.rp.rep;
-/* 項目モードのみ: 置換文字列を手入力していない間は自動入力する。
+/* 置換後の値: 完全一致・部分一致=セル内の一致部分だけ文字列置換 / あいまい検索=セル全体(項目)を置換文字列に */
+const rpNew=v=>S.rp.mode!=='fuzzy'&&S.rp.q!==''?v.split(S.rp.q).join(S.rp.rep):S.rp.rep;
+/* あいまい検索のみ: 置換文字列を手入力していない間は自動入力する。
    チェックした値のうち最多件数の値 / 何もチェックしていなければ検索値 */
-function autoRepSel(){const rp=S.rp;if(rp.unit!=='item'||rp.repUser)return;
+function autoRepSel(){const rp=S.rp;if(rp.unit!=='item'||rp.mode!=='fuzzy'||rp.repUser)return;
   let t=null;for(const x of rp.rows)if(rp.sel.has(x.v)&&(!t||x.n>t.n))t=x;
   const v=t?t.v:rp.q;if(v!==rp.rep){rp.rep=v;$('#rRep').value=v}}
 /* 候補は初期状態ですべて未選択(置換する値は利用者がチェックして選ぶ) */
 function defaultSel(){return new Set()}
 /* 一括変更の対象行 = 表示中の行 × 対象範囲。
    実行対象(selRows) = 有効な値の行(cand)から外した行(off)を除いたもの + 個別に追加した行(on) */
-const candRows=()=>S.rp.scope==='filter'?S.frows:viewRows();
+const candRows=()=>S.frows;
 /* 有効な値の行でない行を個別にチェックしたとき置換するセル(文字列: 一致部分を含むセル / 項目: 対象列のセル、全列検索は候補一覧にある値のセル) */
 function manualCols(r){const rp=S.rp,g=S.sh.grid[r],out=[];
-  if(rp.unit==='text'){if(rp.q==='')return out;for(const c of searchCols())if(g[c].includes(rp.q)&&rpNew(g[c])!==g[c])out.push(c);return out}
+  if(rp.mode!=='fuzzy'){if(rp.q==='')return out;for(const c of searchCols())if(g[c].includes(rp.q)&&rpNew(g[c])!==g[c])out.push(c);return out}
   if(rp.col>=0){if(g[rp.col]!==rp.rep)out.push(rp.col);return out}
   for(const c of searchCols())if(rp.listed.has(g[c])&&g[c]!==rp.rep)out.push(c);return out}
 const rowTgt=r=>{const rp=S.rp;if(rp.unit==='expr')return[rp.col];const g=S.sh.grid[r];return rp.cand.has(r)?searchCols().filter(c=>rp.eff.has(g[c])):manualCols(r)};
@@ -1036,7 +1036,7 @@ function updateSel(relist,noSort){
   if(rp.unit==='expr'){rp.eff=new Set();rp.effv=new Set();rp.off=new Set();rp.on=new Set();rp.cr=new Set();rp.cand=new Set(rp.xres.keys());rp.selRows=rp.cand;rp.ncell=rp.cand.size}
   else{
     rp.listed=new Set(rp.rows.map(x=>x.v));
-    rp.eff=new Set([...rp.sel].filter(v=>rp.unit==='text'?rp.rep!==rp.q:v!==rp.rep));
+    rp.eff=new Set([...rp.sel].filter(v=>rp.mode!=='fuzzy'?rp.rep!==rp.q:v!==rp.rep));
     rp.cr=new Set(candRows());rp.cand=new Set();
     if(rp.eff.size)for(const r of rp.cr){const g=sh.grid[r];for(const c of cols)if(rp.eff.has(g[c])){rp.cand.add(r);break}}
     rp.off=new Set([...rp.off].filter(r=>rp.cand.has(r)));
@@ -1048,12 +1048,10 @@ function updateSel(relist,noSort){
 function effCells(){return S.rp.ncell}
 function renderRP(relist=true){
   if(!S.sh)return;const rp=S.rp,tot=S.sh.all.length,fn=S.frows.length;
-  const tx=rp.unit==='text';
-  $('#scopeB').innerHTML=`<b>${rp.scope==='all'?'全データ':'フィルター結果'}<i>⇄</i></b><span>${(rp.scope==='all'?tot:fn).toLocaleString()}行が対象</span>`;$('#scopeB').classList.toggle('on',rp.scope!=='all');$('#scopeB').title='クリックで対象行を切り替え(フィルター結果 / 全データ)';
-  const ex=rp.unit==='expr';$('#unitB').innerHTML=`<b>${ex?'条件式':tx?'文字列':'項目'}<i>⇄</i></b><span>${ex?'条件式で値変更':tx?'文字列を部分置換':'項目を一括置換'}</span>`;$('#sr').classList.toggle('xm',ex);$('#scopeB').style.display=ex?'none':'';const ao=$('#rCol').querySelector('option[value="-1"]');if(ao)ao.disabled=ex;$('#subGo .xt b').textContent=ex?'変更を実行':'置換を実行';
-  $('#rCnt').textContent=ex?(rp.selRows.size||''):'';if(ex){renderXState();return}
-  $('#unitB').title='クリックで切替: 文字列を部分置換 → 項目を一括置換 → 条件式で値変更';
-    $('#og').classList.toggle('hid',tx||rp.mode!=='fuzzy');$('#meth [data-m=fuzzy]').disabled=tx;
+  const tx=rp.mode!=='fuzzy';
+  const ex=rp.unit==='expr';$('#sr').classList.toggle('xm',ex);const ao=$('#rCol').querySelector('option[value="-1"]');if(ao)ao.disabled=ex;$('#subGo .xt b').textContent=ex?'変更を実行':'置換を実行';
+  $('#rCnt').textContent='';$('#xCnt').textContent=ex?(rp.selRows.size||''):'';if(ex){renderXState();return}
+    $('#og').classList.toggle('hid',tx);
   $$('#meth button').forEach(b=>b.classList.toggle('on',b.dataset.m===rp.mode));
   $('#rCnt').textContent=rp.effv.size||'';
   const n=rp.effv.size,cells=effCells();
@@ -1062,20 +1060,19 @@ function renderRP(relist=true){
   if(rp.done)b=`<div class="banner ok"><b>✓ ${rp.done.n}項目を置換</b><br>「変更一覧」で確認、「取り消し」で取消</div>`;
   $('#rBanner').innerHTML=b;
   const go=$('#subGo');go.disabled=!(n>0);
-  $('#goSub').textContent=!n?'候補をクリックして有効にしてください':`${n}${rp.unit==='text'?'種類':'項目'}・${cells.toLocaleString()}セルを一括置換`;
+  $('#goSub').textContent=!n?'候補をクリックして有効にしてください':`${n}${tx?'種類':'項目'}・${cells.toLocaleString()}セルを一括置換`;
   if(relist){const box=$('#subBody');
     box.innerHTML=!rp.rows.length?`<div class="sub-empty">${rp.q===''&&rp.col<0?'検索文字列を入力するか対象列を選ぶと、該当する値が一覧に表示されます。':'該当する表記はありません。'}</div>`:
-      rp.rows.map((x,i)=>`<div class="sr${rp.sel.has(x.v)?' sel':''}" data-i="${i}" role="button" aria-pressed="${rp.sel.has(x.v)}"><code>${vis(x.v)}${S.rp.unit==='text'&&S.rp.q!==''?`<span class="aft">→ ${rpNew(x.v)===''?'(空欄)':vis(rpNew(x.v))}</span>`:''}</code><span class="n">${x.n.toLocaleString()}件</span>${x.tag?`<span class="pill ${x.kind==='base'?'base':x.kind}">${x.tag}</span>`:''}</div>`).join('')+(rp.note?`<div class="sub-empty">${rp.note}</div>`:'')}}
+      rp.rows.map((x,i)=>`<div class="sr${rp.sel.has(x.v)?' sel':''}" data-i="${i}" role="button" aria-pressed="${rp.sel.has(x.v)}"><code>${vis(x.v)}${tx&&S.rp.q!==''?`<span class="aft">→ ${rpNew(x.v)===''?'(空欄)':vis(rpNew(x.v))}</span>`:''}</code><span class="n">${x.n.toLocaleString()}件</span>${x.tag?`<span class="pill ${x.kind==='base'?'base':x.kind}">${x.tag}</span>`:''}</div>`).join('')+(rp.note?`<div class="sub-empty">${rp.note}</div>`:'')}}
 const touch=()=>{const rp=S.rp;rp.ack=false;rp.done=null};
-$('#scopeB').onclick=()=>{S.rp.scope=S.rp.scope==='all'?'filter':'all';touch();runSearch()};
-$('#unitB').onclick=()=>{const rp=S.rp,from=rp.unit,nxt={text:'item',item:'expr',expr:'text'}[from];rp.unit=nxt;
-  if(nxt==='text'){rp.mI=rp.mode;if(rp.mode==='fuzzy')rp.mode='part';rp.rep='';$('#rRep').value=''}else if(nxt==='item'&&rp.mI)rp.mode=rp.mI;
-  rp.repUser=false;touch();if(nxt==='expr'){if(rp.col<0){rp.col=0;$('#rCol').value='0'}pinCol();renderXTokens()}runSearch()};
 $('#rCol').onchange=e=>{S.rp.col=+e.target.value;touch();pinCol();runSearch()};
 document.querySelectorAll('.fw .clr[data-for]').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.for);i.value='';i.dispatchEvent(new Event('input'));i.focus()}));
 $('#rQ').addEventListener('input',e=>{S.rp.q=e.target.value;S.rp.repUser=false;touch();deb(()=>runSearch())});
 $('#rRep').addEventListener('input',e=>{const rp=S.rp;rp.rep=e.target.value;rp.repUser=true;touch();if(!rp.manual)rp.sel=defaultSel();updateSel(true)});
-$('#meth').onclick=e=>{const m=e.target.dataset.m;if(!m||m===S.rp.mode)return;S.rp.mode=m;touch();runSearch()};
+$('#meth').onclick=e=>{const m=e.target.dataset.m;if(!m||m===S.rp.mode)return;const rp=S.rp;rp.mode=m;
+  /* 文字列置換(完全一致・部分一致)は置換文字列を空から、あいまい検索は候補から自動入力 */
+  rp.repUser=false;if(m!=='fuzzy'){rp.rep='';$('#rRep').value=''}
+  touch();runSearch()};
 $('#chips').innerHTML=OPTS.map(([k,t],i)=>`<label class="c${i+1} on"><input type="checkbox" data-k="${k}" checked>${t}</label>`).join('');
 $('#oh').innerHTML=OPTS.map(([,,e],i)=>`<span class="o${i+1}">${e}を同じとみなします</span>`).join('');
 $('#chips').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.rp.opt[k]=e.target.checked?1:0;e.target.parentNode.classList.toggle('on',e.target.checked);touch();runSearch()});
@@ -1086,12 +1083,12 @@ $('#subNone').onclick=()=>{const rp=S.rp;rp.sel=new Set();rp.off=new Set();rp.on
 $('#subGo').onclick=()=>{
   if(S.rp.unit==='expr'){doExpr();return}
   const rp=S.rp,sh=S.sh;if(!rp.selRows.size||$('#subGo').disabled)return;
-  if(rp.rep===''&&!confirm(rp.unit==='text'?`置換文字列が空欄です。選択した${rp.ncell.toLocaleString()}セルから一致した文字列が削除されます。
+  if(rp.rep===''&&!confirm(rp.mode!=='fuzzy'?`置換文字列が空欄です。選択した${rp.ncell.toLocaleString()}セルから一致した文字列が削除されます。
 実行しますか?`:`置換文字列が空欄です。選択した${rp.ncell.toLocaleString()}セルの値が空欄になります。
 実行しますか?`))return;
   const items=[];for(const r of rp.selRows)for(const c of rowTgt(r))items.push({r,c,nw:rpNew(sh.grid[r][c])});
   const nv=rp.effv.size;
-  commit(rp.unit==='text'?`文字列置換「${rp.q}」→${rp.rep===''?'(削除)':'「'+rp.rep+'」'}`:`置換 ${nv}項目 → ${rp.rep===''?'(空欄)':'「'+rp.rep+'」'}`,items);
+  commit(rp.mode!=='fuzzy'?`文字列置換「${rp.q}」→${rp.rep===''?'(削除)':'「'+rp.rep+'」'}`:`置換 ${nv}項目 → ${rp.rep===''?'(空欄)':'「'+rp.rep+'」'}`,items);
   rp.sel=new Set();rp.off=new Set();rp.on=new Set();rp.manual=true;rp.ack=false;rp.done={n:nv};runSearch({keep:true});}
 
 /* ============ 条件式(列の値を式で変更) ============ */
@@ -1274,10 +1271,15 @@ const RIC={edit:'M2.5 4h6M2.5 8h3M2.5 12h3M8 12.8l.6-2.6 4.2-4.2 2 2-4.2 4.2z',o
 $('#rOpen .ri').innerHTML=IC(RIC.open,'currentColor',20);
 $('#rail button[data-sec="q"] .ri').innerHTML=IC(P.funnel,'currentColor',20);
 $('#rail button[data-sec="r"] .ri').innerHTML=IC(RIC.edit,'currentColor',20);
+$('#rail button[data-sec="x"] .ri').innerHTML=IC('M6.5 14V5a2.5 2.5 0 0 1 4-2M4.5 7.5h5M9.5 9l4 5M13.5 9l-4 5','currentColor',20);
 $('#rail button[data-sec="o"] .ri').innerHTML=IC(RIC.out,'currentColor',20);
 function syncRail(){const hid=$('#sb').classList.contains('hid');$$('#rail button[data-sec]').forEach(b=>b.classList.toggle('on',!hid&&b.dataset.sec===sbSec))}
 function setSbHid(on){$('#sb').classList.toggle('hid',on);try{localStorage.setItem('dbu.sbc',on?'1':'0')}catch(_){}syncRail();if(S.sh)onResize()}
-function showSec(sec){sbSec=sec;$('#sq').classList.toggle('on',sec==='q');$('#sr').classList.toggle('on',sec==='r');$('#so').classList.toggle('on',sec==='o');
+function showSec(sec){sbSec=sec;$('#sq').classList.toggle('on',sec==='q');$('#sr').classList.toggle('on',sec==='r'||sec==='x');
+  if(sec==='r'||sec==='x'){const rp=S.rp,u=sec==='x'?'expr':'item';
+    if(rp.unit!==u){rp.unit=u;rp.repUser=false;touch();
+      if(u==='expr'){if(rp.col<0){rp.col=0;$('#rCol').value='0'}pinCol();renderXTokens()}
+      if(S.sh)runSearch()}}$('#so').classList.toggle('on',sec==='o');
   if(S.sh){if(inRepl())S.hidden.delete(fixedCol());S.view=computeView();renderTable();renderBars()}}
 $('#rOpen').onclick=()=>$('#file').click();
 (()=>{const rz=$('#rz');let raf=0;

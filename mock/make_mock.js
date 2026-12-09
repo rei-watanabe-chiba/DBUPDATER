@@ -13,7 +13,8 @@ const SCREENS = [
   { id: 'open',   title: '冒頭(ファイルを開く)' },
   { id: 'filter', title: '画面1: フィルター' },
   { id: 'replace', title: '画面2: 一括変更' },
-  { id: 'output', title: '画面3: 出力' },
+  { id: 'expr', title: '画面3: 条件式' },
+  { id: 'output', title: '画面4: 出力' },
 ];
 const sel = (p, s) => p.evaluate(s);
 const STEPS = [
@@ -33,7 +34,8 @@ const STEPS = [
   { screen: 'filter', id: 'filter-3', title: 'フィルターを解除して全体を見る / 先頭表示', note: '「フィルター」を解除すると全体を表示し、フィルター結果の行が灰色になる。「先頭表示」で灰色の行を先頭にまとめる。',
     tag: '一括変更の対象選択を行チェック方式に整理',
     run: async p => { await p.click('#tbar1 [data-act=filter]'); await p.waitForTimeout(200); await p.click('#tbar1 [data-act=pin]'); await p.waitForTimeout(200); } },
-  { screen: 'replace', id: 'replace-1', title: '一括変更: 対象列と置換内容を入力', note: '対象列「材質・技法」、検索「紙・」、置換「和紙・」。候補一覧が表示される。',
+  { screen: 'replace', id: 'replace-1', title: '一括変更: 対象列と置換内容を入力', note: '切替ボタンはなく、対象は常にフィルター結果。対象列「材質・技法」、検索「紙・」、置換「和紙・」(完全一致・部分一致は一致した部分だけを文字列置換)。置換文字列は検索オプションの下・候補一覧の上。',
+    tag: '一括変更UIの整理(文字列モード・対象切替の廃止/条件式の分離)',
     run: async p => { await p.click('#tbar1 [data-act=pin]'); await p.click('#tbar1 [data-act=filter]'); await p.click('#rail [data-sec=r]'); await p.selectOption('#rCol', '8'); await p.fill('#rQ', '紙・'); await p.fill('#rRep', '和紙・'); await p.waitForTimeout(600); } },
   { screen: 'replace', id: 'replace-2', title: '候補をクリックして有効にする', note: '候補一覧をクリックして値を有効にする(青)。「全て有効」で一括。有効な値の行は青く表示され、表示中のその行が自動でチェック(緑)されて置換前→後のプレビューが出る。候補にない行も行頭のチェックで個別に追加できる(項目モードで対象列を選んだとき)。',
     tag: '一括変更の対象選択を行チェック方式に整理',
@@ -47,8 +49,15 @@ const STEPS = [
   { screen: 'replace', id: 'replace-5', title: '変更一覧: 選択した変更を削除', note: '削除すると元の値に戻り一覧から消える。「取り消し」で復活、「やり直し」で再削除。',
     tag: '変更一覧のチェック削除',
     run: async p => { await p.click('#tbar2 [data-act=chgdel]'); await p.waitForTimeout(400); } },
+  { screen: 'replace', id: 'replace-6', title: 'あいまい検索(項目置換)', note: 'あいまい検索は表記ゆれの候補をセル全体(項目)ごと置換する。検索オプションが現れ、置換文字列は候補から自動入力。',
+    tag: '一括変更UIの整理(文字列モード・対象切替の廃止/条件式の分離)',
+    run: async p => { await p.click('button.t[data-t=table]'); await p.click('#rail [data-sec=q]'); await p.click('#rail [data-sec=r]'); await p.click('#meth [data-m=fuzzy]'); await p.fill('#rQ', 'キャンバス・油彩'); await p.waitForTimeout(700); await p.click('#subAll'); await p.waitForTimeout(400); } },
+  { screen: 'expr', id: 'expr-1', title: '条件式で列の値を変更', note: '左メニュー「条件式」(f(x))。式エディタ(ダブルクリックで列・文字・数値を追加)、四則演算ボタン、置換前→後のプレビュー。例: 寸法縦 × 0.1。対象はフィルター結果。',
+    tag: '一括変更UIの整理(文字列モード・対象切替の廃止/条件式の分離)',
+    run: async p => { await p.click('#rail [data-sec=x]'); await p.waitForTimeout(300); await p.selectOption('#rCol', '9');
+      await p.evaluate(() => { S.rp.xt = [{ t: 'col', c: 9 }, { t: 'op', v: '*' }, { t: 'num', v: '0.1' }]; xChanged(); }); await p.waitForTimeout(600); } },
   { screen: 'output', id: 'output-1', title: '出力', note: 'テーブル出力(.xlsx)と変更一覧出力(CSV)。',
-    run: async p => { await p.click('button.t[data-t=table]'); await p.click('#rail [data-sec=o]'); await p.waitForTimeout(300); } },
+    run: async p => { await p.click('#rail [data-sec=o]'); await p.waitForTimeout(300); } },
 ];
 
 (async () => {
