@@ -60,7 +60,7 @@ const STEPS = [
   const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const body = SCREENS.map(sc => `<section><h2>${esc(sc.title)}</h2>${STEPS.filter(s => s.screen === sc.id).map((s, i) =>
     `<figure><figcaption><b>${i + 1}. ${esc(s.title)}</b>${s.tag ? `<span class="tag">${esc(s.tag)}</span>` : ''}<br><span>${esc(s.note)}</span></figcaption><a href="shots/${s.id}.png"><img src="shots/${s.id}.png" alt="${esc(s.title)}"></a></figure>`).join('')}</section>`).join('');
-  fs.writeFileSync(path.join(__dirname, 'index.html'), `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>デザインモック</title><style>
+  fs.writeFileSync(path.join(__dirname, 'index.html'), `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>デザインモック</title><meta name="claude:search" content="Excelの表記ゆれを検索・一括置換するツールのデザインモック。冒頭、フィルター、一括変更、出力の各画面と代表的な操作のスクリーンショットを縦に並べた画面遷移の一覧です。"><style>
 body{font-family:"Yu Gothic UI","Meiryo UI",sans-serif;margin:0;background:#f3f5f8;color:#1f2933}header{background:#12203d;color:#fff;padding:14px 24px}h1{margin:0;font-size:18px}
 nav{padding:8px 24px;background:#fff;border-bottom:1px solid #dde3ea;position:sticky;top:0}nav a{margin-right:16px;color:#1f6feb;text-decoration:none;font-size:14px}
 section{max-width:1200px;margin:0 auto;padding:8px 24px}h2{margin:28px 0 8px;font-size:16px;border-left:4px solid #1f6feb;padding-left:8px}

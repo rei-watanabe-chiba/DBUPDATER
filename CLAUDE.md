@@ -23,6 +23,7 @@ Excel(.xlsx)の表記ゆれを検索・一括置換して整理する、ブラ�
    - 構成は「冒頭」+「画面1 フィルター / 画面2 一括変更 / 画面3 出力」。各画面には進行上必須の代表的な操作だけを置く(網羅しない)。
    - 改修に関係する step には `tag`(改修ログの見出し名)を付ける。
    - `mock/index.html` と `mock/shots/` は生成物なので手で編集しない。
+   - モックは artifact にも公開している(slug `c5e8a47d-9fd3-4ef9-a8ce-2b6b52d00af8`)。モックを更新したら `publish_files` で `mock/index.html` と `mock/shots/*.png` を同じ slug へ再公開する(`get_artifact` で base_version を取得)。
 3. 動作確認は Playwright(`require('playwright')`、Chromium 導入済み)で行う。`setInputFiles` は日本語ファイル名だと読めない環境があるため、ASCII名のコピーを渡す(`make_mock.js` 参照)。
 4. 実データ・個人情報はコミットしない。testdata は架空データのみ。
 5. 開発ブランチは `claude/intelligent-goldberg-j0c1bk`。PR はユーザーが求めたときだけ作る。
