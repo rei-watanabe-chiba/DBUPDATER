@@ -381,9 +381,10 @@ T('ui.responsive', async t => {
 T('ui.hint-tooltips', async t => {
   const n = await t.ev(() => [...document.querySelectorAll('#tbar1 button')].filter(b => !b.textContent.trim() && !b.title && !b.getAttribute('aria-label')).length); t.eq(n, 0, 'アイコンのみのボタンに説明がある');
 });
-T('ui.rail-icon-only', async t => {
-  const r = await t.ev(() => [...document.querySelectorAll('#rail button')].map(b => ({ txt: [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join(''), tip: b.title, al: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), w: Math.round(b.getBoundingClientRect().width) })));
-  t.eq(r.length, 4, 'ボタン数'); t.ok(r.every(x => x.txt === '' && x.svg && x.tip && x.al), '左メニューはアイコンのみ(説明はツールチップ/aria-label)'); t.eq(r.map(x => x.tip.replace('Excelファイルを', '')).slice(1), ['フィルター', '一括変更', '出力']);
+T('ui.rail-labels', async t => {
+  const chk = () => t.ev(() => [...document.querySelectorAll('#rail button')].map(b => { const l = b.querySelector('.rl'); return { txt: l && l.textContent, tip: !!b.title && !!b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), over: l ? l.scrollWidth > b.clientWidth : true, wrap: l ? l.getBoundingClientRect().height > parseFloat(getComputedStyle(l).fontSize) * 1.5 : true, w: Math.round(document.querySelector('#rail').getBoundingClientRect().width) } }));
+  for (const u of [1, 0, 2]) { await t.p.click(`#wb button[data-u="${u}"]`); const r = await chk(); t.eq(r.map(x => x.txt), ['開く', 'フィルター', '一括変更', '出力'], 'ラベル表示'); t.ok(r.every(x => x.svg && x.tip), 'アイコン+ツールチップ');
+    t.ok(r.every(x => !x.over && !x.wrap), `UIサイズ${u}: ラベルがはみ出し/折り返しなし ${j(r.filter(x => x.over || x.wrap).map(x => x.txt))}`); t.ok(r[0].w <= 70, `レールが細い(${r[0].w}px)`) }
   t.ok(await t.ev(() => ![...document.querySelectorAll('#rail .ri svg path')].some(p => p.getAttribute('d') === P.repl)), '一括変更のアイコンは切り替えマーク(⇄)と別');
 });
 T('ui.sheet-select', async t => {

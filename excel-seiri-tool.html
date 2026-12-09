@@ -33,8 +33,9 @@ svg.i{flex:none;vertical-align:middle}
 /* ---- sidebar ---- */
 #sb{width:var(--sbw);flex:none;background:#fff;border-right:1px solid var(--line);min-height:0;overflow:hidden}
 #sbi{width:100%;height:100%;display:flex;flex-direction:column;min-height:0}
-#rail{width:calc(48px*var(--uh));flex:none;background:#f7f9fb;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:calc(4px*var(--uv));padding:calc(8px*var(--uv)) 0;min-height:0;overflow:hidden}
-#rail button{position:relative;width:calc(38px*var(--uh));height:calc(38px*var(--uv));padding:0;border:0;border-radius:8px;background:none;color:var(--sub);display:flex;align-items:center;justify-content:center}
+#rail{width:calc(56px*var(--uf));flex:none;background:#f7f9fb;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:calc(4px*var(--uv));padding:calc(8px*var(--uv)) 0;min-height:0;overflow:hidden}
+#rail button{position:relative;width:calc(52px*var(--uf));padding:calc(6px*var(--uv)) 0 calc(4px*var(--uv));border:0;border-radius:8px;background:none;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:calc(2px*var(--uv))}
+#rail .rl{font-size:calc(10px*var(--uf));font-weight:700;line-height:1.1;white-space:nowrap;letter-spacing:-.03em}
 #rail button:hover{background:var(--tint)}
 #rail button.on{background:var(--acc2);color:var(--acc)}
 #rail button:disabled{opacity:.4;background:none}
@@ -256,10 +257,10 @@ header .wb{padding:0}
   </div>
 
   <nav id="rail" aria-label="メニュー">
-    <button type="button" id="rOpen" title="Excelファイルを開く" aria-label="ファイルを開く"><span class="ri"></span></button>
-    <button type="button" data-sec="q" class="on" disabled title="フィルター" aria-label="フィルター"><span class="ri"></span><span class="cnt" id="qCnt"></span></button>
-    <button type="button" data-sec="r" disabled title="一括変更" aria-label="一括変更"><span class="ri"></span><span class="cnt" id="rCnt"></span></button>
-    <button type="button" data-sec="o" disabled title="出力" aria-label="出力"><span class="ri"></span></button>
+    <button type="button" id="rOpen" title="Excelファイルを開く" aria-label="ファイルを開く"><span class="ri"></span><span class="rl">開く</span></button>
+    <button type="button" data-sec="q" class="on" disabled title="フィルター" aria-label="フィルター"><span class="ri"></span><span class="rl">フィルター</span><span class="cnt" id="qCnt"></span></button>
+    <button type="button" data-sec="r" disabled title="一括変更" aria-label="一括変更"><span class="ri"></span><span class="rl">一括変更</span><span class="cnt" id="rCnt"></span></button>
+    <button type="button" data-sec="o" disabled title="出力" aria-label="出力"><span class="ri"></span><span class="rl">出力</span></button>
   </nav>
   <aside id="sb"><div id="sbi">
     <div class="spane on" id="sq">
