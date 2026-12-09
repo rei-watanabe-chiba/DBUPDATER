@@ -23,7 +23,7 @@ button:disabled:hover{background:#fff}
 header select{padding:calc(3px*var(--uv)) calc(6px*var(--uh));border-radius:6px;border:1px solid var(--line)}
 .muted{color:var(--sub);font-size:calc(12px*var(--uf))}
 #app{flex:1;min-height:0;display:flex;position:relative}
-#drop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:calc(12px*var(--uv));text-align:center;color:var(--sub);z-index:30;background:var(--bg)}
+#drop{position:absolute;inset:0 0 0 calc(58px*var(--uh));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:calc(12px*var(--uv));text-align:center;color:var(--sub);z-index:30;background:var(--bg)}
 #drop.hide{display:none}
 #drop .box{cursor:pointer;border:3px dashed #aab4bf;border-radius:16px;padding:calc(46px*var(--uv)) calc(70px*var(--uh));background:#fff}
 #drop .box:hover{border-color:var(--acc)}
@@ -32,28 +32,37 @@ svg.i{flex:none;vertical-align:middle}
 /* ---- sidebar ---- */
 #sb{width:var(--sbw);flex:none;background:#fff;border-right:1px solid var(--line);min-height:0;overflow:hidden}
 #sbi{width:100%;height:100%;display:flex;flex-direction:column;min-height:0}
-#rz{width:6px;margin-left:-3px;cursor:col-resize;flex:none;z-index:5;background:transparent}
-#rz:hover,#rz.drag{background:var(--acc);opacity:.5}
-#stabs{display:flex;border-bottom:1px solid var(--line);flex:none}
-#stabs button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:calc(8px*var(--uv)) calc(4px*var(--uh));font-weight:700;font-size:calc(13px*var(--uf));color:var(--sub)}
-#stabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+#rail{width:calc(58px*var(--uh));flex:none;background:#f7f9fb;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:calc(4px*var(--uv));padding:calc(8px*var(--uv)) 0;min-height:0;overflow:hidden}
+#rail button{position:relative;width:calc(50px*var(--uh));padding:calc(7px*var(--uv)) 0 calc(5px*var(--uv));border:0;border-radius:8px;background:none;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:calc(3px*var(--uv));font-size:calc(11px*var(--uf));font-weight:700;line-height:1.1}
+#rail button:hover{background:var(--tint)}
+#rail button.on{background:var(--acc2);color:var(--acc)}
+#rail button:disabled{opacity:.4;background:none}
+#rail hr{width:64%;border:0;border-top:1px solid var(--line);margin:calc(4px*var(--uv)) 0}
+#rail .cnt{position:absolute;top:1px;right:0;margin:0;font-size:10px;line-height:14px;padding:0 4px}
+#rail .cnt:empty{display:none}
+#sb.hid{display:none}
+.outb{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:calc(10px*var(--uv)) calc(12px*var(--uh))}
+.outb b{font-size:calc(13px*var(--uf))}
+.outb span{font-size:calc(12px*var(--uf));color:var(--sub);font-weight:400}
+.outp{padding:calc(12px*var(--uv)) calc(12px*var(--uh));display:flex;flex-direction:column;gap:calc(12px*var(--uv))}
+.outp h3{margin:0;font-size:calc(14px*var(--uf))}
 .cnt{background:var(--acc);color:#fff;border-radius:99px;font-size:calc(11px*var(--uf));padding:0 calc(6px*var(--uh));margin-left:calc(5px*var(--uh));font-weight:700}
 .cnt:empty{display:none}
 .spane{display:none;flex:1;min-height:0;flex-direction:column}
 .spane.on{display:flex}
-#sq{overflow-y:auto;padding:calc(8px*var(--uv)) calc(12px*var(--uh)) calc(10px*var(--uv))}
-.sh{display:flex;align-items:center;gap:calc(6px*var(--uh));margin-bottom:calc(6px*var(--uv));font-size:calc(12px*var(--uf));color:var(--sub)}
+#sq{overflow-y:auto;padding:calc(12px*var(--uv)) calc(12px*var(--uh)) calc(14px*var(--uv))}
+.sh{display:flex;align-items:center;gap:calc(6px*var(--uh));margin-bottom:calc(10px*var(--uv));font-size:calc(12px*var(--uf));color:var(--sub)}
 .sh button.primary,button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
-.qc{border:1px solid var(--line);border-radius:8px;padding:calc(6px*var(--uv)) calc(8px*var(--uh));margin-bottom:calc(6px*var(--uv));background:#fafbfc}
+.qc{border:1px solid var(--line);border-radius:8px;padding:calc(8px*var(--uv)) calc(10px*var(--uh));margin-bottom:calc(10px*var(--uv));background:#fafbfc}
 .qc.off{opacity:.5}
-.qc .qh{display:flex;justify-content:space-between;align-items:center;font-size:calc(12px*var(--uf));font-weight:600;margin-bottom:calc(3px*var(--uv))}
+.qc .qh{display:flex;justify-content:space-between;align-items:center;font-size:calc(12px*var(--uf));font-weight:600;margin-bottom:calc(5px*var(--uv))}
 .qc .qh button{border:0;background:none;color:var(--sub);padding:0 calc(4px*var(--uh));font-size:calc(16px*var(--uf));line-height:1}
-.qc select,.qc input[type=text]{width:100%;padding:calc(3px*var(--uv)) calc(6px*var(--uh));border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:calc(3px*var(--uv))}
+.qc select,.qc input[type=text]{width:100%;padding:calc(3px*var(--uv)) calc(6px*var(--uh));border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:calc(6px*var(--uv))}
 .seg{display:flex;gap:calc(10px*var(--uh));font-size:calc(12px*var(--uf));flex-wrap:wrap}
 .seg label{white-space:nowrap}
 .hint1{color:#c0392b;font-size:calc(11px*var(--uf))}
 /* 検索・置換タブ */
-#sr{padding:calc(8px*var(--uv)) calc(12px*var(--uh)) calc(10px*var(--uv))}
+#sr{padding:calc(12px*var(--uv)) calc(12px*var(--uh)) calc(14px*var(--uv))}
 .scope{display:flex;gap:calc(6px*var(--uh))}
 .scope button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:calc(1px*var(--uv));align-items:flex-start;justify-content:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:calc(4px*var(--uv)) calc(5px*var(--uh));font-size:calc(11px*var(--uf));white-space:nowrap;cursor:pointer;color:var(--ink)}.scope button.on{border-color:var(--acc);background:var(--acc2)}
 .scope button b{color:var(--ink);display:flex;justify-content:space-between;width:100%;font-size:calc(12px*var(--uf))}.scope button.on b{color:var(--acc)}.scope button b i{font-style:normal;color:var(--sub);font-weight:400}.scope button span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:calc(10.5px*var(--uf))}
@@ -63,7 +72,7 @@ svg.i{flex:none;vertical-align:middle}
 .scope label b{color:var(--ink);flex:none}.scope label.on b{color:var(--acc)}
 .scope label span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;font-size:calc(10.5px*var(--uf))}
 .scope input{margin:0}
-.fw{position:relative;margin-top:calc(6px*var(--uv))}
+.fw{position:relative;margin-top:calc(10px*var(--uv))}
 .fw .ic{position:absolute;left:8px;top:0;height:calc(30px*var(--uv));display:flex;align-items:center;pointer-events:none}
 .fw select,.fw input[type=text]{width:100%;padding:calc(4px*var(--uv)) calc(7px*var(--uh)) calc(4px*var(--uv)) calc(28px*var(--uh));border:1px solid var(--line);border-radius:6px;background:#fff;font-size:calc(13px*var(--uf))}
 .fw select{padding-left:calc(28px*var(--uh))}
@@ -84,30 +93,31 @@ svg.i{flex:none;vertical-align:middle}
 .sc .hint span{display:none}
 .sc:has(label:nth-child(1) input:focus) .s1,.sc:has(label:nth-child(2) input:focus) .s2{display:block}
 .sc:has(input:focus)>.hint{grid-template-rows:1fr;opacity:1;transform:none}
-.meth{display:flex;margin-top:calc(6px*var(--uv))}
+.meth{display:flex;margin-top:calc(10px*var(--uv))}
 .meth button{flex:1;border-radius:0;padding:calc(4px*var(--uv)) calc(2px*var(--uh));font-size:calc(12px*var(--uf))}
 .meth button:first-child{border-radius:6px 0 0 6px}.meth button:last-child{border-radius:0 6px 6px 0}
 .meth button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.optt{font-size:calc(12px*var(--uf));color:var(--sub);margin-top:calc(8px*var(--uv))}
+.optt{font-size:calc(12px*var(--uf));color:var(--sub);margin-top:calc(12px*var(--uv))}
 .og.dis .chips{opacity:.45}
-.chips{display:grid;grid-template-columns:1fr 1fr;gap:0 calc(6px*var(--uh));margin-top:calc(3px*var(--uv))}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:calc(2px*var(--uv)) calc(6px*var(--uh));margin-top:calc(6px*var(--uv))}
 .chips label{display:inline-flex;align-items:center;gap:calc(4px*var(--uh));border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:99px;padding:calc(1px*var(--uv)) calc(9px*var(--uh));font-size:calc(12px*var(--uf));margin:0 0 calc(4px*var(--uv));white-space:nowrap;cursor:pointer}
 .chips label.on{border-color:var(--acc);background:var(--acc2);color:var(--acc)}
 .chips input{margin:0}
 .og .hint>div{display:grid}.og .hint span{grid-area:1/1;opacity:0}
 .og:has(.c1 input:focus) .hint,.og:has(.c2 input:focus) .hint,.og:has(.c3 input:focus) .hint,.og:has(.c4 input:focus) .hint,.og:has(.c5 input:focus) .hint,.og:has(.c6 input:focus) .hint{grid-template-rows:1fr;opacity:1;transform:none}
 .og:has(.c1 input:focus) .o1,.og:has(.c2 input:focus) .o2,.og:has(.c3 input:focus) .o3,.og:has(.c4 input:focus) .o4,.og:has(.c5 input:focus) .o5,.og:has(.c6 input:focus) .o6{opacity:1}
-.banner{border-radius:8px;padding:calc(6px*var(--uv)) calc(10px*var(--uh));font-size:calc(12px*var(--uf));line-height:1.5;margin:calc(8px*var(--uv)) 0 calc(2px*var(--uv))}
+.banner{border-radius:8px;padding:calc(6px*var(--uv)) calc(10px*var(--uh));font-size:calc(12px*var(--uf));line-height:1.5;margin:calc(12px*var(--uv)) 0 calc(2px*var(--uv))}
 .banner.ok{background:#e3f6e8;border:1px solid #b7e1c2;color:#14532d}
 .banner.warn{background:#fff6d6;border:1px solid #f0d27a;color:#6b4b00;display:flex;align-items:center;gap:calc(10px*var(--uh))}
 .banner.warn.acked{background:#fffbea}
 .banner b{font-size:calc(13px*var(--uf))}
 .okbtn{background:#b7791f;border-color:#b7791f;color:#fff;font-weight:700;padding:calc(4px*var(--uv)) calc(16px*var(--uh));flex:none}
 .okbtn:hover{background:#9c6516}
-.sbar{display:flex;gap:calc(4px*var(--uh));align-items:center;margin:calc(8px*var(--uv)) 0 calc(4px*var(--uv))}
-.sbar b{font-size:calc(12px*var(--uf))}
+.sbar{display:flex;gap:calc(4px*var(--uh));align-items:center;margin:calc(12px*var(--uv)) 0 calc(6px*var(--uv))}
+.sbar b{font-size:calc(12px*var(--uf));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbar button{flex:none;white-space:nowrap;padding-left:calc(8px*var(--uh));padding-right:calc(8px*var(--uh))}
 #subBody{flex:1;min-height:calc(120px*var(--uv));overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
-.sr{display:flex;gap:calc(6px*var(--uh));align-items:center;padding:calc(4px*var(--uv)) calc(8px*var(--uh));border-bottom:1px solid #eceff3;cursor:pointer}
+.sr{display:flex;gap:calc(6px*var(--uh));align-items:center;padding:calc(6px*var(--uv)) calc(8px*var(--uh));border-bottom:1px solid #eceff3;cursor:pointer}
 .sr.sel{background:#eaf1ff}
 .sr code{flex:1;min-width:0;font:inherit;font-size:calc(13px*var(--uf));word-break:break-all;white-space:pre-wrap}
 .sr.sel code{font-weight:700}
@@ -116,8 +126,8 @@ svg.i{flex:none;vertical-align:middle}
 .pill.base{background:#e3f6e8;color:#1b6b36}.pill.part{background:#eef2f6;color:#444}.pill.d1{background:#fff4d6;color:#7a5700}.pill.d2{background:#ffe4cc;color:#8a3b00}
 .sp{color:#d64545;font-size:calc(11px*var(--uf))}
 .sub-empty{padding:calc(14px*var(--uv)) calc(10px*var(--uh));color:var(--sub);font-size:calc(12px*var(--uf))}
-.xfoot{padding-top:calc(8px*var(--uv));border-top:1px solid var(--line);margin-top:calc(8px*var(--uv))}
-#subGo{width:100%;display:flex;align-items:stretch;padding:0;overflow:hidden;min-height:calc(46px*var(--uv));border:0;border-radius:8px;background:var(--acc);color:#fff}
+.xfoot{padding-top:calc(12px*var(--uv));border-top:1px solid var(--line);margin-top:calc(12px*var(--uv))}
+#subGo{width:100%;display:flex;align-items:stretch;padding:0;overflow:hidden;min-height:calc(50px*var(--uv));border:0;border-radius:8px;background:var(--acc);color:#fff}
 #subGo:disabled{opacity:.45;background:var(--acc);color:#fff}
 #subGo .xi{width:calc(48px*var(--uh));background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;flex:none}
 #subGo .xt{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:calc(6px*var(--uv)) calc(14px*var(--uh));line-height:1.3;text-align:left}
@@ -222,9 +232,7 @@ svg.i{flex:none;vertical-align:middle}
   <span id="fname" class="muted" style="color:#cbd5e1"></span>
   <span class="sp1"></span>
   <select id="sheetSel" style="display:none"></select>
-  <label class="btn">ファイルを開く<input type="file" id="file" accept=".xlsx,.xlsm" hidden></label>
-  <button id="saveX" disabled>テーブル出力</button>
-  <button id="logOut" disabled>変更一覧出力</button>
+  <input type="file" id="file" accept=".xlsx,.xlsm" hidden>
 </header>
 <div id="app">
   <div id="drop">
@@ -235,9 +243,15 @@ svg.i{flex:none;vertical-align:middle}
     <div class="muted">ネット接続は不要です(ローカルブラウザアプリ)</div>
   </div>
 
+  <nav id="rail" aria-label="メニュー">
+    <button type="button" id="rOpen" title="Excelファイルを開く" aria-label="ファイルを開く"><span class="ri"></span>開く</button>
+    <hr>
+    <button type="button" data-sec="q" class="on" disabled><span class="ri"></span>フィルター<span class="cnt" id="qCnt"></span></button>
+    <button type="button" data-sec="r" disabled><span class="ri"></span>一括変更<span class="cnt" id="rCnt"></span></button>
+    <hr>
+    <button type="button" data-sec="o" disabled><span class="ri"></span>出力</button>
+  </nav>
   <aside id="sb"><div id="sbi">
-    <div id="stabs"><button data-st="q" class="on">フィルター<span class="cnt" id="qCnt"></span></button><button data-st="r">一括変更<span class="cnt" id="rCnt"></span></button></div>
-
     <div class="spane on" id="sq">
       <div class="sh"><span id="hit"></span><span class="sp1"></span><button id="addCard" class="primary">＋ 条件を追加</button></div>
       <div id="cards"></div>
@@ -266,8 +280,12 @@ svg.i{flex:none;vertical-align:middle}
       </div>
       <div class="xfoot"><button id="subGo" disabled><span class="xi" id="icGo"></span><span class="xt"><b>置換を実行</b><span id="goSub">置換する値を選択してください</span></span></button></div>
     </div>
+    <div class="spane" id="so"><div class="outp">
+      <h3>出力</h3>
+      <button type="button" id="saveX" class="outb" disabled><b>テーブル出力</b><span>変更を反映したExcelファイル(.xlsx)を保存</span></button>
+      <button type="button" id="logOut" class="outb" disabled><b>変更一覧出力</b><span>変更前後の一覧をCSVで保存</span></button>
+    </div></div>
   </div></aside>
-  <div id="rz" title="ドラッグで幅を変更"></div>
 
   <div id="mainw">
     <div id="mtabs"><button class="t on" data-t="table">テーブル</button><button class="t" data-t="chg">変更一覧<span class="cnt2" id="chgCnt">0</span></button><span class="sp1"></span><div class="wb" id="tz"></div><span class="sepv"></span><div class="wb" id="wb"></div><span class="sepv"></span><div class="wb" id="ipb"><button id="ipt" title="情報パネルの表示切替(選択行の情報)" aria-label="情報パネルの表示切替"></button></div></div>
@@ -504,7 +522,7 @@ function selectSheet(i){
   const sh=S.sh=S.wb.sheets[i];sh.all=[];for(let r=1;r<sh.grid.length;r++)sh.all.push(r);
   S.sort=null;S.hidden=new Set();S.csel=new Set();S.rsel=new Set();S.ranchor=null;G.act=null;G.actI=-1;S.toTop=1;S.cards=[];S.pin=false;S.filterOn=true;
   S.slots=[0,1,2,5,3,4,6,7].map(c=>Math.min(c,sh.ncols-1));
-  const h=sh.grid[0]||[];let dc=h.findIndex(x=>/材質/.test(x||''));if(dc<0)dc=0;
+  const dc=-1;
   S.rp={...S.rp,col:dc,q:'',rep:'',repUser:false,xc:null,xt:[],xres:new Map(),xsk:new Map(),xskc:{},xs:{},xskip:0,rows:[],sel:new Set(),manual:false,ack:false,done:null,selRows:new Set(),eff:new Set(),effv:new Set(),cand:new Set(),off:new Set()};
   $('#rQ').value='';$('#rRep').value='';
   $('#rCol').innerHTML=copts('全列');$('#rCol').value=dc;
@@ -858,6 +876,7 @@ const tbtn=(act,path,text,{on=false,dis=false,title=''}={})=>`<button class="tb$
 function undoRedoHtml(){const h=S.history,r=S.redo;return tbtn('undo',P.undo,'取り消し',{dis:!h.length,title:'直前の操作を取り消す(Ctrl+Z)'+(h.length?' 直前: '+h[h.length-1].label:'')})+tbtn('redo',P.redo,'やり直し',{dis:!r.length,title:'取り消した操作をやり直す(Ctrl+Shift+Z)'})}
 const SLOTMAX=8,nSlots=()=>Math.max(1,Math.min(S.ns,SLOTMAX,S.sh?S.sh.ncols:SLOTMAX));
 function renderBars(){
+  $$('#rail button[data-sec]').forEach(b=>b.disabled=!S.sh);
   if(!S.sh){$('#saveX').disabled=true;$('#logOut').disabled=true;return}
   const sh=S.sh,rp=S.rp,nsel=rp.selRows.size,fon=S.filterOn&&S.npred>0;
   const fb=tbtn('filter',S.filterOn?P.funnel:P.funnelOff,S.filterOn?'フィルター有効':'フィルター解除中',{on:fon,dis:!S.npred,title:S.npred?(S.filterOn?'クリックで解除(全データを表示)':'クリックで有効に戻す(絞り込み結果のみ表示)'):'フィルタータブで条件を追加してください'});
@@ -935,10 +954,11 @@ function runSearch(opt={}){
   const prevSel=rp.sel;
   if(!opt.keep){rp.off=new Set();rp.ack=false;if(!opt.keepDone)rp.done=null}
   if(rp.unit==='expr'){recalcExpr();updateSel(true);return}
-  if(q===''){rp.rows=[];rp.sel=new Set();autoRepSel();updateSel(true);return}
+  if(q===''&&rp.col<0){rp.rows=[];rp.sel=new Set();autoRepSel();updateSel(true);return}
   const cnt=new Map(),cols=searchCols();for(const r of scopeRows())for(const c of cols){const v=sh.grid[r][c];if(v!=='')cnt.set(v,(cnt.get(v)||0)+1)}
   const out=[];
-  if(rp.mode==='exact'){for(const[v,n]of cnt)if(v===q)out.push({v,n,kind:'base',tag:'完全一致'})}
+  if(q==='')for(const[v,n]of cnt)out.push({v,n,kind:'all',tag:''});
+  else if(rp.mode==='exact'){for(const[v,n]of cnt)if(v===q)out.push({v,n,kind:'base',tag:'完全一致'})}
   else if(rp.mode==='part'||rp.unit==='text'){for(const[v,n]of cnt)if(v.includes(q))out.push({v,n,kind:v===q?'base':'part',tag:v===q?'完全一致':'部分一致'})}
   else{
     const km=makeKey(rp.opt),qr=km.run(q),qk=qr.key,qt=new Set(qr.tags);
@@ -950,14 +970,15 @@ function runSearch(opt={}){
       if(qk.length>=4&&k.length>=3){const d=lev(k,qk,qk.length>=6?2:1);
         if(d===1&&!digitOnlyDiff(k,qk))out.push({v,n,kind:'d1',tag:'1字違い'});
         else if(d===2&&qk.length>=6&&!digitOnlyDiff(k,qk))out.push({v,n,kind:'d2',tag:'2字違い'})}}}
-  const ord={base:0,exact:1,part:2,d1:3,d2:4};out.sort((a,b)=>ord[a.kind]-ord[b.kind]||b.n-a.n);
+  /* 候補は常に 件数の多い順 → 名前順 */
+  out.sort((a,b)=>b.n-a.n||(a.v<b.v?-1:a.v>b.v?1:0));
   rp.rows=out.slice(0,MAXROWS);rp.note=out.length>MAXROWS?`先頭${MAXROWS}項目のみ表示`:'';
   if(opt.keep&&rp.manual){rp.sel=new Set(rp.rows.filter(x=>prevSel.has(x.v)).map(x=>x.v))}
   else{rp.manual=false;rp.sel=defaultSel()}
   autoRepSel();
   updateSel(true)}
 /* 置換後の値: 項目=セル全体を置換文字列に / 文字列=セル内の一致部分だけ置換 */
-const rpNew=v=>S.rp.unit==='text'?v.split(S.rp.q).join(S.rp.rep):S.rp.rep;
+const rpNew=v=>S.rp.unit==='text'&&S.rp.q!==''?v.split(S.rp.q).join(S.rp.rep):S.rp.rep;
 /* 項目モードのみ: 置換文字列を手入力していない間は自動入力する。
    チェックした値のうち最多件数の値 / 何もチェックしていなければ検索値 */
 function autoRepSel(){const rp=S.rp;if(rp.unit!=='item'||rp.repUser)return;
@@ -984,17 +1005,16 @@ function renderRP(relist=true){
     $('#og').classList.toggle('hid',tx||rp.mode!=='fuzzy');$('#meth [data-m=fuzzy]').disabled=tx;
   $$('#meth button').forEach(b=>b.classList.toggle('on',b.dataset.m===rp.mode));
   $('#rCnt').textContent=rp.rows.length||'';
-  const n=rp.effv.size,cells=effCells(),needAck=rp.rep===''&&n>0;
-  $('#subSum').textContent=rp.q===''?'検索文字列を入力してください':rp.rows.length?`該当 ${rp.rows.length}値 / 選択${n}値・${cells.toLocaleString()}セル`:'該当なし';
+  const n=rp.effv.size,cells=effCells();
+  $('#subSum').textContent=rp.q===''&&rp.col<0?'検索文字列を入力するか、対象列を選択してください':rp.rows.length?`該当 ${rp.rows.length}値 / 選択${n}値・${cells.toLocaleString()}セル`:'該当なし';
   let b='';
-  if(needAck)b=`<div class="banner warn${rp.ack?' acked':''}">${rp.ack?'<div><b>✓ 確認済み</b> 置換を実行できます</div>':`<div style="flex:1"><b>⚠ 置換文字列が空欄です</b><br>${rp.unit==='text'?`選択した${cells.toLocaleString()}セルから一致した文字列が削除されます`:`選択した${cells.toLocaleString()}セルの値が空になります`}</div><button class="okbtn" id="okB">OK</button>`}</div>`;
-  else if(rp.done)b=`<div class="banner ok"><b>✓ ${rp.done.n}項目を置換</b><br>「変更一覧」で確認、「取り消し」で取消</div>`;
+  if(rp.done)b=`<div class="banner ok"><b>✓ ${rp.done.n}項目を置換</b><br>「変更一覧」で確認、「取り消し」で取消</div>`;
   $('#rBanner').innerHTML=b;
-  const go=$('#subGo');go.disabled=!(n>0&&(!needAck||rp.ack));
-  $('#goSub').textContent=!n?'置換する値を選択してください':(needAck&&!rp.ack)?'黄色警告の「OK」で有効になります':`${n}${rp.unit==='text'?'種類':'項目'}・${cells.toLocaleString()}セルを一括置換`;
+  const go=$('#subGo');go.disabled=!(n>0);
+  $('#goSub').textContent=!n?'置換する値を選択してください':`${n}${rp.unit==='text'?'種類':'項目'}・${cells.toLocaleString()}セルを一括置換`;
   if(relist){const box=$('#subBody');
-    box.innerHTML=!rp.rows.length?`<div class="sub-empty">${rp.q===''?'検索文字列を入力すると、該当する表記が一覧に表示されます。':'該当する表記はありません。'}</div>`:
-      rp.rows.map((x,i)=>`<div class="sr${rp.sel.has(x.v)?' sel':''}" data-i="${i}"><input type="checkbox" ${rp.sel.has(x.v)?'checked':''}><code>${vis(x.v)}${S.rp.unit==='text'&&S.rp.q!==''?`<span class="aft">→ ${rpNew(x.v)===''?'(空欄)':vis(rpNew(x.v))}</span>`:''}</code><span class="n">${x.n.toLocaleString()}件</span><span class="pill ${x.kind==='base'?'base':x.kind}">${x.tag}</span></div>`).join('')+(rp.note?`<div class="sub-empty">${rp.note}</div>`:'')}}
+    box.innerHTML=!rp.rows.length?`<div class="sub-empty">${rp.q===''&&rp.col<0?'検索文字列を入力するか対象列を選ぶと、該当する値が一覧に表示されます。':'該当する表記はありません。'}</div>`:
+      rp.rows.map((x,i)=>`<div class="sr${rp.sel.has(x.v)?' sel':''}" data-i="${i}"><input type="checkbox" ${rp.sel.has(x.v)?'checked':''}><code>${vis(x.v)}${S.rp.unit==='text'&&S.rp.q!==''?`<span class="aft">→ ${rpNew(x.v)===''?'(空欄)':vis(rpNew(x.v))}</span>`:''}</code><span class="n">${x.n.toLocaleString()}件</span>${x.tag?`<span class="pill ${x.kind==='base'?'base':x.kind}">${x.tag}</span>`:''}</div>`).join('')+(rp.note?`<div class="sub-empty">${rp.note}</div>`:'')}}
 const touch=()=>{const rp=S.rp;rp.ack=false;rp.done=null};
 $('#scopeB').onclick=()=>{S.rp.scope=S.rp.scope==='all'?'filter':'all';touch();runSearch()};
 $('#unitB').onclick=()=>{const rp=S.rp,from=rp.unit,nxt={text:'item',item:'expr',expr:'text'}[from];rp.unit=nxt;
@@ -1012,10 +1032,12 @@ $('#subBody').addEventListener('click',e=>{const row=e.target.closest('.sr');if(
   const on=e.target.type==='checkbox'?e.target.checked:!rp.sel.has(x.v);on?rp.sel.add(x.v):rp.sel.delete(x.v);rp.manual=true;autoRepSel();touch();updateSel(true)});
 $('#subAll').onclick=()=>{const rp=S.rp;rp.sel=new Set(rp.rows.map(x=>x.v));rp.manual=true;autoRepSel();touch();updateSel(true)};
 $('#subNone').onclick=()=>{const rp=S.rp;rp.sel=new Set();rp.manual=true;autoRepSel();touch();updateSel(true)};
-$('#rBanner').addEventListener('click',e=>{if(e.target.id==='okB'){S.rp.ack=true;renderRP(false)}});
 $('#subGo').onclick=()=>{
   if(S.rp.unit==='expr'){doExpr();return}
   const rp=S.rp,sh=S.sh;if(!rp.selRows.size||$('#subGo').disabled)return;
+  if(rp.rep===''&&!confirm(rp.unit==='text'?`置換文字列が空欄です。選択した${rp.ncell.toLocaleString()}セルから一致した文字列が削除されます。
+実行しますか?`:`置換文字列が空欄です。選択した${rp.ncell.toLocaleString()}セルの値が空欄になります。
+実行しますか?`))return;
   const items=[],cols=searchCols();for(const r of scopeRows())if(rp.selRows.has(r))for(const c of cols)if(rp.eff.has(sh.grid[r][c]))items.push({r,c,nw:rpNew(sh.grid[r][c])});
   const nv=rp.effv.size;
   commit(rp.unit==='text'?`文字列置換「${rp.q}」→${rp.rep===''?'(削除)':'「'+rp.rep+'」'}`:`置換 ${nv}項目 → ${rp.rep===''?'(空欄)':'「'+rp.rep+'」'}`,items);
@@ -1162,8 +1184,22 @@ function logCsv(){
 /* ============ 配線 ============ */
 function showTab(t){$$('#mtabs button.t').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t))}
 $('#mtabs').onclick=e=>{const b=e.target.closest('button.t');if(b)showTab(b.dataset.t)};
-$('#stabs').onclick=e=>{const b=e.target.closest('button[data-st]');if(!b)return;$$('#stabs button').forEach(x=>x.classList.toggle('on',x===b));$('#sq').classList.toggle('on',b.dataset.st==='q');$('#sr').classList.toggle('on',b.dataset.st==='r');if(inRepl())S.hidden.delete(fixedCol());renderTable();renderBars()};
 $('#dropBox').addEventListener('click',()=>$('#file').click());
+/* ---- 左端メニュー(常時表示)とサイドパネルの開閉 ---- */
+let sbSec='q';
+const RIC={open:'M2 4.5h4l1.5 1.5H14v7H2z',out:'M8 2v8M4.5 7L8 10.5 11.5 7M3 13h10'};
+$('#rOpen .ri').innerHTML=IC(RIC.open,'currentColor',20);
+$('#rail button[data-sec="q"] .ri').innerHTML=IC(P.funnel,'currentColor',20);
+$('#rail button[data-sec="r"] .ri').innerHTML=IC(P.repl,'currentColor',20);
+$('#rail button[data-sec="o"] .ri').innerHTML=IC(RIC.out,'currentColor',20);
+function syncRail(){const hid=$('#sb').classList.contains('hid');$$('#rail button[data-sec]').forEach(b=>b.classList.toggle('on',!hid&&b.dataset.sec===sbSec))}
+function setSbHid(on){$('#sb').classList.toggle('hid',on);try{localStorage.setItem('dbu.sbc',on?'1':'0')}catch(_){}syncRail();if(S.sh)onResize()}
+function showSec(sec){sbSec=sec;$('#sq').classList.toggle('on',sec==='q');$('#sr').classList.toggle('on',sec==='r');$('#so').classList.toggle('on',sec==='o');
+  if(S.sh){if(inRepl())S.hidden.delete(fixedCol());renderTable();renderBars()}}
+$('#rOpen').onclick=()=>$('#file').click();
+$('#rail').addEventListener('click',e=>{const b=e.target.closest('button[data-sec]');if(!b||b.disabled)return;const sec=b.dataset.sec;
+  if(sec===sbSec&&!$('#sb').classList.contains('hid'))setSbHid(true);else{showSec(sec);setSbHid(false)}syncRail()});
+try{if(localStorage.getItem('dbu.sbc')==='1')$('#sb').classList.add('hid')}catch(_){}
 $('#dropBox').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
 $('#file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
 const dz=$('#drop');
@@ -1177,20 +1213,16 @@ document.addEventListener('keydown',e=>{
   if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo()}});
 /* UIサイズ(小/標準/大): 文字・縦・横を別々の倍率で調整。大は縦を広げ横は抑える。サイドバー幅は横倍率に連動(ドラッグで個別調整も可) */
 const UIL=[{n:'小',f:.92,v:.88,h:.94},{n:'標準',f:1,v:1,h:1},{n:'大',f:1.12,v:1.35,h:1.06}];
-let uiLv=1,curW=340,sbDrag=false;
+let uiLv=1;
 try{const v=localStorage.getItem('dbu.ui');if(v!==null&&UIL[+v])uiLv=+v}catch(e){}
 const uiIco=(l,on)=>{const c=on?'#1f6feb':'#5f5e5a',h=[8,11,14][l],t=(22-h)/2;return`<svg width="22" height="17" viewBox="0 0 28 22" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="${t}" width="16" height="${h}" rx="2"/><path d="M24 ${t+1}V${t+h-1}M21.5 ${t+3.5}L24 ${t+1}L26.5 ${t+3.5}M21.5 ${t+h-3.5}L24 ${t+h-1}L26.5 ${t+h-3.5}"/></svg>`};
-function setW(w){curW=Math.max(260,Math.min(640,Math.round(w)));document.documentElement.style.setProperty('--sbw',curW+'px')}
 function applyUi(){
   const u=UIL[uiLv],st=document.documentElement.style;
   st.setProperty('--uf',u.f);st.setProperty('--uv',u.v);st.setProperty('--uh',u.h);
   $('#wb').innerHTML=UIL.map((x,i)=>`<button data-u="${i}" class="${i===uiLv?'on':''}" title="UIサイズ:${x.n}" aria-label="UIサイズ:${x.n}">${uiIco(i,i===uiLv)}</button>`).join('');
-  if(!sbDrag)setW(340*u.h);
+  st.setProperty('--sbw',Math.round(340*u.h)+'px');
   if(S.sh)onResize()}
 $('#wb').onclick=e=>{const b=e.target.closest('button[data-u]');if(!b)return;uiLv=+b.dataset.u;try{localStorage.setItem('dbu.ui',String(uiLv))}catch(_){}applyUi()};
-$('#rz').addEventListener('pointerdown',e=>{const rz=e.target;rz.setPointerCapture(e.pointerId);rz.classList.add('drag');
-  const mv=ev=>{sbDrag=true;setW(ev.clientX-$('#app').getBoundingClientRect().left)},up=()=>{rz.classList.remove('drag');rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up)};
-  rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up)});
 applyUi();
 </script>
 </body>
