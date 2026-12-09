@@ -381,10 +381,15 @@ T('ui.responsive', async t => {
 T('ui.hint-tooltips', async t => {
   const n = await t.ev(() => [...document.querySelectorAll('#tbar1 button')].filter(b => !b.textContent.trim() && !b.title && !b.getAttribute('aria-label')).length); t.eq(n, 0, 'アイコンのみのボタンに説明がある');
 });
-T('ui.rail-labels', async t => {
-  const chk = () => t.ev(() => [...document.querySelectorAll('#rail button')].map(b => { const l = b.querySelector('.rl'); return { txt: l && l.textContent, tip: !!b.title && !!b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), over: l ? l.scrollWidth > b.clientWidth : true, wrap: l ? l.getBoundingClientRect().height > parseFloat(getComputedStyle(l).fontSize) * 1.5 : true, w: Math.round(document.querySelector('#rail').getBoundingClientRect().width) } }));
-  for (const u of [1, 0, 2]) { await t.p.click(`#wb button[data-u="${u}"]`); const r = await chk(); t.eq(r.map(x => x.txt), ['開く', 'フィルター', '一括変更', '出力'], 'ラベル表示'); t.ok(r.every(x => x.svg && x.tip), 'アイコン+ツールチップ');
-    t.ok(r.every(x => !x.over && !x.wrap), `UIサイズ${u}: ラベルがはみ出し/折り返しなし ${j(r.filter(x => x.over || x.wrap).map(x => x.txt))}`); t.ok(r[0].w <= 70, `レールが細い(${r[0].w}px)`) }
+T('ui.rail-hover-labels', async t => {
+  const btns = await t.ev(() => [...document.querySelectorAll('#rail button')].map(b => ({ txt: b.querySelector('.rl').textContent, al: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), title: b.title })));
+  t.eq(btns.map(x => x.txt), ['開く', 'フィルター', '一括変更', '出力'], 'ラベル文言'); t.ok(btns.every(x => x.svg && x.al && !x.title), 'アイコン+aria-label(二重ツールチップなし)');
+  const vis = i => t.ev(i => { const l = document.querySelectorAll('#rail .rl')[i], r = l.getBoundingClientRect(), s = getComputedStyle(l); return { v: s.visibility === 'visible' && +s.opacity > .5, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, right: r.left >= document.querySelector('#rail').getBoundingClientRect().right } }, i);
+  await t.settle(200); for (let i = 0; i < 4; i++) t.ok(!(await vis(i)).v, `通常時はラベル非表示(${i})`);
+  t.ok(await t.ev(() => getComputedStyle(document.querySelector('#rail')).overflow === 'visible'), 'レールがラベルを切らない');
+  for (let i = 0; i < 4; i++) { const bb = await t.p.locator('#rail button').nth(i).boundingBox(); await t.p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await t.settle(250); const v = await vis(i); t.ok(v.v && v.inside && v.right, `ホバーでラベル表示(${i}) ${j(v)}`); for (let k = 0; k < 4; k++) if (k !== i) t.ok(!(await vis(k)).v, '他のラベルは出ない') }
+  await t.p.mouse.move(700, 400); await t.p.locator('#rail button').nth(1).focus(); await t.p.keyboard.press('Tab'); await t.p.keyboard.press('Shift+Tab'); await t.settle(250); t.ok((await vis(1)).v, 'キーボードフォーカスでもラベル表示');
+  const w = await t.ev(() => document.querySelector('#rail').getBoundingClientRect().width); t.ok(w <= 46, `レールが細い(${w}px)`);
   t.ok(await t.ev(() => ![...document.querySelectorAll('#rail .ri svg path')].some(p => p.getAttribute('d') === P.repl)), '一括変更のアイコンは切り替えマーク(⇄)と別');
 });
 T('ui.sheet-select', async t => {
