@@ -899,10 +899,8 @@ function renderBars(){
   const fb=tbtn('filter',S.filterOn?P.funnel:P.funnelOff,S.filterOn?'有効':'解除',{on:fon,dis:!S.npred,title:S.npred?(S.filterOn?'クリックで解除(全データを表示)':'クリックで有効に戻す(絞り込み結果のみ表示)'):'フィルタータブで条件を追加してください'});
   const pb=tbtn('pin',S.pin?P.back:P.top,'選択',{on:S.pin,dis:!nsel&&!S.pin,title:S.pin?'先頭表示を戻す':'選択行を先頭へ(一括変更で選択した行を先頭にまとめて表示)'});
   const rb=tbtn('cols',P.col,`表示 ${vcount()}/${sh.ncols}`,{on:$('#cvm').classList.contains('on'),title:'表示する列を選択(表示の初期化もここから)'});
-  const tot=sh.all.length;
-  const info=(fon?`フィルター結果 ${S.frows.length.toLocaleString()} 件`:S.npred?`全 ${tot.toLocaleString()} 件(うちフィルター結果 ${S.frows.length.toLocaleString()})`:`全 ${tot.toLocaleString()} 件`)+(nsel?` / 置換対象 ${nsel.toLocaleString()} 行`:'')+(S.rsel.size?` / 選択行 ${S.rsel.size.toLocaleString()}`:'')+(S.hidden.size?` / 非表示の列 ${S.hidden.size}`:'');
   const nrow=S.view.length,allOn=rep?rp.cand.size>0&&rp.cand.size===nsel:nrow>0&&S.rsel.size>=nrow;
-  $('#tbar1').innerHTML=undoRedoHtml()+'<span class="sepv"></span>'+fb+rb+pb+`<span class="sp1"></span><span class="muted">${esc(info)}</span><span class="sepv"></span>`+tbtn('selall','','全選択',{dis:!nrow||allOn,title:rep?'候補の行をすべて置換対象にする':'表示中の行をすべて選択'})+tbtn('selnone','','全解除',{dis:rep?!nsel:!S.rsel.size,title:rep?'置換対象をすべて外す':'行の選択をすべて解除'});
+  $('#tbar1').innerHTML=undoRedoHtml()+'<span class="sepv"></span>'+fb+rb+pb+'<span class="sp1"></span>'+tbtn('selall','','全選択',{dis:!nrow||allOn,title:rep?'候補の行をすべて置換対象にする':'表示中の行をすべて選択'})+tbtn('selnone','','全解除',{dis:rep?!nsel:!S.rsel.size,title:rep?'置換対象をすべて外す':'行の選択をすべて解除'});
   const ns=nSlots();
   const nch=CH.sel.size;
   $('#tbar2').innerHTML=undoRedoHtml()+'<span class="sepv"></span>'+tbtn('chgdel',P.trash,'選択した変更を削除'+(nch?` (${nch.toLocaleString()})`:''),{dis:!nch,title:'チェックした変更を取り消して元の値に戻す(「取り消し」で復活できます)'})+`<span class="sp1"></span><span class="muted">表示列</span><span class="stp"><button data-sl="-1" aria-label="表示列を減らす"${ns<=1?' disabled':''}>−</button><span class="stn">${ns}</span><button data-sl="1" aria-label="表示列を増やす"${ns>=SLOTMAX?' disabled':''}>＋</button></span><span class="muted">見出しクリックで列を変更</span><span class="sepv"></span><span class="muted">変更 ${changeCount().toLocaleString()}項目</span>`;
