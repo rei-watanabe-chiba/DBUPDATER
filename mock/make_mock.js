@@ -1,0 +1,79 @@
+/* デザインモック生成: 実アプリ(excel-seiri-tool.html)を testdata で操作し、各画面・各操作のスクリーンショットと
+   一覧ページ mock/index.html を作る。
+   使い方: node mock/make_mock.js   (playwright が必要)
+   画面や操作を改修したら、下の STEPS を更新(追加・修正)して再実行し、mock/ を一緒にコミットする。
+   ルールは CLAUDE.md を参照。 */
+const { chromium } = require('playwright');
+const fs = require('fs'), os = require('os'), path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const OUT = path.join(__dirname, 'shots');
+
+/* 画面(SCREENS)と操作(STEPS)。tag は改修ログ(CHANGELOG.md)の見出しIDに対応 */
+const SCREENS = [
+  { id: 'open',   title: '冒頭(ファイルを開く)' },
+  { id: 'filter', title: '画面1: フィルター' },
+  { id: 'replace', title: '画面2: 一括変更' },
+  { id: 'output', title: '画面3: 出力' },
+];
+const sel = (p, s) => p.evaluate(s);
+const STEPS = [
+  { screen: 'open', id: 'open-1', title: 'ファイル未選択の状態', note: 'ドラッグ&ドロップまたはクリックでExcelを選ぶ。左メニューは無効。',
+    run: async () => {} },
+  { screen: 'open', id: 'open-2', title: '冒頭画面でも左メニューのラベルが前面に出る', note: '「開く」にマウスを乗せると、ファイル入力画面の上にラベルが表示される。',
+    tag: '左メニューをアイコンレール+ホバーラベルに変更',
+    run: async p => { await p.hover('#rOpen'); await p.waitForTimeout(300); } },
+  { screen: 'filter', id: 'filter-1', title: 'ファイル読込後: テーブル', note: '上部バー: 取り消し/やり直し(アイコン)→フィルター→表示列→先頭表示。フィルター画面の行番号列にチェックボックスはなく、行番号のクリックで行を選ぶ(情報パネル・コピー用)。',
+    tag: '一括変更の対象選択を行チェック方式に整理',
+    run: async p => { await p.setInputFiles('#file', globalThis.XLSX); await p.waitForFunction(() => S.sh); } },
+  { screen: 'filter', id: 'filter-1h', title: '左メニュー: ホバーでラベル表示', note: '左メニューはアイコンのみ。マウスを乗せる(またはキーボードで選ぶ)と、右にラベルが出る。',
+    tag: '左メニューをアイコンレール+ホバーラベルに変更',
+    run: async p => { await p.hover('#rail [data-sec=r]'); await p.waitForTimeout(300); } },
+  { screen: 'filter', id: 'filter-2', title: '条件を追加して絞り込み', note: '「＋ 条件を追加」→列「分類」・検索文字列「洋」。ボタンは「有効」表示。',
+    run: async p => { await p.click('#addCard'); await p.selectOption('#cards select[data-k=col]', '2'); await p.fill('#cards input[data-k=text]', '洋'); await p.waitForTimeout(500); } },
+  { screen: 'filter', id: 'filter-3', title: 'フィルターを解除して全体を見る / 先頭表示', note: '「フィルター」を解除すると全体を表示し、フィルター結果の行が灰色になる。「先頭表示」で灰色の行を先頭にまとめる。',
+    tag: '一括変更の対象選択を行チェック方式に整理',
+    run: async p => { await p.click('#tbar1 [data-act=filter]'); await p.waitForTimeout(200); await p.click('#tbar1 [data-act=pin]'); await p.waitForTimeout(200); } },
+  { screen: 'replace', id: 'replace-1', title: '一括変更: 対象列と置換内容を入力', note: '対象列「材質・技法」、検索「紙・」、置換「和紙・」。候補一覧が表示される。',
+    run: async p => { await p.click('#tbar1 [data-act=pin]'); await p.click('#tbar1 [data-act=filter]'); await p.click('#rail [data-sec=r]'); await p.selectOption('#rCol', '8'); await p.fill('#rQ', '紙・'); await p.fill('#rRep', '和紙・'); await p.waitForTimeout(600); } },
+  { screen: 'replace', id: 'replace-2', title: '候補をクリックして有効にする', note: '候補一覧をクリックして値を有効にする(青)。「全て有効」で一括。有効な値の行は青く表示され、表示中のその行が自動でチェック(緑)されて置換前→後のプレビューが出る。候補にない行も行頭のチェックで個別に追加できる(項目モードで対象列を選んだとき)。',
+    tag: '一括変更の対象選択を行チェック方式に整理',
+    run: async p => { await p.click('#subAll'); await p.waitForTimeout(400); } },
+  { screen: 'replace', id: 'replace-3', title: '置換を実行', note: '「置換を実行」で反映。バナーに件数が出る。変更したセルは黄色。',
+    run: async p => { await p.click('#subGo'); await p.waitForTimeout(500); } },
+  { screen: 'replace', id: 'replace-4', title: '変更一覧: チェックして選択', note: '左端チェック(Shiftで範囲)、見出しのチェックで全選択。上部に「選択した変更を削除 (N)」。件数上限なし。',
+    tag: '変更一覧のチェック削除',
+    run: async p => { await p.click('button.t[data-t=chg]'); await p.waitForTimeout(300);
+      await p.locator('#chB td.rn').nth(0).click(); await p.locator('#chB td.rn').nth(4).click({ modifiers: ['Shift'] }); } },
+  { screen: 'replace', id: 'replace-5', title: '変更一覧: 選択した変更を削除', note: '削除すると元の値に戻り一覧から消える。「取り消し」で復活、「やり直し」で再削除。',
+    tag: '変更一覧のチェック削除',
+    run: async p => { await p.click('#tbar2 [data-act=chgdel]'); await p.waitForTimeout(400); } },
+  { screen: 'output', id: 'output-1', title: '出力', note: 'テーブル出力(.xlsx)と変更一覧出力(CSV)。',
+    run: async p => { await p.click('button.t[data-t=table]'); await p.click('#rail [data-sec=o]'); await p.waitForTimeout(300); } },
+];
+
+(async () => {
+  fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+  /* 日本語ファイル名だと setInputFiles が読めない環境があるため、ASCII名にコピーして使う */
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mock-'));
+  const src = fs.readdirSync(path.join(ROOT, 'testdata')).find(f => f.endsWith('.xlsx'));
+  globalThis.XLSX = path.join(tmp, 'data.xlsx'); fs.copyFileSync(path.join(ROOT, 'testdata', src), globalThis.XLSX);
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1400, height: 800 }, deviceScaleFactor: 1.5 });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + path.join(ROOT, 'excel-seiri-tool.html'));
+  for (const s of STEPS) { await s.run(p); await p.waitForTimeout(150); await p.screenshot({ path: path.join(OUT, s.id + '.png') }); console.log('shot', s.id); }
+  await b.close();
+  if (errs.length) { console.error('ページエラー:', errs); process.exit(1); }
+  const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const body = SCREENS.map(sc => `<section><h2>${esc(sc.title)}</h2>${STEPS.filter(s => s.screen === sc.id).map((s, i) =>
+    `<figure><figcaption><b>${i + 1}. ${esc(s.title)}</b>${s.tag ? `<span class="tag">${esc(s.tag)}</span>` : ''}<br><span>${esc(s.note)}</span></figcaption><a href="shots/${s.id}.png"><img src="shots/${s.id}.png" alt="${esc(s.title)}"></a></figure>`).join('')}</section>`).join('');
+  fs.writeFileSync(path.join(__dirname, 'index.html'), `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>デザインモック</title><meta name="claude:search" content="Excelの表記ゆれを検索・一括置換するツールのデザインモック。冒頭、フィルター、一括変更、出力の各画面と代表的な操作のスクリーンショットを縦に並べた画面遷移の一覧です。"><style>
+body{font-family:"Yu Gothic UI","Meiryo UI",sans-serif;margin:0;background:#f3f5f8;color:#1f2933}header{background:#12203d;color:#fff;padding:14px 24px}h1{margin:0;font-size:18px}
+nav{padding:8px 24px;background:#fff;border-bottom:1px solid #dde3ea;position:sticky;top:0}nav a{margin-right:16px;color:#1f6feb;text-decoration:none;font-size:14px}
+section{max-width:1200px;margin:0 auto;padding:8px 24px}h2{margin:28px 0 8px;font-size:16px;border-left:4px solid #1f6feb;padding-left:8px}
+figure{margin:0 0 20px;background:#fff;border:1px solid #dde3ea;border-radius:8px;overflow:hidden}figcaption{padding:10px 14px;font-size:13px;line-height:1.6}figcaption span{color:#5b6675}
+.tag{margin-left:8px;font-size:11px;background:#e4eefb;color:#1f6feb;border-radius:10px;padding:1px 8px}img{display:block;width:100%;border-top:1px solid #dde3ea}
+</style></head><body><header><h1>データベース更新ツール デザインモック</h1><div style="font-size:12px;color:#aab4c3">node mock/make_mock.js で自動生成(手で編集しない)</div></header>
+<nav>${SCREENS.map(s => `<a href="#${s.id}" onclick="document.querySelectorAll('h2')[${SCREENS.indexOf(s)}].scrollIntoView()">${esc(s.title)}</a>`).join('')}</nav>${body}</body></html>`);
+  console.log('mock/index.html を更新しました');
+})();
