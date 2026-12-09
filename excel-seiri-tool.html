@@ -185,7 +185,7 @@ svg.i{flex:none;vertical-align:middle}
 .xk.s{color:#8a5a00;background:#fff4c2;border-color:#e6d98a}.xk.n{color:#1b7f3b;background:#e6f4ea;border-color:#b7dfc2}.xk.c{color:var(--acc);background:var(--acc2);border-color:#b9d0f5}
 .xb.lit{color:var(--ink)}.xb.lt{background:#fff4c2;border-color:#e6d98a;color:#8a5a00}.xb.ln{background:#e6f4ea;border-color:#b7dfc2;color:#1b7f3b}.xb.lit input{border:0;background:transparent;padding:0;min-width:calc(16px*var(--uh));font:inherit;outline:none;height:auto}
 .xops{display:flex;gap:calc(4px*var(--uh))}.xops button{flex:1;padding:calc(2px*var(--uv)) 0;font-size:calc(14px*var(--uf))}.xops .xw{flex:1.8;font-size:calc(12px*var(--uf))}
-.xw{margin-top:0}.xex{min-height:calc(88px*var(--uv));align-content:flex-start}.xex.can{cursor:text}.xex .xh{color:var(--sub);font-size:calc(12px*var(--uf))}#sr.xm #xp{flex:1;min-height:0;overflow:auto}#xm .xi .xic{display:inline-flex;vertical-align:middle;margin-right:calc(8px*var(--uh))}#xm .xic .xk{display:inline-flex;align-items:center;justify-content:center;width:calc(38px*var(--uh));height:calc(20px*var(--uv));font-size:calc(12px*var(--uf));box-sizing:border-box}#xm .ilist{margin:0;padding:0}#xm.nar{width:auto;min-width:calc(130px*var(--uh))}.xw .xex{padding-right:calc(28px*var(--uh))}
+.xw{margin-top:0}.xex{min-height:calc(88px*var(--uv));align-content:flex-start}.xex.can{cursor:text}.xex{user-select:none}.xex input{user-select:text}.xcur{display:inline-block;width:2px;height:calc(18px*var(--uv));background:var(--acc);margin:0 1px;animation:xblink 1s steps(1) infinite}@keyframes xblink{50%{opacity:0}}.xex .xh{color:var(--sub);font-size:calc(12px*var(--uf))}#sr.xm #xp{flex:1;min-height:0;overflow:auto}#xm .xi .xic{display:inline-flex;vertical-align:middle;margin-right:calc(8px*var(--uh))}#xm .xic .xk{display:inline-flex;align-items:center;justify-content:center;width:calc(38px*var(--uh));height:calc(20px*var(--uv));font-size:calc(12px*var(--uf));box-sizing:border-box}#xm .ilist{margin:0;padding:0}#xm.nar{width:auto;min-width:calc(130px*var(--uh))}.xw .xex{padding-right:calc(28px*var(--uh))}
 .xerr{color:#b42318;font-size:calc(12px*var(--uf));font-weight:700}.xerr:empty{display:none}
 .xpv{border:1px solid var(--line);border-radius:6px;font-size:calc(12px*var(--uf));padding:calc(4px*var(--uv)) calc(6px*var(--uh));line-height:1.6;color:var(--sub)}
 .xpv s{color:#9a3b3b;text-decoration:none}.xpv b{color:#1b7f3b}
@@ -236,7 +236,7 @@ svg.i{flex:none;vertical-align:middle}
   </div>
 
   <aside id="sb"><div id="sbi">
-    <div id="stabs"><button data-st="q" class="on">フィルター<span class="cnt" id="qCnt"></span></button><button data-st="r">検索・置換<span class="cnt" id="rCnt"></span></button></div>
+    <div id="stabs"><button data-st="q" class="on">フィルター<span class="cnt" id="qCnt"></span></button><button data-st="r">一括変更<span class="cnt" id="rCnt"></span></button></div>
 
     <div class="spane on" id="sq">
       <div class="sh"><span id="hit"></span><span class="sp1"></span><button id="addCard" class="primary">＋ 条件を追加</button></div>
@@ -246,7 +246,7 @@ svg.i{flex:none;vertical-align:middle}
 
     <div class="spane" id="sr">
       <div class="scope" id="scope"><button type="button" id="scopeB"></button><button type="button" id="unitB"></button></div>
-      <div class="hw fw"><span class="ic" id="icCol"></span><select id="rCol" aria-label="対象列"></select><div class="hint"><div><span>検索・置換対象の列を選択</span></div></div></div>
+      <div class="hw fw"><span class="ic" id="icCol"></span><select id="rCol" aria-label="対象列"></select><div class="hint"><div><span>変更対象の列を選択</span></div></div></div>
       <div class="hw fw xhide"><span class="ic" id="icSrch"></span><input type="text" id="rQ" placeholder="検索文字列" aria-label="検索文字列"><button type="button" class="clr" data-for="rQ" title="入力を消去" aria-label="検索文字列を消去">×</button><div class="hint"><div><span>検索する文字列を入力</span></div></div></div>
       <div class="hw fw xhide"><span class="ic" id="icRepl"></span><input type="text" id="rRep" placeholder="置換文字列" aria-label="置換文字列"><button type="button" class="clr" data-for="rRep" title="入力を消去" aria-label="置換文字列を消去">×</button><div class="hint"><div><span>置換する文字列を入力</span></div></div></div>
       <div class="meth xhide" id="meth"><button data-m="exact">完全一致</button><button data-m="part">部分一致</button><button data-m="fuzzy" class="on">あいまい検索</button></div>
@@ -505,7 +505,7 @@ function selectSheet(i){
   S.sort=null;S.hidden=new Set();S.csel=new Set();S.rsel=new Set();S.ranchor=null;G.act=null;G.actI=-1;S.toTop=1;S.cards=[];S.pin=false;S.filterOn=true;
   S.slots=[0,1,2,5,3,4,6,7].map(c=>Math.min(c,sh.ncols-1));
   const h=sh.grid[0]||[];let dc=h.findIndex(x=>/材質/.test(x||''));if(dc<0)dc=0;
-  S.rp={...S.rp,col:dc,q:'',rep:'',repUser:false,xt:[],xres:new Map(),xsk:new Map(),xskc:{},xs:{},xskip:0,rows:[],sel:new Set(),manual:false,ack:false,done:null,selRows:new Set(),eff:new Set(),effv:new Set(),cand:new Set(),off:new Set()};
+  S.rp={...S.rp,col:dc,q:'',rep:'',repUser:false,xc:null,xt:[],xres:new Map(),xsk:new Map(),xskc:{},xs:{},xskip:0,rows:[],sel:new Set(),manual:false,ack:false,done:null,selRows:new Set(),eff:new Set(),effv:new Set(),cand:new Set(),off:new Set()};
   $('#rQ').value='';$('#rRep').value='';
   $('#rCol').innerHTML=copts('全列');$('#rCol').value=dc;
   computeWidths();ipLoadCols();addCard();renderTable();renderChanges();renderXTokens();runSearch();renderBars();renderInfo(true)}
@@ -861,7 +861,7 @@ function renderBars(){
   if(!S.sh){$('#saveX').disabled=true;$('#logOut').disabled=true;return}
   const sh=S.sh,rp=S.rp,nsel=rp.selRows.size,fon=S.filterOn&&S.npred>0;
   const fb=tbtn('filter',S.filterOn?P.funnel:P.funnelOff,S.filterOn?'フィルター有効':'フィルター解除中',{on:fon,dis:!S.npred,title:S.npred?(S.filterOn?'クリックで解除(全データを表示)':'クリックで有効に戻す(絞り込み結果のみ表示)'):'フィルタータブで条件を追加してください'});
-  const pb=tbtn('pin',S.pin?P.back:P.top,S.pin?'先頭表示を戻す':'選択行を先頭へ',{on:S.pin,dis:!nsel&&!S.pin,title:'検索・置換で選択した行を先頭にまとめて表示 / 元の位置に戻す'});
+  const pb=tbtn('pin',S.pin?P.back:P.top,S.pin?'先頭表示を戻す':'選択行を先頭へ',{on:S.pin,dis:!nsel&&!S.pin,title:'一括変更で選択した行を先頭にまとめて表示 / 元の位置に戻す'});
   const rb=tbtn('cols',P.col,`表示列 ${vcount()}/${sh.ncols}`,{on:$('#cvm').classList.contains('on'),title:'表示する列を選択(表示の初期化もここから)'});
   const tot=sh.all.length;
   const info=(fon?`フィルター結果 ${S.frows.length.toLocaleString()} 件`:S.npred?`全 ${tot.toLocaleString()} 件(うちフィルター結果 ${S.frows.length.toLocaleString()})`:`全 ${tot.toLocaleString()} 件`)+(nsel?` / 置換対象 ${nsel.toLocaleString()} 行`:'')+(S.rsel.size?` / 選択行 ${S.rsel.size.toLocaleString()}`:'')+(S.hidden.size?` / 非表示の列 ${S.hidden.size}`:'');
@@ -935,7 +935,7 @@ function runSearch(opt={}){
   const prevSel=rp.sel;
   if(!opt.keep){rp.off=new Set();rp.ack=false;if(!opt.keepDone)rp.done=null}
   if(rp.unit==='expr'){recalcExpr();updateSel(true);return}
-  if(q===''){rp.rows=[];rp.sel=new Set();updateSel(true);return}
+  if(q===''){rp.rows=[];rp.sel=new Set();autoRepSel();updateSel(true);return}
   const cnt=new Map(),cols=searchCols();for(const r of scopeRows())for(const c of cols){const v=sh.grid[r][c];if(v!=='')cnt.set(v,(cnt.get(v)||0)+1)}
   const out=[];
   if(rp.mode==='exact'){for(const[v,n]of cnt)if(v===q)out.push({v,n,kind:'base',tag:'完全一致'})}
@@ -953,14 +953,18 @@ function runSearch(opt={}){
   const ord={base:0,exact:1,part:2,d1:3,d2:4};out.sort((a,b)=>ord[a.kind]-ord[b.kind]||b.n-a.n);
   rp.rows=out.slice(0,MAXROWS);rp.note=out.length>MAXROWS?`先頭${MAXROWS}項目のみ表示`:'';
   if(opt.keep&&rp.manual){rp.sel=new Set(rp.rows.filter(x=>prevSel.has(x.v)).map(x=>x.v))}
-  else{rp.manual=false;if(rp.unit!=='text')autoRep(defCand());rp.sel=defaultSel()}
+  else{rp.manual=false;rp.sel=defaultSel()}
+  autoRepSel();
   updateSel(true)}
-const defCand=()=>S.rp.rows.filter(x=>x.kind==='base'||x.kind==='exact'||S.rp.mode!=='fuzzy'||S.rp.unit==='text');
 /* 置換後の値: 項目=セル全体を置換文字列に / 文字列=セル内の一致部分だけ置換 */
 const rpNew=v=>S.rp.unit==='text'?v.split(S.rp.q).join(S.rp.rep):S.rp.rep;
-/* 置換文字列を未入力(手入力なし)のときは、選択対象のうち最多件数の値を既定の置換文字列にする */
-function autoRep(c){const rp=S.rp;if(rp.repUser)return;let t=null;for(const x of c)if(!t||x.n>t.n)t=x;rp.rep=t?t.v:'';$('#rRep').value=rp.rep}
-function defaultSel(){const rp=S.rp;if(rp.rep==='')return new Set();return new Set(defCand().filter(x=>rp.unit==='text'||x.v!==rp.rep).map(x=>x.v))}
+/* 項目モードのみ: 置換文字列を手入力していない間は自動入力する。
+   チェックした値のうち最多件数の値 / 何もチェックしていなければ検索値 */
+function autoRepSel(){const rp=S.rp;if(rp.unit!=='item'||rp.repUser)return;
+  let t=null;for(const x of rp.rows)if(rp.sel.has(x.v)&&(!t||x.n>t.n))t=x;
+  const v=t?t.v:rp.q;if(v!==rp.rep){rp.rep=v;$('#rRep').value=v}}
+/* 候補は初期状態ですべて未選択(置換する値は利用者がチェックして選ぶ) */
+function defaultSel(){return new Set()}
 function updateSel(relist){
   const rp=S.rp,sh=S.sh,cols=searchCols();
   if(rp.unit==='expr'){rp.eff=new Set();rp.effv=new Set();rp.cand=new Set(rp.xres.keys());rp.selRows=new Set([...rp.cand].filter(x=>!rp.off.has(x)));rp.ncell=rp.selRows.size;S.view=computeView();renderBody();renderRP(relist);renderBars();return}
@@ -975,7 +979,7 @@ function renderRP(relist=true){
   const tx=rp.unit==='text';
   $('#scopeB').innerHTML=`<b>${rp.scope==='all'?'全データ':'フィルター結果'}<i>⇄</i></b><span>${(rp.scope==='all'?tot:fn).toLocaleString()}行が対象</span>`;$('#scopeB').classList.toggle('on',rp.scope!=='all');$('#scopeB').title='クリックで対象行を切り替え(フィルター結果 / 全データ)';
   const ex=rp.unit==='expr';$('#unitB').innerHTML=`<b>${ex?'条件式':tx?'文字列':'項目'}<i>⇄</i></b><span>${ex?'条件式で値変更':tx?'文字列を部分置換':'項目を一括置換'}</span>`;$('#sr').classList.toggle('xm',ex);const ao=$('#rCol').querySelector('option[value="-1"]');if(ao)ao.disabled=ex;$('#subGo .xt b').textContent=ex?'変更を実行':'置換を実行';
-  if(ex){renderXState();return}
+  $('#rCnt').textContent=ex?(rp.xres.size||''):'';if(ex){renderXState();return}
   $('#unitB').title='クリックで切替: 文字列を部分置換 → 項目を一括置換 → 条件式で値変更';
     $('#og').classList.toggle('hid',tx||rp.mode!=='fuzzy');$('#meth [data-m=fuzzy]').disabled=tx;
   $$('#meth button').forEach(b=>b.classList.toggle('on',b.dataset.m===rp.mode));
@@ -1005,9 +1009,9 @@ $('#chips').innerHTML=OPTS.map(([k,t],i)=>`<label class="c${i+1} on"><input type
 $('#oh').innerHTML=OPTS.map(([,,e],i)=>`<span class="o${i+1}">${e}を同じとみなします</span>`).join('');
 $('#chips').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.rp.opt[k]=e.target.checked?1:0;e.target.parentNode.classList.toggle('on',e.target.checked);touch();runSearch()});
 $('#subBody').addEventListener('click',e=>{const row=e.target.closest('.sr');if(!row)return;const x=S.rp.rows[+row.dataset.i],rp=S.rp;
-  const on=e.target.type==='checkbox'?e.target.checked:!rp.sel.has(x.v);on?rp.sel.add(x.v):rp.sel.delete(x.v);rp.manual=true;touch();updateSel(true)});
-$('#subAll').onclick=()=>{const rp=S.rp;rp.sel=new Set(rp.rows.map(x=>x.v));rp.manual=true;touch();updateSel(true)};
-$('#subNone').onclick=()=>{const rp=S.rp;rp.sel=new Set();rp.manual=true;touch();updateSel(true)};
+  const on=e.target.type==='checkbox'?e.target.checked:!rp.sel.has(x.v);on?rp.sel.add(x.v):rp.sel.delete(x.v);rp.manual=true;autoRepSel();touch();updateSel(true)});
+$('#subAll').onclick=()=>{const rp=S.rp;rp.sel=new Set(rp.rows.map(x=>x.v));rp.manual=true;autoRepSel();touch();updateSel(true)};
+$('#subNone').onclick=()=>{const rp=S.rp;rp.sel=new Set();rp.manual=true;autoRepSel();touch();updateSel(true)};
 $('#rBanner').addEventListener('click',e=>{if(e.target.id==='okB'){S.rp.ack=true;renderRP(false)}});
 $('#subGo').onclick=()=>{
   if(S.rp.unit==='expr'){doExpr();return}
@@ -1060,17 +1064,23 @@ function recalcExpr(){const rp=S.rp,sh=S.sh;rp.xres=new Map();rp.xsk=new Map();r
   for(const r of scopeRows()){let v;try{v=xev(ast,r,'s')}catch(e){if(e instanceof Sk){rp.xsk.set(r,e);const key=(e.c>=0?colHd(e.c)+'が':'')+e.m;rp.xskc[key]=(rp.xskc[key]||0)+1;continue}throw e}
     if(v!==sh.grid[r][c])rp.xres.set(r,v)}
   rp.xskip=rp.xsk.size}
-const xNeedOp=()=>{const n=S.rp.xt.length;if(!n)return false;const t=S.rp.xt[n-1];return t.t==='col'||t.t==='num'||t.t==='txt'||(t.t==='par'&&t.v===')')};
-const xDepth=()=>S.rp.xt.reduce((d,t)=>t.t==='par'?d+(t.v==='('?1:-1):d,0);
+const xcur=()=>{const rp=S.rp;return rp.xc==null?rp.xt.length:Math.max(0,Math.min(rp.xc,rp.xt.length))};
+const xNeedOp=()=>{const n=xcur();if(!n)return false;const t=S.rp.xt[n-1];return t.t==='col'||t.t==='num'||t.t==='txt'||(t.t==='par'&&t.v===')')};
+const xDepth=()=>S.rp.xt.slice(0,xcur()).reduce((d,t)=>t.t==='par'?d+(t.v==='('?1:-1):d,0);
 function renderXTokens(){
   const rp=S.rp,box=$('#xex');if(!S.sh){box.innerHTML='';return}
-  box.innerHTML=rp.xt.map((t,i)=>{
+  const arr=rp.xt.map((t,i)=>{
     if(t.t==='op')return`<span class="xs" data-i="${i}">${XSYM[t.v]}</span>`;
     if(t.t==='par')return`<span class="xs" data-i="${i}">${t.v}</span>`;
     const x=`<button data-x="${i}" title="削除" aria-label="削除">✕</button>`;
     if(t.t==='col'&&t.c<0)return`<span class="xb" data-i="${i}">列を選択 ▾${x}</span>`;
     if(t.t==='col')return`<span class="xb" data-i="${i}"><span class="xk ${colType(t.c)}">${colType(t.c)==='s'?'文':'123'}</span>${esc(colHd(t.c))}<i>${colName(t.c)}</i>${x}</span>`;
-    return`<span class="xb lit ${t.t==='num'?'ln':'lt'}" data-i="${i}"><input data-v="${i}" value="${esc(t.v)}" size="${Math.max(2,t.v.length+1)}" ${t.t==='num'?'inputmode="decimal" placeholder="数値"':'placeholder="文字"'}>${x}</span>`}).join('')||'<span class="xh">クリックして列・文字列・数字を追加</span>'}
+    return`<span class="xb lit ${t.t==='num'?'ln':'lt'}" data-i="${i}"><input data-v="${i}" value="${esc(t.v)}" size="${Math.max(2,t.v.length+1)}" ${t.t==='num'?'inputmode="decimal" placeholder="数値"':'placeholder="文字"'}>${x}</span>`});
+  if(!arr.length){box.innerHTML='<span class="xh">ダブルクリックして列・文字列・数字を追加</span>';return}
+  arr.splice(xcur(),0,'<span class="xcur" id="xcur"></span>');box.innerHTML=arr.join('')}
+function moveCaret(i){const rp=S.rp;rp.xc=i;const box=$('#xex'),old=$('#xcur');if(old)old.remove();if(!rp.xt.length)return;
+  const c=document.createElement('span');c.className='xcur';c.id='xcur';const ref=box.querySelector('[data-i="'+xcur()+'"]');ref?box.insertBefore(c,ref):box.appendChild(c);renderXState()}
+function xPosAt(x,y){const els=[...$('#xex').querySelectorAll('[data-i]')];for(const el of els){const r=el.getBoundingClientRect();if(y<r.top)return +el.dataset.i;if(y<=r.bottom&&x<r.left+r.width/2)return +el.dataset.i}return S.rp.xt.length}
 function renderXState(){
   const rp=S.rp;if(!S.sh)return;const st=rp.xs,need=xNeedOp(),dp=xDepth();
   $$('#xops button').forEach(b=>{const o=b.dataset.op;b.disabled=o==='('?need:o===')'?!(need&&dp>0):!need});
@@ -1084,11 +1094,11 @@ function renderXState(){
     [...rp.xres].slice(0,5).map(([r,v])=>`<s>${esc(S.sh.grid[r][rp.col]||'(空欄)')}</s> → <b>${esc(v||'(空欄)')}</b>`).join('<br>')+(rp.xres.size>5?`<br>…ほか ${(rp.xres.size-5).toLocaleString()}行`:'')+(sk?`<br>スキップ: ${sk}`:'');
   const go=$('#subGo');go.disabled=!n;$('#goSub').textContent=n?`${colName(rp.col)}列の${n.toLocaleString()}行を変更`:'変更する行がありません'}
 function xChanged(){renderXTokens();runSearch()}
-function xAdd(t){S.rp.xt.push(t);renderXTokens();runSearch();const i=$('#xex input[data-v="'+(S.rp.xt.length-1)+'"]');if(i)i.focus()}
+function xAdd(t){const rp=S.rp,c=xcur();rp.xt.splice(c,0,t);rp.xc=c+1;renderXTokens();runSearch();const i=$('#xex input[data-v="'+c+'"]');if(i)i.focus()}
 $('#xops').onclick=e=>{const b=e.target.closest('button[data-op]');if(!b||b.disabled)return;xAdd(b.dataset.op==='('||b.dataset.op===')'?{t:'par',v:b.dataset.op}:{t:'op',v:b.dataset.op})};
-$('#xclr').onclick=()=>{S.rp.xt=[];xChanged()};
+$('#xclr').onclick=()=>{S.rp.xt=[];S.rp.xc=0;xChanged()};
 $('#xex').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b)return;const xt=S.rp.xt,i=+b.dataset.x;
-  if(i>0&&xt[i-1].t==='op')xt.splice(i-1,2);else if(xt[i+1]&&xt[i+1].t==='op')xt.splice(i,2);else xt.splice(i,1);xChanged()});
+  let at=i;if(i>0&&xt[i-1].t==='op'){xt.splice(i-1,2);at=i-1}else if(xt[i+1]&&xt[i+1].t==='op')xt.splice(i,2);else xt.splice(i,1);S.rp.xc=at;xChanged()});
 $('#xex').addEventListener('input',e=>{const el=e.target.closest('input[data-v]');if(!el)return;const t=S.rp.xt[+el.dataset.v];
   if(t.t==='num')el.value=el.value.replace(/[^0-9.\-]/g,'');t.v=el.value;el.size=Math.max(2,el.value.length+1);runSearch()});
 let xRep=-1;
@@ -1099,7 +1109,10 @@ function openXm(anchor,ri){const m=$('#xm');if(!S.sh)return;xRep=ri;m.classList.
 function openAdd(x,y){const m=$('#xm');xRep=-1;
   m.innerHTML=`<div class="ilist" style="border:0"><div class="xi" data-k="add:col"><span><span class="xic"><span class="xk c">${IC(P.col,'#1f6feb',14)}</span></span>列</span></div><div class="xi" data-k="add:txt"><span><span class="xic"><span class="xk s">Aa</span></span>文字列</span></div><div class="xi" data-k="add:num"><span><span class="xic"><span class="xk n">123</span></span>数字</span></div></div>`;
   m.classList.add('nar');m.classList.add('on');m.style.left=Math.max(4,Math.min(x,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(4,Math.min(y,innerHeight-m.offsetHeight-8))+'px'}
-$('#xex').addEventListener('click',e=>{if(e.target.closest('.xb')||e.target.closest('button')||xNeedOp())return;openAdd(e.clientX,e.clientY)});
+$('#xex').addEventListener('click',e=>{if(e.target.closest('button')||e.target.tagName==='INPUT')return;const b=e.target.closest('.xb'),sp=e.target.closest('.xs');
+  if(b)moveCaret(+b.dataset.i+1);else if(sp){const r=sp.getBoundingClientRect();moveCaret(+sp.dataset.i+(e.clientX<r.left+r.width/2?0:1))}else moveCaret(xPosAt(e.clientX,e.clientY))});
+$('#xex').addEventListener('dblclick',e=>{if(e.target.closest('.xb')||e.target.closest('button')||e.target.tagName==='INPUT'||xNeedOp())return;openAdd(e.clientX,e.clientY)});
+$('#xex').addEventListener('focusin',e=>{const el=e.target.closest('input[data-v]');if(el&&S.rp.xc!==+el.dataset.v+1)moveCaret(+el.dataset.v+1)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#xm').classList.remove('on')});
 $('#xex').addEventListener('click',e=>{const b=e.target.closest('.xb:not(.lit)');if(!b||e.target.closest('button'))return;openXm(b,+b.dataset.i)});
 $('#xm').onclick=e=>{const d=e.target.closest('.xi');if(!d||d.classList.contains('dis'))return;const k=d.dataset.k;$('#xm').classList.remove('on');
@@ -1107,11 +1120,15 @@ $('#xm').onclick=e=>{const d=e.target.closest('.xi');if(!d||d.classList.contains
   if(xRep>=0){S.rp.xt[xRep]={t:'col',c:+k.slice(1)};xRep=-1;xChanged()}else xAdd({t:'col',c:+k.slice(1)})};
 document.addEventListener('click',e=>{if(!e.target.closest('#xm,#xex'))$('#xm').classList.remove('on')});
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Backspace'||!S.sh||!$('#sr').classList.contains('xm')||!$('#sr').classList.contains('on'))return;
+  if(!['Backspace','ArrowLeft','ArrowRight'].includes(e.key)||!S.sh||!$('#sr').classList.contains('xm')||!$('#sr').classList.contains('on'))return;
   const t=e.target,inX=t.closest&&t.closest('#xp'),isIn=t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT';
-  if(isIn&&!(inX&&t.tagName==='INPUT'&&t.value===''))return;
-  if(!inX&&t!==document.body)return;
-  if(!S.rp.xt.length)return;e.preventDefault();S.rp.xt.pop();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();xChanged()});
+  if(e.key==='Backspace'){
+    if(isIn&&!(inX&&t.tagName==='INPUT'&&t.value===''))return;
+    if(!inX&&t!==document.body)return;
+    const c=xcur();if(!c)return;e.preventDefault();S.rp.xt.splice(c-1,1);S.rp.xc=c-1;
+    if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();xChanged();return}
+  if(isIn||(!inX&&t!==document.body))return;
+  e.preventDefault();moveCaret(Math.max(0,Math.min(S.rp.xt.length,xcur()+(e.key==='ArrowLeft'?-1:1))))});
 function doExpr(){const rp=S.rp;if(!rp.selRows.size)return;const c=rp.col;
   const items=[...rp.selRows].map(r=>({r,c,nw:rp.xres.get(r)}));
   const lab=rp.xt.map(t=>t.t==='op'?XSYM[t.v]:t.t==='par'?t.v:t.t==='col'?'['+colHd(t.c)+']':t.v).join(' ');
