@@ -889,19 +889,20 @@ $('#cvReset').onclick=()=>{resetView();renderCv()};
 document.addEventListener('click',e=>{if(!e.target.closest('#cvm,[data-act=cols]')&&$('#cvm').classList.contains('on')){$('#cvm').classList.remove('on');renderBars()}});
 const viewModified=()=>!!S.sort||S.hidden.size>0||S.colw.some((w,i)=>w!==S.colw0[i]);
 /* ============ ツールバー ============ */
-const tbtn=(act,path,text,{on=false,dis=false,title=''}={})=>`<button class="tb${on?' on':''}" data-act="${act}" ${dis?'disabled':''} title="${esc(title)}">${IC(path,on?'#1f6feb':'#1f2933')}${text}</button>`;
-function undoRedoHtml(){const h=S.history,r=S.redo;return tbtn('undo',P.undo,'取り消し',{dis:!h.length,title:'直前の操作を取り消す(Ctrl+Z)'+(h.length?' 直前: '+h[h.length-1].label:'')})+tbtn('redo',P.redo,'やり直し',{dis:!r.length,title:'取り消した操作をやり直す(Ctrl+Shift+Z)'})}
+const tbtn=(act,path,text,{on=false,dis=false,title=''}={})=>`<button class="tb${on?' on':''}" data-act="${act}" ${dis?'disabled':''} title="${esc(title)}"${text?'':` aria-label="${esc(title)}"`}>${path?IC(path,on?'#1f6feb':'#1f2933'):''}${text}</button>`;
+function undoRedoHtml(){const h=S.history,r=S.redo;return tbtn('undo',P.undo,'',{dis:!h.length,title:'取り消し: 直前の操作を取り消す(Ctrl+Z)'+(h.length?' 直前: '+h[h.length-1].label:'')})+tbtn('redo',P.redo,'',{dis:!r.length,title:'やり直し: 取り消した操作をやり直す(Ctrl+Shift+Z)'})}
 const SLOTMAX=8,nSlots=()=>Math.max(1,Math.min(S.ns,SLOTMAX,S.sh?S.sh.ncols:SLOTMAX));
 function renderBars(){
   $$('#rail button[data-sec]').forEach(b=>b.disabled=!S.sh);
   if(!S.sh){$('#saveX').disabled=true;$('#logOut').disabled=true;return}
-  const sh=S.sh,rp=S.rp,nsel=rp.selRows.size,fon=S.filterOn&&S.npred>0;
-  const fb=tbtn('filter',S.filterOn?P.funnel:P.funnelOff,S.filterOn?'フィルター有効':'フィルター解除中',{on:fon,dis:!S.npred,title:S.npred?(S.filterOn?'クリックで解除(全データを表示)':'クリックで有効に戻す(絞り込み結果のみ表示)'):'フィルタータブで条件を追加してください'});
-  const pb=tbtn('pin',S.pin?P.back:P.top,S.pin?'先頭表示を戻す':'選択行を先頭へ',{on:S.pin,dis:!nsel&&!S.pin,title:'一括変更で選択した行を先頭にまとめて表示 / 元の位置に戻す'});
-  const rb=tbtn('cols',P.col,`表示列 ${vcount()}/${sh.ncols}`,{on:$('#cvm').classList.contains('on'),title:'表示する列を選択(表示の初期化もここから)'});
+  const sh=S.sh,rp=S.rp,rep=inRepl(),nsel=rp.selRows.size,fon=S.filterOn&&S.npred>0;
+  const fb=tbtn('filter',S.filterOn?P.funnel:P.funnelOff,S.filterOn?'有効':'解除',{on:fon,dis:!S.npred,title:S.npred?(S.filterOn?'クリックで解除(全データを表示)':'クリックで有効に戻す(絞り込み結果のみ表示)'):'フィルタータブで条件を追加してください'});
+  const pb=tbtn('pin',S.pin?P.back:P.top,'選択',{on:S.pin,dis:!nsel&&!S.pin,title:S.pin?'先頭表示を戻す':'選択行を先頭へ(一括変更で選択した行を先頭にまとめて表示)'});
+  const rb=tbtn('cols',P.col,`表示 ${vcount()}/${sh.ncols}`,{on:$('#cvm').classList.contains('on'),title:'表示する列を選択(表示の初期化もここから)'});
   const tot=sh.all.length;
   const info=(fon?`フィルター結果 ${S.frows.length.toLocaleString()} 件`:S.npred?`全 ${tot.toLocaleString()} 件(うちフィルター結果 ${S.frows.length.toLocaleString()})`:`全 ${tot.toLocaleString()} 件`)+(nsel?` / 置換対象 ${nsel.toLocaleString()} 行`:'')+(S.rsel.size?` / 選択行 ${S.rsel.size.toLocaleString()}`:'')+(S.hidden.size?` / 非表示の列 ${S.hidden.size}`:'');
-  $('#tbar1').innerHTML=fb+pb+'<span class="sepv"></span>'+rb+'<span class="sepv"></span>'+undoRedoHtml()+`<span class="sp1"></span><span class="muted">${esc(info)}</span>`;
+  const nrow=S.view.length,allOn=rep?rp.cand.size>0&&rp.cand.size===nsel:nrow>0&&S.rsel.size>=nrow;
+  $('#tbar1').innerHTML=undoRedoHtml()+'<span class="sepv"></span>'+fb+rb+pb+`<span class="sp1"></span><span class="muted">${esc(info)}</span><span class="sepv"></span>`+tbtn('selall','','全選択',{dis:!nrow||allOn,title:rep?'候補の行をすべて置換対象にする':'表示中の行をすべて選択'})+tbtn('selnone','','全解除',{dis:rep?!nsel:!S.rsel.size,title:rep?'置換対象をすべて外す':'行の選択をすべて解除'});
   const ns=nSlots();
   const nch=CH.sel.size;
   $('#tbar2').innerHTML=undoRedoHtml()+'<span class="sepv"></span>'+tbtn('chgdel',P.trash,'選択した変更を削除'+(nch?` (${nch.toLocaleString()})`:''),{dis:!nch,title:'チェックした変更を取り消して元の値に戻す(「取り消し」で復活できます)'})+`<span class="sp1"></span><span class="muted">表示列</span><span class="stp"><button data-sl="-1" aria-label="表示列を減らす"${ns<=1?' disabled':''}>−</button><span class="stn">${ns}</span><button data-sl="1" aria-label="表示列を増やす"${ns>=SLOTMAX?' disabled':''}>＋</button></span><span class="muted">見出しクリックで列を変更</span><span class="sepv"></span><span class="muted">変更 ${changeCount().toLocaleString()}項目</span>`;
@@ -909,9 +910,12 @@ function renderBars(){
   $('#chgCnt').textContent=changeCount()}
 const changeCount=()=>S.wb?S.wb.sheets.reduce((a,s)=>a+s.changed.size,0):0;
 document.addEventListener('click',e=>{const b=e.target.closest('.bar button[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
-  if(a==='undo')undo();else if(a==='redo')redo();else if(a==='cols')toggleCv(b);else if(a==='chgdel')delChanges();
+  if(a==='undo')undo();else if(a==='redo')redo();else if(a==='cols')toggleCv(b);else if(a==='selall'||a==='selnone')selRows(a==='selall');else if(a==='chgdel')delChanges();
   else if(a==='filter'){S.filterOn=!S.filterOn;reorderView()}
   else if(a==='pin'){S.pin=!S.pin;reorderView()}});
+function selRows(on){
+  if(inRepl()){const rp=S.rp;if(on)rp.off=new Set();else rp.off=new Set(rp.cand);touch();updateSel(false);return}
+  G.act=null;G.actI=-1;S.rsel=on?new Set(S.view):new Set();S.ranchor=null;draw();renderBars();renderInfo(true)}
 function reorderView(){S.view=computeView();S.toTop=1;renderBody();renderBars()}
 
 /* ============ フィルタータブ ============ */
