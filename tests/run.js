@@ -122,16 +122,15 @@ T('select.rownum', async t => {
   await t.click('rn', 2); t.eq(await t.ev(() => [...S.rsel]), [3], '行番号クリックで選択'); await t.click('rn', 4, null, { modifiers: ['Shift'] }); t.eq(await t.ev(() => [...S.rsel].sort((a, b) => a - b)), [3, 4, 5], 'Shift範囲');
   await t.click('rn', 7, null, { modifiers: ['Control'] }); t.eq(await t.ev(() => S.rsel.size), 4, 'Ctrl追加'); await t.p.keyboard.press('Escape'); t.eq(await t.ev(() => S.rsel.size), 0, 'Escで解除');
 });
-T('select.checkbox', async t => {
-  await t.click('cb', 1); await t.click('cb', 3); t.eq(await t.ev(() => [...S.rsel].sort((a, b) => a - b)), [2, 4], 'チェックで選択'); await t.click('cb', 1); t.eq(await t.ev(() => [...S.rsel]), [4], 'チェックで解除');
-});
-T('select.all-none', async t => {
-  const dis = () => t.ev(() => ['selall', 'selnone'].map(a => document.querySelector(`#tbar1 [data-act=${a}]`).disabled)); t.eq(await dis(), [false, true], '初期状態');
-  await t.p.click('#tbar1 [data-act=selall]'); t.eq(await t.ev(() => S.rsel.size), 323); t.eq(await dis(), [true, false]); await t.p.click('#tbar1 [data-act=selnone]'); t.eq(await t.ev(() => S.rsel.size), 0);
+T('select.no-checkbox', async t => {
+  t.eq(await t.ev(() => hasCb()), false, 'フィルター画面ではチェックボックスなし'); t.eq(await t.ev(() => ['selall', 'selnone'].map(a => !!document.querySelector(`#tbar1 [data-act=${a}]`))), [false, false], '上部バーに全選択・全解除なし');
+  await t.click('rn', 2); t.eq(await t.ev(() => [...S.rsel]), [3], '行番号クリックで選択'); await t.click('cb', 1); t.eq(await t.ev(() => [...S.rsel]), [2], '左端クリックも行選択(チェックなし)');
 });
 T('select.pin', async t => {
-  await t.click('cb', 5); await t.p.click('#tbar1 [data-act=pin]'); t.eq(await t.ev(() => S.view.slice(0, 3)), [6, 1, 2], '選択行が先頭'); await t.click('cb', 3);
-  t.eq(await t.ev(() => S.view.slice(0, 3)), [3, 6, 1], 'チェック増で並べ直し'); await t.click('cb', 0); t.eq(await t.ev(() => S.view.slice(0, 3)), [6, 1, 2], 'チェック減で並べ直し');
+  const pin = () => t.ev(() => document.querySelector('#tbar1 [data-act=pin]').disabled); t.ok(await pin(), 'フィルターなしでは先頭表示不可');
+  await t.setFilter(2, '洋'); t.ok(await pin(), 'フィルター有効(結果のみ表示)では先頭表示不可'); await t.p.click('#tbar1 [data-act=filter]'); await t.settle(200); t.ok(!(await pin()), '解除して全体表示なら先頭表示できる');
+  await t.p.click('#tbar1 [data-act=pin]'); const n = await t.ev(() => S.fset.size); t.ok(n > 0 && await t.ev(n => S.view.slice(0, n).every(r => S.fset.has(r)), n), 'フィルター結果が先頭');
+  await t.click('rn', n + 2); t.eq(await t.ev(n => S.view.slice(0, n).every(r => S.fset.has(r)), n), true, '行選択しても並びは変わらない');
   await t.p.click('#tbar1 [data-act=pin]'); t.eq(await t.ev(() => S.view.slice(0, 3)), [1, 2, 3], '解除で元の並び');
 });
 T('select.copy', async t => {
@@ -205,7 +204,12 @@ T('replace.scope-filter', async t => {
   const t2 = await open(t.browser); await t2.setRepl(8, '紙・', '和紙・'); await t2.p.click('#scopeB'); await t2.settle(); await applyAll(t2); const n2 = await t2.chg(); t.ok(n2 > diff.length || n2 === diff.length, '全データ対象'); await t2.ctx.close();
 });
 T('replace.scope-all', async t => {
-  const g0 = await t.grid(); await t.setFilter(2, '洋'); await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#scopeB'); await t.settle(); await applyAll(t); const exp = g0.slice(1).filter(r => r[8].includes('紙・')).length; t.eq(await t.chg(), exp, '全データ対象に切替');
+  const g0 = await t.grid(); await t.setFilter(2, '洋'); await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#scopeB'); await t.settle(); await t.p.click('#tbar1 [data-act=filter]'); await t.settle(200); await applyAll(t);
+  const exp = g0.slice(1).filter(r => r[8].includes('紙・')).length; t.eq(await t.chg(), exp, '全データ対象+全体表示');
+});
+T('replace.visible-only', async t => {
+  const g0 = await t.grid(); await t.setFilter(2, '洋'); await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#scopeB'); await t.settle(); await applyAll(t);
+  const exp = g0.slice(1).filter(r => r[2] === '洋' && r[8].includes('紙・')).length, all = g0.slice(1).filter(r => r[8].includes('紙・')).length; t.ok(all > exp, '前提: 表示外にも候補がある'); t.eq(await t.chg(), exp, '対象=全データでも、表示中の行だけが実行対象');
 });
 T('replace.item-fuzzy', async t => {
   const g0 = await t.grid(); await t.sec('r'); await t.p.click('#unitB'); await t.p.selectOption('#rCol', '8'); await t.p.click('#meth [data-m=fuzzy]'); await t.p.fill('#rQ', 'キャンバス・油彩'); await t.settle(600);
@@ -230,15 +234,34 @@ T('replace.row-uncheck', async t => {
   const g0 = await t.grid(); await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#subAll'); await t.settle(200); await t.p.click('#tbar1 [data-act=pin]'); const r0 = await t.ev(() => S.view[0]);
   await t.click('cb', 0); t.ok(await t.ev(r => S.rp.off.has(r), r0), '候補行のチェックを外す'); await t.p.click('#subGo'); await t.settle(200); t.eq((await t.grid())[r0][8], g0[r0][8], '外した行は未変更'); t.ok((await t.chg()) > 0);
 });
-T('replace.bar-checkall', async t => {
-  await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#subAll'); await t.settle(200); const n = await t.ev(() => S.rp.selRows.size); t.ok(n > 0); await t.p.click('#tbar1 [data-act=selnone]'); t.eq(await t.ev(() => S.rp.selRows.size), 0, '全解除'); await t.p.click('#tbar1 [data-act=selall]'); t.eq(await t.ev(() => S.rp.selRows.size), n, '全選択');
+T('replace.all-none', async t => {
+  await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#subAll'); await t.settle(200); const n = await t.ev(() => S.rp.selRows.size); t.ok(n > 0);
+  await t.p.click('#subNone'); await t.settle(150); t.eq(await t.ev(() => [S.rp.sel.size, S.rp.selRows.size]), [0, 0], '全て解除'); await t.p.click('#subAll'); await t.settle(150); t.eq(await t.ev(() => S.rp.selRows.size), n, '全て有効');
+  t.eq(await t.ev(() => [!!document.querySelector('#subBody .sr input'), $$('#subBody .sr.sel').length === S.rp.rows.length]), [false, true], '候補一覧にチェックボックスなし・クリックで有効(青)');
+});
+T('replace.activate-auto-check', async t => {
+  await t.setRepl(8, '紙・', '和紙・'); t.eq(await t.ev(() => S.rp.selRows.size), 0, '有効にするまで対象なし'); await t.p.locator('#subBody .sr').first().click(); await t.settle(150);
+  const v = await t.ev(() => S.rp.rows[0].v), n = await t.ev(v => S.view.filter(r => S.sh.grid[r][8] === v).length, v); t.eq(await t.ev(() => S.rp.selRows.size), n, '有効にした値の表示中の行が自動でチェックされる');
+  await t.p.locator('#subBody .sr').first().click(); await t.settle(150); t.eq(await t.ev(() => S.rp.selRows.size), 0, '無効に戻すとチェックも外れる');
+});
+T('replace.manual-row', async t => {
+  const g0 = await t.grid(); await t.sec('r'); await t.p.click('#unitB'); await t.p.selectOption('#rCol', '8'); await t.p.fill('#rQ', '紙・'); await t.p.fill('#rRep', '和紙'); await t.settle(500);
+  const r = await t.ev(() => S.view.find(r => !S.rp.cand.has(r) && S.sh.grid[r][8] !== '')); const i = await t.ev(r => S.view.indexOf(r), r);
+  await t.click('cb', i); t.ok(await t.ev(r => S.rp.on.has(r) && S.rp.selRows.has(r), r), '候補一覧にない値の行も個別にチェックできる'); t.ok(await t.ev(r => !S.rp.cand.has(r), r), '有効な値の行(青)にはならない');
+  await t.p.click('#subGo'); await t.settle(200); t.eq((await t.grid())[r][8], '和紙', 'チェックした行だけ置換'); t.eq(await t.chg(), 1, '変更は1セルのみ'); t.ok(g0[r][8] !== '和紙');
+  await t.p.click('#subNone'); await t.settle(150); t.eq(await t.ev(() => S.rp.on.size), 0, '全て解除で個別チェックも外れる');
+});
+T('replace.manual-row-limits', async t => {
+  await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.p.fill('#rQ', '紙・'); await t.p.fill('#rRep', '和紙・'); await t.settle(500);
+  const r = await t.ev(() => S.view.find(r => !S.sh.grid[r][8].includes('紙・') && S.sh.grid[r][8] !== '')); t.eq(await t.ev(r => rowChk(r), r), false, '文字列モードでは一致文字のない行は選べない');
+  await t.p.click('#unitB'); await t.p.selectOption('#rCol', '-1'); await t.p.fill('#rQ', '紙・'); await t.settle(500); t.eq(await t.ev(r => rowChk(r), r), false, '全列検索では候補一覧にない値の行は選べない');
 });
 T('replace.disabled-states', async t => {
   await t.sec('r'); t.ok(await t.ev(() => $('#subGo').disabled), '未入力では実行不可'); await t.setRepl(8, '紙・', '紙・'); await t.p.click('#subAll'); await t.settle(150); t.ok(await t.ev(() => $('#subGo').disabled), '検索=置換なら実行不可');
 });
 T('replace.badge', async t => {
   await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#subAll'); await t.settle(150); const cnt = () => t.p.textContent('#rCnt');
-  await t.ev(() => { S.rp.sel = new Set(); S.rp.manual = true; updateSel(true) }); await t.settle(150); t.eq(await cnt(), '', 'チェックが無ければバッジなし');
+  await t.p.click('#subNone'); await t.settle(150); t.eq(await cnt(), '', 'チェックが無ければバッジなし');
   await t.p.click('#subAll'); await t.settle(150); const n = await t.ev(() => S.rp.effv.size); t.ok(n > 0, '選択あり'); t.eq(await cnt(), String(n), '実行できる項目数をバッジに表示');
   await t.setRepl(8, '紙・', '紙・'); await t.p.click('#subAll'); await t.settle(150); t.ok(await t.ev(() => $('#subGo').disabled), '実行不可'); t.eq(await cnt(), '', '実行不可ならバッジなし(検索=置換)');
 });
@@ -251,7 +274,7 @@ const exprSetup = async (t, xt, col) => { await t.sec('r'); await t.p.click('#un
 T('expr.divide', async t => {
   const g0 = await t.grid(); await exprSetup(t, [{ t: 'col', c: 9 }, { t: 'op', v: '/' }, { t: 'num', v: '10' }], 10);
   const exp = new Map(); let skipE = 0, skipN = 0; g0.forEach((r, i) => { if (!i) return; const s = r[9]; if (s.trim() === '') { skipE++; return } const v = Number(s.replace(/,/g, '')); if (!Number.isFinite(v)) { skipN++; return } const x = fmtN(v / 10); if (x !== r[10]) exp.set(i, x) });
-  t.eq(await t.ev(() => S.rp.xres.size), exp.size, '変更対象の行数'); t.eq(await t.ev(() => S.rp.xskip), skipE + skipN, 'スキップ行数'); await t.p.click('#subGo'); await t.settle(200); const g1 = await t.grid();
+  t.eq(await t.ev(() => S.rp.xres.size), exp.size, '変更対象の行数'); t.eq(await t.ev(() => S.rp.xskip), skipE + skipN, 'スキップ行数'); await t.p.click('#subGo'); await t.settle(200); t.ok(t.dialogs.some(m => /書き換えます/.test(m) && /全データ/.test(m)), '実行前の確認(全データ)'); t.eq(await t.chg(), 0, 'キャンセルで未変更'); t.p.removeAllListeners('dialog'); t.p.on('dialog', d => { t.dialogs.push(d.message()); d.accept() }); await t.p.click('#subGo'); await t.settle(200); const g1 = await t.grid();
   t.eq([...exp].filter(([i, x]) => g1[i][10] !== x).length, 0, '計算結果'); t.eq(await t.chg(), exp.size, '変更件数'); t.eq(await t.ev(() => S.history.length), 1); await t.p.click('#tbar1 [data-act=undo]'); t.eq(await t.grid(), g0, '取り消し');
 });
 T('expr.precedence', async t => {
