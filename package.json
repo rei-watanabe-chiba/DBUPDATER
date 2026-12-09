@@ -1,0 +1,10 @@
+{
+  "name": "dbupdater",
+  "private": true,
+  "description": "Excel表記ゆれ整理ツール(ブラウザ単体)。開発用: テストとデザインモック生成",
+  "scripts": {
+    "test": "node tests/run.js",
+    "mock": "node mock/make_mock.js"
+  },
+  "devDependencies": { "playwright": "^1.40.0" }
+}

@@ -1,1 +1,3 @@
 closedata/
+node_modules/
+tests/.result.json

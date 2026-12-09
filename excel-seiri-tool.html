@@ -436,6 +436,7 @@ function parseSheet(xml,sst){
       else if(t==='b')v=vv?(vv.textContent==='1'?'TRUE':'FALSE'):'';
       else v=vv?vv.textContent:'';
       if(f){fcells.add(KEY(r,ci));if(v!==''&&!t&&isFinite(Number(v)))v=String(parseFloat(Number(v).toPrecision(12)))}else if(!t||t==='n')ncells.add(KEY(r,ci));
+      if(!f&&(!t||t==='n')&&v!==''&&v.replace(/\D/g,'').length>=16&&isFinite(Number(v)))v=String(parseFloat(Number(v).toPrecision(15)));/* 数値セルの17桁表記(71.90000000000001)はExcelの表示に合わせ15桁に丸める */
       arr[ci]=v;if(ci+1>ncols)ncols=ci+1}}
   for(let r=0;r<grid.length;r++){const a=grid[r]||(grid[r]=[]);for(let c=0;c<ncols;c++)if(a[c]===undefined)a[c]=''}
   return{grid,fcells,ncells,ncols}}
@@ -959,9 +960,10 @@ function makeKey(o){
       const out=sorted.map(t=>{for(const[n,f]of post){const u=f(t);if(u!==t&&!tg.includes(n))tg.push(n);t=u}return t}).filter(Boolean);
       if(o.sym&&s!==toks.join('')&&!tg.includes('記号')&&/[・,、，\/／]/.test(s))tg.push('記号');
       if(o.sym&&/[\s　]/.test(s)&&!tg.includes('空白'))tg.push('空白');
-      return{key:out.join('\u0001'),tags:tg}}
+      let pl=s;for(const[,f]of post)pl=f(pl);
+      return{key:out.join('\u0001'),tags:tg,plain:pl}}
     for(const[n,f]of post){const t=f(s);if(t!==s)tg.push(n);s=t}
-    return{key:s,tags:tg}}
+    return{key:s,tags:tg,plain:s}}
   return{key:s=>run(s).key,run}}
 function lev(a,b,max){
   if(Math.abs(a.length-b.length)>max)return max+1;
@@ -989,8 +991,8 @@ function runSearch(opt={}){
     for(const[v,n]of cnt){
       if(v===q){out.push({v,n,kind:'base',tag:'完全一致'});continue}
       const r=km.run(v),k=r.key;
-      if(k===qk&&qk!==''){const vt=new Set(r.tags),t=[...new Set([...r.tags,...qt])].filter(x=>vt.has(x)!==qt.has(x));out.push({v,n,kind:'exact',tag:t.length?t.join('・'):'表記違い'});continue}
-      if(qk!==''&&k.includes(qk)){out.push({v,n,kind:'part',tag:'部分一致'});continue}
+      if((k===qk||(r.plain===qr.plain&&qr.plain!==''))&&qk!==''){const vt=new Set(r.tags),t=[...new Set([...r.tags,...qt])].filter(x=>vt.has(x)!==qt.has(x));out.push({v,n,kind:'exact',tag:t.length?t.join('・'):'表記違い'});continue}
+      if(qk!==''&&(k.includes(qk)||(qr.plain!==''&&r.plain.includes(qr.plain)))){out.push({v,n,kind:'part',tag:'部分一致'});continue}
       if(qk.length>=4&&k.length>=3){const d=lev(k,qk,qk.length>=6?2:1);
         if(d===1&&!digitOnlyDiff(k,qk))out.push({v,n,kind:'d1',tag:'1字違い'});
         else if(d===2&&qk.length>=6&&!digitOnlyDiff(k,qk))out.push({v,n,kind:'d2',tag:'2字違い'})}}}

@@ -7,6 +7,8 @@ Excel(.xlsx)の表記ゆれを検索・一括置換して整理する、ブラ�
 - `excel-seiri-tool.html` — アプリ本体(HTML/CSS/JS 1ファイル、外部依存なし。xlsx の読み書きも自前実装)。
 - `testdata/` — 動作確認用の架空ダミーデータ(`ダミーデータ.xlsx`)と生成スクリプト。実データは `closedata/`(`.gitignore` 済み。コミットしない)。
 - `mock/` — デザインモック。`make_mock.js` が実アプリを testdata で操作して `mock/shots/*.png` と `mock/index.html` を生成する。
+- `tests/run.js` — 自動テスト(Playwright)。`npm test` または `node tests/run.js`。
+- `FEATURES.md` — 機能一覧とテストIDの対応表。
 - `CHANGELOG.md` — 改修ログ。
 
 ## アプリ内部の要点(excel-seiri-tool.html)
@@ -24,6 +26,11 @@ Excel(.xlsx)の表記ゆれを検索・一括置換して整理する、ブラ�
    - 改修に関係する step には `tag`(改修ログの見出し名)を付ける。
    - `mock/index.html` と `mock/shots/` は生成物なので手で編集しない。
    - モックは artifact にも公開している(slug `c5e8a47d-9fd3-4ef9-a8ce-2b6b52d00af8`)。モックを更新したら `publish_files` で `mock/index.html` と `mock/shots/*.png` を同じ slug へ再公開する(`get_artifact` で base_version を取得)。
-3. 動作確認は Playwright(`require('playwright')`、Chromium 導入済み)で行う。`setInputFiles` は日本語ファイル名だと読めない環境があるため、ASCII名のコピーを渡す(`make_mock.js` 参照)。
-4. 実データ・個人情報はコミットしない。testdata は架空データのみ。
-5. 開発ブランチは `claude/intelligent-goldberg-j0c1bk`。PR はユーザーが求めたときだけ作る。
+3. **改修したら自動テストを実行する(`node tests/run.js`)。** 出力は要約1行+失敗のみ(`TEST OK/NG pass N / fail N`)。失敗が出たら原因がアプリかテストかを切り分け、アプリの不具合なら直す。仕様変更でテストが古くなった場合だけテストを直す(テストを緩めて通さない)。
+   - 機能を追加・変更したら、対応するテストを `tests/run.js` に追加・修正し、`FEATURES.md` の表も更新する。
+   - 詳細が必要なときだけ `tests/.result.json`(全件の結果・所要時間)や `--only <ID>` `--verbose` を使う。トークン節約のため、全件の出力を貼らない。
+   - 複数シート・数式のテストは `openpyxl` で一時ファイルを生成する(Python3 + openpyxl が無いと該当テストは skip)。
+   - CI(GitHub Actions: `.github/workflows/test.yml`)でも push ごとに同じテストが動く。
+4. 動作確認は Playwright(`require('playwright')`、Chromium 導入済み)で行う。`setInputFiles` は日本語ファイル名だと読めない環境があるため、ASCII名のコピーを渡す(`make_mock.js` 参照)。
+5. 実データ・個人情報はコミットしない。testdata は架空データのみ。
+6. 開発ブランチは `claude/intelligent-goldberg-j0c1bk`。PR はユーザーが求めたときだけ作る。

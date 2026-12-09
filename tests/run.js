@@ -1,0 +1,424 @@
+/* 自動テスト: 実アプリ(excel-seiri-tool.html)を Playwright で操作し、testdata のダミーデータで機能の異常を検査する。
+   使い方:  node tests/run.js [--only <部分一致>] [--verbose] [--json]
+   出力は最小限(要約1行 + 失敗のみ1行ずつ)。全件は tests/.result.json(gitignore)に保存。 終了コード: 失敗があれば1。
+   テストの追加: 下の T('機能.名前', async t => {...}) を足す。t.p=page, t.ev=page.evaluate, t.eq/ok=検証。 */
+const { chromium } = require('playwright');
+const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
+const ROOT = path.resolve(__dirname, '..'), APP = 'file://' + path.join(ROOT, 'excel-seiri-tool.html');
+const argv = process.argv.slice(2), opt = n => { const i = argv.indexOf('--' + n); return i < 0 ? null : (argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : true) };
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'dbu-test-'));
+const SRC = path.join(ROOT, 'testdata', fs.readdirSync(path.join(ROOT, 'testdata')).find(f => f.endsWith('.xlsx')));
+const XLSX = path.join(TMP, 'data.xlsx'); fs.copyFileSync(SRC, XLSX); /* 日本語名だと setInputFiles が読めない環境があるため ASCII 名にコピー */
+const hasPy = (() => { try { return cp.spawnSync('python3', ['-c', 'import openpyxl']).status === 0 } catch (e) { return false } })();
+
+const tests = []; const T = (id, fn, o = {}) => tests.push({ id, fn, ...o });
+class Fail extends Error {}
+const j = v => JSON.stringify(v);
+const mk = p => ({
+  p, errs: [], ev: (f, a) => p.evaluate(f, a),
+  eq(a, b, m = '') { if (j(a) !== j(b)) throw new Fail(`${m} 期待=${j(b).slice(0, 120)} 実際=${j(a).slice(0, 120)}`) },
+  eqGrid(a, b, m = '') { let n = 0, f = ''; const R = Math.max(a.length, b.length); for (let i = 0; i < R; i++) for (let c = 0; c < Math.max((a[i] || []).length, (b[i] || []).length); c++) if (((a[i] || [])[c]) !== ((b[i] || [])[c])) { n++; if (!f) f = `${i + 1}行${c + 1}列 実際=${j((a[i] || [])[c])} 期待=${j((b[i] || [])[c])}` } if (n) throw new Fail(`${m} 差分${n}セル 先頭: ${f}`) },
+  ok(c, m = '') { if (!c) throw new Fail(m || '条件が偽') },
+  settle: ms => p.waitForTimeout(ms || 400),
+  grid: () => p.evaluate(() => S.sh.grid.map(r => r.slice())),
+  chg: () => p.evaluate(() => changeCount()),
+  /* 画面座標: ヘッダー列j / セル(行i,列j) / 行番号チェック(行i) */
+  async xy(kind, i, jj) { return p.evaluate(([k, i, jj]) => { if (k === 'cell') ensureVisible(i, jj); const b = sc.getBoundingClientRect(), cwid = j => (j + 1 < G.vis.length ? G.cx[j + 1] : G.W) - G.cx[j];
+    if (k === 'head') return { x: b.left + G.cx[i] - sc.scrollLeft + cwid(i) / 2, y: b.top + G.hh / 2 };
+    if (k === 'cell') return { x: b.left + G.cx[jj] - sc.scrollLeft + cwid(jj) / 2, y: b.top + G.hh + i * G.rh - sc.scrollTop + G.rh / 2 };
+    if (k === 'cb') return { x: b.left + G.k * BASE.cb / 2, y: b.top + G.hh + i * G.rh - sc.scrollTop + G.rh / 2 };
+    return { x: b.left + G.gw - 14 * G.k, y: b.top + G.hh + i * G.rh - sc.scrollTop + G.rh / 2 } /* rn: 行番号 */ }, [kind, i, jj]) },
+  async click(kind, i, jj, o) { const { x, y } = await this.xy(kind, i, jj); const m = (o && o.modifiers) || []; for (const k of m) await p.keyboard.down(k); await p.mouse.click(x, y); for (const k of m.reverse()) await p.keyboard.up(k) },
+  async dbl(kind, i, jj) { const { x, y } = await this.xy(kind, i, jj); await p.mouse.dblclick(x, y) },
+  async edit(i, jj, text) { await this.dbl('cell', i, jj); if (text === '') await p.keyboard.press('Backspace'); else await p.keyboard.type(text); await p.keyboard.press('Enter'); await p.waitForTimeout(50) },
+  async dl(sel) { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), p.click(sel)]); const f = path.join(TMP, 'dl-' + Math.random().toString(36).slice(2) + '.xlsx'); await d.saveAs(f); return { file: f, name: await p.evaluate(() => window.__dlname) } },
+  async sec(s) { const st = await p.evaluate(s => ({ hid: $('#sb').classList.contains('hid'), on: $('#s' + s).classList.contains('on') }), s); if (st.hid || !st.on) { if (!st.hid && !st.on) await p.click(`#rail [data-sec=${s}]`); else if (st.hid) { await p.click(`#rail [data-sec=${s}]`); if (!(await p.evaluate(s => $('#s' + s).classList.contains('on'), s))) await p.click(`#rail [data-sec=${s}]`) } } },
+  async setRepl(col, q, rep) { await this.sec('r'); if (col != null) await p.selectOption('#rCol', String(col)); if (q != null) await p.fill('#rQ', q); if (rep != null) await p.fill('#rRep', rep); await p.waitForTimeout(450) },
+  async setFilter(col, text, mode) { await p.selectOption('#cards .qc:last-child select[data-k=col]', String(col)); if (mode) await p.check(`#cards .qc:last-child input[value=${mode}]`); if (text != null) await p.fill('#cards .qc:last-child input[data-k=text]', text); await p.waitForTimeout(350) },
+});
+async function open(browser, o = {}) {
+  const ctx = await browser.newContext({ viewport: { width: o.w || 1400, height: o.h || 800 }, acceptDownloads: true });
+  const p = await ctx.newPage(), t = mk(p); t.ctx = ctx; t.dialogs = [];
+  p.on('pageerror', e => t.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') t.errs.push(m.text()) });
+  p.on('dialog', d => { t.dialogs.push(d.message()); d.dismiss() });
+  await p.addInitScript(() => { const oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) window.__dlname = this.download; return oc.call(this) }; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async s => { window.__clip = s } }, configurable: true }) });
+  await p.goto(APP);
+  if (o.file !== false) { await p.setInputFiles('#file', o.file || XLSX); await p.waitForFunction(() => S.sh, null, { timeout: 15000 }) }
+  return t;
+}
+const ref = async t => { const g = await t.grid(); return { g, rows: g.slice(1) } };
+const dataRows = g => g.map((r, i) => i).slice(1);
+const fmtN = v => String(parseFloat(v.toPrecision(12)));
+
+/* ───────── 読込 ───────── */
+T('load.shape', async t => {
+  const r = await t.ev(() => ({ rows: S.sh.grid.length, all: S.sh.all.length, nc: S.sh.ncols, sheets: S.wb.sheets.length, h: S.sh.grid[0].slice(0, 3), drop: $('#drop').classList.contains('hide'), fname: $('#fname').textContent, rail: [...document.querySelectorAll('#rail button[data-sec]')].every(b => !b.disabled) }));
+  t.eq([r.rows, r.all, r.nc, r.sheets], [324, 323, 17, 1], '行/列/シート'); t.eq(r.h, ['Reg.No.(B.Code)*', 'Reg.No.(No.)*', '分類']); t.ok(r.drop && r.rail && r.fname === 'data.xlsx', '読込後のUI状態');
+});
+T('load.number-display', async t => {
+  const r = await t.ev(() => S.sh.grid.flat().filter(v => /^-?\d+\.\d{12,}$/.test(v)).length); t.eq(r, 0, '数値セルが17桁表記のまま表示されている');
+});
+T('load.dummy-traits', async t => {
+  const r = await t.ev(() => { const g = S.sh.grid; return { err: g.flat().filter(v => v === '#VALUE!').length, blank: g.filter(r => r.every(v => v === '')).length, trail: g.flat().filter(v => /\s$/.test(v)).length, half: g.flat().filter(v => /[ｱ-ﾝ]/.test(v)).length } });
+  t.eq(r.err, 42, '#VALUE!'); t.eq(r.blank, 3, '空行'); t.ok(r.trail > 0 && r.half > 0, '表記ゆれ(末尾空白/半角カナ)がデータにある');
+});
+T('load.vs-openpyxl', async t => {
+  const py = `import openpyxl,json,sys\nws=openpyxl.load_workbook(sys.argv[1]).active\nprint(json.dumps([[('' if c is None else str(c)) for c in r] for r in ws.iter_rows(values_only=True)]))`;
+  const out = cp.spawnSync('python3', ['-c', py, XLSX], { encoding: 'utf8', maxBuffer: 1 << 26 }); const exp = JSON.parse(out.stdout), g = await t.grid();
+  let d = 0, first = ''; exp.forEach((r, i) => r.forEach((v, c) => { if ((g[i] || [])[c] !== v) { d++; if (!first) first = `${i + 1}行${c + 1}列 期待=${v} 実際=${(g[i] || [])[c]}` } })); t.eq(d, 0, '読込値がopenpyxlと不一致 ' + first);
+}, { need: 'py' });
+T('load.badfile', async t => {
+  const t2 = await open(t.browser, { file: false }); await t2.p.setInputFiles('#file', { name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') }); await t2.settle(500);
+  t.ok(t2.dialogs.some(m => /xlsx/.test(m)), 'エラーダイアログ'); t.eq(await t2.ev(() => S.wb), null, '不正ファイルでワークブックが入った'); await t2.ctx.close();
+});
+T('load.dropzone', async t => {
+  const t2 = await open(t.browser, { file: false }); const b64 = fs.readFileSync(XLSX).toString('base64');
+  await t2.ev(async b64 => { const u = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const dt = new DataTransfer(); dt.items.add(new File([u], 'drop.xlsx')); document.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })) }, b64);
+  await t2.p.waitForFunction(() => S.sh, null, { timeout: 8000 }); t.eq(await t2.ev(() => $('#fname').textContent), 'drop.xlsx'); await t2.ctx.close();
+});
+
+/* ───────── テーブル表示 ───────── */
+T('table.info-scroll', async t => {
+  t.ok(/^1–\d+ \/ 323行$/.test(await t.ev(() => $('#pInfo').textContent)), '行数表示');
+  await t.ev(() => { sc.scrollTop = 1e7; sc.dispatchEvent(new Event('scroll')) }); await t.settle(100); t.ok(/ \/ 323行$/.test(await t.ev(() => $('#pInfo').textContent)) && /^3\d\d–323/.test(await t.ev(() => $('#pInfo').textContent)), '末尾までスクロール');
+});
+T('table.sort', async t => {
+  const g = await t.grid(); const col = 9; const nums = g.slice(1).map(r => r[col]);
+  await t.click('head', col); t.eq(await t.ev(() => S.sort), null, '1回目は選択のみ'); await t.click('head', col);
+  let v = await t.ev(() => ({ s: S.sort, view: S.view.slice() })); t.eq(v.s, { c: col, dir: 1 }, '2回目で昇順');
+  const vals = v.view.map(r => g[r][col]), nonEmpty = vals.filter(x => x !== ''); t.ok(nonEmpty.every((x, i) => i === 0 || Number(nonEmpty[i - 1]) <= Number(x)), '数値昇順'); t.ok(vals.slice(nonEmpty.length).every(x => x === ''), '空欄は末尾');
+  await t.click('head', col); v = await t.ev(() => ({ s: S.sort, view: S.view.slice() })); t.eq(v.s.dir, -1); const ne = v.view.map(r => g[r][col]).filter(x => x !== ''); t.ok(ne.every((x, i) => i === 0 || Number(ne[i - 1]) >= Number(x)), '数値降順');
+  await t.click('head', col); t.eq(await t.ev(() => S.sort), null, '4回目で解除');
+});
+T('table.sort-text', async t => {
+  const g = await t.grid(); await t.click('head', 2); await t.click('head', 2); const view = await t.ev(() => S.view.slice()); const v = view.map(r => g[r][2]);
+  t.ok(v.every((x, i) => i === 0 || v[i - 1].localeCompare(x, 'ja') <= 0), '文字列昇順'); t.eq(view.length, 323);
+});
+T('table.colselect', async t => {
+  await t.click('head', 2); t.eq(await t.ev(() => [...S.csel]), [2]); await t.click('head', 4, null, { modifiers: ['Control'] }); t.eq(await t.ev(() => [...S.csel].sort()), [2, 4], 'Ctrl追加');
+  await t.click('head', 7, null, { modifiers: ['Shift'] }); t.eq(await t.ev(() => [...S.csel].sort((a, b) => a - b)), [4, 5, 6, 7], 'Shift範囲(Ctrlで追加した列を起点)');
+});
+T('table.corner', async t => {
+  const { x, y } = await t.ev(() => { const b = sc.getBoundingClientRect(); return { x: b.left + 10, y: b.top + 10 } }); await t.p.mouse.click(x, y); t.eq(await t.ev(() => S.csel.size), 17, '全列選択'); await t.p.mouse.click(x, y); t.eq(await t.ev(() => S.csel.size), 0, '再クリックで解除');
+});
+T('table.hide-cols', async t => {
+  await t.p.click('[data-act=cols]'); await t.p.uncheck('#cvList input[data-c="3"]'); await t.settle(100); t.eq(await t.ev(() => [S.hidden.has(3), G.vis.length]), [true, 16], '列を非表示');
+  t.ok(/表示 16\/17/.test(await t.p.textContent('[data-act=cols]')), 'ボタン表記');
+  await t.p.click('#cvOne'); t.eq(await t.ev(() => G.vis.length), 1, '最小表示'); await t.p.click('#cvAll'); t.eq(await t.ev(() => G.vis.length), 17, 'すべて表示'); await t.p.click('[data-act=cols]');
+  await t.click('head', 2); await t.click('head', 2); t.ok(await t.ev(() => !!S.sort)); await t.p.click('[data-act=cols]'); await t.p.click('#cvReset'); t.eq(await t.ev(() => [S.sort, S.hidden.size, S.colw.every((w, i) => w === S.colw0[i])]), [null, 0, true], '表示を初期化');
+});
+T('table.zoom', async t => {
+  const h0 = await t.ev(() => G.rh); await t.p.click('#tz button[data-z="2"]'); const h1 = await t.ev(() => G.rh); await t.p.click('#tz button[data-z="0"]'); const h2 = await t.ev(() => G.rh);
+  t.ok(h1 > h0 && h2 < h0, `行高が拡縮 ${h2}<${h0}<${h1}`);
+});
+T('table.colwidth', async t => {
+  const w0 = await t.ev(() => S.colw[5]); const { x, y } = await t.ev(() => { const b = sc.getBoundingClientRect(), j = 5; return { x: b.left + G.cx[j] + ((j + 1 < G.vis.length ? G.cx[j + 1] : G.W) - G.cx[j]) - 1 - sc.scrollLeft, y: b.top + G.hh / 2 } });
+  await t.p.mouse.move(x, y); await t.p.mouse.down(); await t.p.mouse.move(x + 80, y, { steps: 4 }); await t.p.mouse.up(); const w1 = await t.ev(() => S.colw[5]); t.ok(w1 > w0 + 40, `ドラッグで列幅拡大 ${w0}→${w1}`);
+  await t.p.mouse.dblclick(x + 80, y); const w2 = await t.ev(() => S.colw[5]); t.ok(w2 !== w1, `ダブルクリックで自動調整 ${w1}→${w2}`);
+});
+
+/* ───────── 行選択・コピー・キー操作 ───────── */
+T('select.rownum', async t => {
+  await t.click('rn', 2); t.eq(await t.ev(() => [...S.rsel]), [3], '行番号クリックで選択'); await t.click('rn', 4, null, { modifiers: ['Shift'] }); t.eq(await t.ev(() => [...S.rsel].sort((a, b) => a - b)), [3, 4, 5], 'Shift範囲');
+  await t.click('rn', 7, null, { modifiers: ['Control'] }); t.eq(await t.ev(() => S.rsel.size), 4, 'Ctrl追加'); await t.p.keyboard.press('Escape'); t.eq(await t.ev(() => S.rsel.size), 0, 'Escで解除');
+});
+T('select.checkbox', async t => {
+  await t.click('cb', 1); await t.click('cb', 3); t.eq(await t.ev(() => [...S.rsel].sort((a, b) => a - b)), [2, 4], 'チェックで選択'); await t.click('cb', 1); t.eq(await t.ev(() => [...S.rsel]), [4], 'チェックで解除');
+});
+T('select.all-none', async t => {
+  const dis = () => t.ev(() => ['selall', 'selnone'].map(a => document.querySelector(`#tbar1 [data-act=${a}]`).disabled)); t.eq(await dis(), [false, true], '初期状態');
+  await t.p.click('#tbar1 [data-act=selall]'); t.eq(await t.ev(() => S.rsel.size), 323); t.eq(await dis(), [true, false]); await t.p.click('#tbar1 [data-act=selnone]'); t.eq(await t.ev(() => S.rsel.size), 0);
+});
+T('select.pin', async t => {
+  await t.click('cb', 5); await t.p.click('#tbar1 [data-act=pin]'); t.eq(await t.ev(() => S.view.slice(0, 3)), [6, 1, 2], '選択行が先頭'); await t.click('cb', 3);
+  t.eq(await t.ev(() => S.view.slice(0, 3)), [3, 6, 1], 'チェック増で並べ直し'); await t.click('cb', 0); t.eq(await t.ev(() => S.view.slice(0, 3)), [6, 1, 2], 'チェック減で並べ直し');
+  await t.p.click('#tbar1 [data-act=pin]'); t.eq(await t.ev(() => S.view.slice(0, 3)), [1, 2, 3], '解除で元の並び');
+});
+T('select.copy', async t => {
+  const g = await t.grid(); await t.click('cell', 0, 2); await t.p.keyboard.press('Control+c'); t.eq(await t.ev(() => window.__clip), g[1][2], 'セルコピー');
+  await t.click('rn', 0); await t.click('rn', 1, null, { modifiers: ['Shift'] }); await t.p.focus('#sc'); await t.p.keyboard.press('Control+c'); const clip = await t.ev(() => window.__clip);
+  t.eq(clip.split('\n').length, 2, '2行コピー'); t.eq(clip.split('\n')[0].split('\t').length, 17, 'タブ区切り17列'); t.eq(clip.split('\n')[0].split('\t')[1], g[1][1]);
+});
+T('keys.nav-edit', async t => {
+  await t.click('cell', 0, 2); await t.p.keyboard.press('ArrowDown'); await t.p.keyboard.press('ArrowRight'); t.eq(await t.ev(() => [G.act.r, G.act.c]), [2, 3], '矢印移動');
+  await t.p.keyboard.press('Enter'); t.ok(await t.ev(() => !$('#ed').hidden), 'Enterで編集開始'); await t.p.keyboard.press('Escape'); t.ok(await t.ev(() => $('#ed').hidden), 'Escで編集終了'); t.eq(await t.chg(), 0);
+});
+T('edit.cell', async t => {
+  const g = await t.grid(); await t.edit(0, 5, 'テスト値'); const r = await t.ev(() => ({ v: S.sh.grid[1][5], old: S.sh.changed.get(KEY(1, 5)), h: S.history.length, c: changeCount(), saved: S.saved }));
+  t.eq([r.v, r.old, r.h, r.c, r.saved], ['テスト値', g[1][5], 1, 1, false], '編集の反映'); await t.edit(0, 5, g[1][5]); t.eq(await t.chg(), 0, '元の値に戻すと変更が消える');
+});
+T('edit.cancel-nochange', async t => {
+  await t.dbl('cell', 0, 5); await t.p.keyboard.type('abc'); await t.p.keyboard.press('Escape'); t.eq(await t.ev(() => S.history.length), 0, 'Escは破棄'); await t.dbl('cell', 0, 5); await t.p.keyboard.press('Enter'); t.eq(await t.ev(() => S.history.length), 0, '値が同じなら履歴なし');
+});
+T('edit.blur-commits', async t => {
+  await t.dbl('cell', 1, 5); await t.p.keyboard.type('ブラー確定'); await t.click('cell', 3, 5); t.eq(await t.ev(() => S.sh.grid[2][5]), 'ブラー確定', 'フォーカス外れで確定');
+});
+
+/* ───────── 情報パネル ───────── */
+T('info.panel', async t => {
+  await t.p.click('#ipt'); t.ok(await t.ev(() => !$('#ipw').hidden), 'パネル表示'); await t.click('rn', 2); t.ok(/行 4/.test(await t.p.textContent('#isub')), '選択行の表示'); t.eq(await t.p.locator('#ipbody .ikv').count(), 17, '17項目');
+  await t.p.click('#imb'); await t.p.click('#inone'); t.eq(await t.p.locator('#ipbody .ikv').count(), 0, '項目なし'); await t.p.click('#iall'); await t.p.check('#ihe'); const n = await t.p.locator('#ipbody .ikv').count(); const g = await t.grid(); t.eq(n, g[3].filter(v => v !== '').length, '空欄を隠す');
+  await t.click('rn', 3, null, { modifiers: ['Shift'] }); t.ok(await t.ev(() => $('#inav').style.display !== 'none'), '複数選択でナビ'); await t.p.click('#inx'); t.ok(/2 \/ 2/.test(await t.p.textContent('#ipos')), '次へ');
+});
+T('info.changed-highlight', async t => {
+  await t.p.click('#ipt'); await t.edit(0, 5, 'ハイライト'); await t.click('rn', 0); t.eq(await t.p.locator('#ipbody .ikv.chg').count(), 1, '変更済み強調'); await t.p.click('#imb'); await t.p.uncheck('#ihl'); t.eq(await t.p.locator('#ipbody .ikv.chg').count(), 0, '強調オフ');
+});
+
+/* ───────── フィルター ───────── */
+T('filter.fuzzy', async t => {
+  const { g } = await ref(t); await t.p.click('#addCard'); await t.setFilter(2, '洋'); const exp = g.slice(1).filter(r => r[2] === '洋').length; t.eq(await t.ev(() => S.frows.length), exp, '該当件数'); t.ok((await t.p.textContent('#hit')).includes(String(exp)), '件数表示'); t.eq(await t.p.textContent('#qCnt'), '1');
+});
+T('filter.exact', async t => {
+  const { g } = await ref(t); await t.setFilter(8, 'キャンバス・油彩', 'exact'); t.eq(await t.ev(() => S.frows.length), g.slice(1).filter(r => r[8] === 'キャンバス・油彩').length);
+});
+T('filter.blank', async t => {
+  const { g } = await ref(t); await t.setFilter(3, null, 'blank'); t.eq(await t.ev(() => S.frows.length), g.slice(1).filter(r => r[3] === '').length, '空欄の件数(空行含む)');
+});
+T('filter.and', async t => {
+  const { g } = await ref(t); await t.setFilter(2, '洋'); await t.p.click('#addCard'); await t.setFilter(8, '油彩'); t.eq(await t.ev(() => S.frows.length), g.slice(1).filter(r => r[2] === '洋' && r[8].includes('油彩')).length, 'AND条件');
+});
+T('filter.allcols-width', async t => {
+  const { g } = await ref(t); await t.setFilter(-1, 'キャンバス'); const exp = g.slice(1).filter(r => r.join('\n').normalize('NFKC').includes('キャンバス')).length; const n = await t.ev(() => S.frows.length); t.ok(n >= exp && n > 0, `全列・全角半角同一視 (${n}>=${exp})`);
+  await t.p.fill('#cards input[data-k=text]', 'ｷｬﾝﾊﾞｽ'); await t.settle(); t.eq(await t.ev(() => S.frows.length), n, '半角カナでも同件数');
+});
+T('filter.toggle-delete', async t => {
+  await t.setFilter(2, '洋'); const n = await t.ev(() => S.frows.length); await t.p.uncheck('#cards input[data-k=on]'); await t.settle(100); t.eq(await t.ev(() => S.view.length), 323, '条件オフで全件');
+  await t.p.check('#cards input[data-k=on]'); await t.settle(100); t.eq(await t.ev(() => S.view.length), n); await t.p.click('#tbar1 [data-act=filter]'); t.eq(await t.ev(() => S.view.length), 323, 'フィルター解除ボタン'); t.ok(/解除/.test(await t.p.textContent('#tbar1 [data-act=filter]')));
+  await t.p.click('#tbar1 [data-act=filter]'); t.eq(await t.ev(() => S.view.length), n); await t.p.click('#cards [data-act=del]'); await t.settle(100); t.eq(await t.ev(() => [S.cards.length, S.view.length]), [0, 323], '条件削除');
+});
+T('filter.clear-button', async t => {
+  await t.setFilter(2, '洋'); await t.p.click('#cards .iw .clr'); await t.settle(); t.eq(await t.ev(() => [S.cards[0].text, S.view.length]), ['', 323]);
+});
+
+/* ───────── 一括変更 ───────── */
+const origGridOf = t => t.grid();
+const applyAll = async t => { await t.p.click('#subAll'); await t.settle(150); await t.p.click('#subGo'); await t.settle(200) };
+T('replace.text', async t => {
+  const g0 = await t.grid(); await t.setRepl(8, '紙・', '和紙・'); const nrow = await t.p.locator('#subBody .sr').count(); t.ok(nrow > 0, '候補が出る'); await applyAll(t);
+  const g1 = await t.grid(); let exp = 0; g0.forEach((r, i) => { if (i && r[8].includes('紙・')) exp++; }); const bad = g0.flatMap((r, i) => r.map((v, c) => [i, c, v])).filter(([i, c, v]) => i && g1[i][c] !== (c === 8 ? v.split('紙・').join('和紙・') : v));
+  t.eq(bad.length, 0, '置換結果(材質のみ変更・他は不変)'); t.eq(await t.chg(), exp, '変更件数'); t.ok((await t.p.textContent('#rBanner')).includes('置換'), '完了バナー');
+  t.eq(await t.ev(() => S.history.length), 1); await t.p.click('#tbar1 [data-act=undo]'); t.eqGrid(await t.grid(), g0, '取り消しで完全復元'); await t.p.click('#tbar1 [data-act=redo]'); t.eqGrid(await t.grid(), g1, 'やり直し');
+});
+T('replace.scope-filter', async t => {
+  const g0 = await t.grid(); await t.setFilter(2, '洋'); await t.setRepl(8, '紙・', '和紙・'); await applyAll(t); const g1 = await t.grid();
+  const diff = g1.map((r, i) => i && r[8] !== g0[i][8] ? i : 0).filter(Boolean); t.ok(diff.length > 0 && diff.every(i => g0[i][2] === '洋'), 'フィルター結果の行のみ変更');
+  const t2 = await open(t.browser); await t2.setRepl(8, '紙・', '和紙・'); await t2.p.click('#scopeB'); await t2.settle(); await applyAll(t2); const n2 = await t2.chg(); t.ok(n2 > diff.length || n2 === diff.length, '全データ対象'); await t2.ctx.close();
+});
+T('replace.scope-all', async t => {
+  const g0 = await t.grid(); await t.setFilter(2, '洋'); await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#scopeB'); await t.settle(); await applyAll(t); const exp = g0.slice(1).filter(r => r[8].includes('紙・')).length; t.eq(await t.chg(), exp, '全データ対象に切替');
+});
+T('replace.item-fuzzy', async t => {
+  const g0 = await t.grid(); await t.sec('r'); await t.p.click('#unitB'); await t.p.selectOption('#rCol', '8'); await t.p.click('#meth [data-m=fuzzy]'); await t.p.fill('#rQ', 'キャンバス・油彩'); await t.settle(600);
+  const vals = await t.ev(() => S.rp.rows.map(x => x.v)); const want = [...new Set(g0.slice(1).map(r => r[8]).filter(v => v.normalize('NFKC').replace(/\s/g, '') === 'キャンバス・油彩'))]; t.ok(want.length >= 2 && want.every(v => vals.includes(v)), `表記ゆれ候補が全て出る(期待${want.length}種)`);
+  await t.p.click('#subAll'); await t.settle(200); t.eq(await t.ev(() => S.rp.rep), 'キャンバス・油彩', '置換文字列は最多件数の値を自動入力'); await t.p.click('#subGo'); await t.settle(200);
+  const g1 = await t.grid(); const sel = new Set(vals); const bad = g0.flatMap((r, i) => i ? [[i, r[8]]] : []).filter(([i, v]) => g1[i][8] !== (sel.has(v) ? 'キャンバス・油彩' : v)); t.eq(bad.length, 0, '選択した表記が全て統一される');
+});
+T('replace.item-fuzzy-symbol-variants', async t => {
+  const g0 = await t.grid(); await t.sec('r'); await t.p.click('#unitB'); await t.p.selectOption('#rCol', '8'); await t.p.click('#meth [data-m=fuzzy]'); await t.p.fill('#rQ', '紙・墨'); await t.settle(600);
+  const vals = await t.ev(() => S.rp.rows.map(x => x.v)); const want = [...new Set(g0.slice(1).map(r => r[8]).filter(v => v.normalize('NFKC').replace(/[\s・]/g, '') === '紙墨'))]; t.ok(want.length >= 2 && want.every(v => vals.includes(v)), `記号・空白違いが全て候補に出る(語順無視ON既定) 欠落=${want.filter(v => !vals.includes(v)).join('|')}`);
+  t.ok(vals.includes('紙・墨書'), '部分一致(紙・墨書)も出る');
+});
+T('replace.item-modes', async t => {
+  const g0 = await t.grid(); await t.sec('r'); await t.p.click('#unitB'); await t.p.selectOption('#rCol', '2');
+  for (const [m, f] of [['exact', v => v === '洋'], ['part', v => v.includes('洋')]]) { await t.p.click(`#meth [data-m=${m}]`); await t.p.fill('#rQ', '洋'); await t.settle(500); const n = await t.ev(() => S.rp.rows.reduce((a, x) => a + x.n, 0)); t.eq(n, g0.slice(1).filter(r => f(r[2])).length, m + 'の件数'); }
+});
+T('replace.empty-rep-confirm', async t => {
+  const g0 = await t.grid(); await t.setRepl(8, '紙・', ''); await t.p.click('#subAll'); await t.settle(150); await t.p.click('#subGo'); await t.settle(200); t.ok(t.dialogs.some(m => /空欄/.test(m)), '確認ダイアログ'); t.eq(await t.grid(), g0, 'キャンセルで未変更');
+  t.p.removeAllListeners('dialog'); t.p.on('dialog', d => { t.dialogs.push(d.message()); d.accept() }); await t.p.click('#subGo'); await t.settle(200); const g1 = await t.grid(); t.ok(g0.slice(1).every((r, i) => g1[i + 1][8] === r[8].split('紙・').join('')), '承諾で削除置換');
+});
+T('replace.row-uncheck', async t => {
+  const g0 = await t.grid(); await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#subAll'); await t.settle(200); await t.p.click('#tbar1 [data-act=pin]'); const r0 = await t.ev(() => S.view[0]);
+  await t.click('cb', 0); t.ok(await t.ev(r => S.rp.off.has(r), r0), '候補行のチェックを外す'); await t.p.click('#subGo'); await t.settle(200); t.eq((await t.grid())[r0][8], g0[r0][8], '外した行は未変更'); t.ok((await t.chg()) > 0);
+});
+T('replace.bar-checkall', async t => {
+  await t.setRepl(8, '紙・', '和紙・'); await t.p.click('#subAll'); await t.settle(200); const n = await t.ev(() => S.rp.selRows.size); t.ok(n > 0); await t.p.click('#tbar1 [data-act=selnone]'); t.eq(await t.ev(() => S.rp.selRows.size), 0, '全解除'); await t.p.click('#tbar1 [data-act=selall]'); t.eq(await t.ev(() => S.rp.selRows.size), n, '全選択');
+});
+T('replace.disabled-states', async t => {
+  await t.sec('r'); t.ok(await t.ev(() => $('#subGo').disabled), '未入力では実行不可'); await t.setRepl(8, '紙・', '紙・'); await t.p.click('#subAll'); await t.settle(150); t.ok(await t.ev(() => $('#subGo').disabled), '検索=置換なら実行不可');
+});
+T('replace.col-pinned', async t => {
+  await t.sec('r'); await t.p.click('[data-act=cols]'); await t.p.uncheck('#cvList input[data-c="8"]'); await t.sec('r'); await t.sec('q'); await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.settle(200); t.ok(await t.ev(() => !S.hidden.has(8)), '対象列は表示固定');
+});
+
+/* 条件式 */
+const exprSetup = async (t, xt, col) => { await t.sec('r'); await t.p.click('#unitB'); await t.p.click('#unitB'); await t.p.selectOption('#rCol', String(col)); await t.ev(xt => { S.rp.xt = xt; xChanged() }, xt); await t.settle(300) };
+T('expr.divide', async t => {
+  const g0 = await t.grid(); await exprSetup(t, [{ t: 'col', c: 9 }, { t: 'op', v: '/' }, { t: 'num', v: '10' }], 10);
+  const exp = new Map(); let skipE = 0, skipN = 0; g0.forEach((r, i) => { if (!i) return; const s = r[9]; if (s.trim() === '') { skipE++; return } const v = Number(s.replace(/,/g, '')); if (!Number.isFinite(v)) { skipN++; return } const x = fmtN(v / 10); if (x !== r[10]) exp.set(i, x) });
+  t.eq(await t.ev(() => S.rp.xres.size), exp.size, '変更対象の行数'); t.eq(await t.ev(() => S.rp.xskip), skipE + skipN, 'スキップ行数'); await t.p.click('#subGo'); await t.settle(200); const g1 = await t.grid();
+  t.eq([...exp].filter(([i, x]) => g1[i][10] !== x).length, 0, '計算結果'); t.eq(await t.chg(), exp.size, '変更件数'); t.eq(await t.ev(() => S.history.length), 1); await t.p.click('#tbar1 [data-act=undo]'); t.eq(await t.grid(), g0, '取り消し');
+});
+T('expr.precedence', async t => {
+  await exprSetup(t, [{ t: 'num', v: '1' }, { t: 'op', v: '+' }, { t: 'num', v: '2' }, { t: 'op', v: '*' }, { t: 'num', v: '3' }], 10); t.eq(await t.ev(() => [...S.rp.xres.values()][0]), '7', '1+2*3');
+  await t.ev(() => { S.rp.xt = [{ t: 'par', v: '(' }, { t: 'num', v: '1' }, { t: 'op', v: '+' }, { t: 'num', v: '2' }, { t: 'par', v: ')' }, { t: 'op', v: '*' }, { t: 'num', v: '3' }]; xChanged() }); await t.settle(200); t.eq(await t.ev(() => [...S.rp.xres.values()][0]), '9', '(1+2)*3');
+  await t.ev(() => { S.rp.xt = [{ t: 'num', v: '0.1' }, { t: 'op', v: '+' }, { t: 'num', v: '0.2' }]; xChanged() }); await t.settle(200); t.eq(await t.ev(() => [...S.rp.xres.values()][0]), '0.3', '浮動小数の丸め');
+});
+T('expr.concat', async t => {
+  const g0 = await t.grid(); await exprSetup(t, [{ t: 'col', c: 2 }, { t: 'op', v: '&' }, { t: 'txt', v: '/' }, { t: 'op', v: '&' }, { t: 'col', c: 3 }], 3); const r = await t.ev(() => [...S.rp.xres][0]); t.eq(r[1], g0[r[0]][2] + '/' + g0[r[0]][3], '列&文字&列');
+});
+T('expr.errors', async t => {
+  await exprSetup(t, [{ t: 'num', v: '1' }, { t: 'op', v: '/' }, { t: 'num', v: '0' }], 10); t.ok(await t.ev(() => S.rp.xs.bad.size > 0), '0除算は不正'); t.ok(await t.ev(() => $('#subGo').disabled));
+  await t.ev(() => { S.rp.xt = [{ t: 'txt', v: 'a' }, { t: 'op', v: '+' }, { t: 'num', v: '1' }]; xChanged() }); await t.settle(200); t.ok(await t.ev(() => S.rp.xs.bad.size > 0), '文字を計算に使うと不正');
+  await t.ev(() => { S.rp.xt = [{ t: 'num', v: '1' }, { t: 'op', v: '+' }]; xChanged() }); await t.settle(200); t.ok(await t.ev(() => S.rp.xs.inc && S.rp.xres.size === 0), '未完成の式は適用対象なし');
+});
+T('expr.ops-buttons', async t => {
+  await t.sec('r'); await t.p.click('#unitB'); await t.p.click('#unitB'); const st = () => t.ev(() => [...document.querySelectorAll('#xops button')].map(b => b.disabled).join('')); const s0 = await st();
+  await t.ev(() => { S.rp.xt = [{ t: 'num', v: '1' }]; xChanged() }); await t.settle(100); const s1 = await st(); t.ok(s0 !== s1, '値の後は演算子が有効になる'); await t.p.click('#xclr'); t.eq(await t.ev(() => S.rp.xt.length), 0, '式の消去');
+});
+
+/* ───────── 変更一覧 ───────── */
+T('changes.list', async t => {
+  const g0 = await t.grid(); await t.edit(0, 5, 'A1'); await t.edit(2, 8, 'B2'); await t.p.click('button.t[data-t=chg]'); await t.settle(200);
+  t.eq(await t.p.textContent('#chgCnt'), '2', 'バッジ'); t.eq(await t.p.locator('#chB td.rn').count(), 2); const row = await t.p.locator('#chB tr').first().innerText(); t.ok(row.includes(g0[1][5]) && row.includes('A1'), '変更前/後の表示');
+});
+T('changes.delete-undo', async t => {
+  const g0 = await t.grid(); await t.edit(0, 5, 'A1'); await t.edit(1, 5, 'A2'); await t.edit(2, 5, 'A3'); await t.p.click('button.t[data-t=chg]'); await t.settle(200);
+  t.ok(await t.ev(() => document.querySelector('#tbar2 [data-act=chgdel]').disabled), '未選択では削除不可'); await t.p.locator('#chB td.rn').nth(0).click(); await t.p.locator('#chB td.rn').nth(1).click(); t.ok(/\(2\)/.test(await t.p.textContent('#tbar2 [data-act=chgdel]')), '選択数表示');
+  await t.p.click('#tbar2 [data-act=chgdel]'); await t.settle(200); t.eq(await t.chg(), 1, '2件削除'); const g1 = await t.grid(); t.eq([g1[1][5], g1[2][5], g1[3][5]], [g0[1][5], g0[2][5], 'A3'], '元の値へ戻る');
+  await t.p.click('#tbar2 [data-act=undo]'); t.eq(await t.chg(), 3, '取り消しで復活'); await t.p.click('#tbar2 [data-act=redo]'); t.eq(await t.chg(), 1, 'やり直しで再削除');
+});
+T('changes.select-all-shift', async t => {
+  for (let i = 0; i < 6; i++) await t.edit(i, 5, 'X' + i); await t.p.click('button.t[data-t=chg]'); await t.settle(200); await t.p.locator('#chB td.rn').nth(1).click(); await t.p.locator('#chB td.rn').nth(4).click({ modifiers: ['Shift'] }); t.eq(await t.ev(() => CH.sel.size), 4, 'Shift範囲');
+  await t.p.click('#chAll'); t.eq(await t.ev(() => CH.sel.size), 6, '見出しで全選択'); t.ok(await t.ev(() => $('#chAll').checked), 'ヘッダーがチェック'); await t.p.click('#chAll'); t.eq(await t.ev(() => CH.sel.size), 0, '全解除');
+  await t.p.locator('#chB td.rn').nth(0).click(); t.ok(await t.ev(() => $('#chAll').indeterminate), '一部選択は中間状態');
+});
+T('changes.same-cell-twice', async t => {
+  const g0 = await t.grid(); await t.edit(0, 5, 'one'); await t.edit(0, 5, 'two'); t.eq(await t.chg(), 1, '同じセルは1件'); await t.p.click('button.t[data-t=chg]'); await t.settle(200); t.ok((await t.p.locator('#chB tr').first().innerText()).includes(g0[1][5]), '変更前は最初の値');
+  await t.p.locator('#chB td.rn').first().click(); await t.p.click('#tbar2 [data-act=chgdel]'); t.eq((await t.grid())[1][5], g0[1][5], '最初の値まで戻る'); await t.p.click('#tbar2 [data-act=undo]'); t.eq((await t.grid())[1][5], 'two', '取り消しで直前の値');
+});
+T('changes.no-limit-virtual', async t => {
+  const n = await t.ev(() => { const items = []; for (let r = 1; r < S.sh.grid.length; r++) for (let c = 0; c < 17; c++) items.push({ r, c, nw: 'v' + r + '_' + c }); return commit('大量', items) }); t.eq(n, 323 * 17, '大量変更');
+  await t.p.click('button.t[data-t=chg]'); await t.settle(300); t.eq(await t.p.textContent('#chgCnt'), String(323 * 17)); const dom = await t.p.locator('#chB td.rn').count(); t.ok(dom < 200, `DOMは可視範囲のみ(${dom})`);
+  await t.ev(() => { const b = $('#chgList'); b.scrollTop = 1e9; b.dispatchEvent(new Event('scroll')) }); await t.settle(300); const last = await t.p.locator('#chB td.rn span').last().textContent(); t.eq(last, '324', '最終行まで到達(上限なし)');
+  await t.p.click('#chAll'); await t.p.click('#tbar2 [data-act=chgdel]'); await t.settle(300); t.eq(await t.chg(), 0, '全件削除');
+});
+T('changes.csv', async t => {
+  const g0 = await t.grid(); await t.edit(0, 5, 'カンマ,"引用"'); await t.edit(1, 8, '改行ok'); await t.sec('o'); const { file, name } = await t.dl('#logOut'); t.ok(/_変更一覧\.csv$/.test(name), 'ファイル名 ' + name);
+  const txt = fs.readFileSync(file, 'utf8'); t.ok(txt.charCodeAt(0) === 0xFEFF, 'BOM付き'); const lines = txt.slice(1).split('\r\n'); t.eq(lines[0], 'シート,セル,変更列,変更前,変更後'); t.eq(lines.length, 3, '行数'); t.ok(lines[1].includes('"カンマ,""引用"""'), 'CSVエスケープ'); t.ok(lines[1].startsWith('Sheet0,F2,'), 'セル参照');
+});
+T('changes.output-disabled', async t => {
+  await t.sec('o'); t.ok(await t.ev(() => $('#logOut').disabled), '変更なしは変更一覧出力不可'); await t.edit(0, 5, 'x'); await t.sec('o'); await t.sec('o'); t.ok(await t.ev(() => !$('#logOut').disabled), '変更後は有効');
+});
+
+/* ───────── 複数シート・数式(実行時にopenpyxlでフィクスチャを生成。コミットしない) ───────── */
+let MULTI = null;
+const multiFile = () => { if (MULTI) return MULTI; MULTI = path.join(TMP, 'multi.xlsx');
+  cp.spawnSync('python3', ['-c', `import openpyxl,sys\nwb=openpyxl.Workbook();a=wb.active;a.title='一覧'\na.append(['名','数','倍'])\nfor i in range(1,6):a.append(['品%d'%i,i,'=B%d*2'%(i+1)])\nb=wb.create_sheet('別表');b.append(['名','数'])\nfor i in range(1,4):b.append(['別%d'%i,i*10])\nwb.save(sys.argv[1])`, MULTI]); return MULTI };
+T('multi.switch-sheets', async t => {
+  const t2 = await open(t.browser, { file: multiFile() }); t.eq(await t2.ev(() => [$('#sheetSel').style.display !== 'none', [...$('#sheetSel').options].map(o => o.text)]), [true, ['一覧', '別表']], 'シート選択欄');
+  t.eq(await t2.ev(() => S.sh.grid.length), 6); await t2.p.selectOption('#sheetSel', '1'); await t2.settle(200); t.eq(await t2.ev(() => [S.sh.name, S.sh.grid.length, S.view.length]), ['別表', 4, 3], 'シート切替');
+  await t2.p.selectOption('#sheetSel', '0'); await t2.settle(200); t.eq(await t2.ev(() => S.sh.name), '一覧'); await t2.ctx.close();
+}, { need: 'py' });
+T('multi.changes-across-sheets', async t => {
+  const t2 = await open(t.browser, { file: multiFile() }); await t2.edit(0, 0, 'A変更'); await t2.p.selectOption('#sheetSel', '1'); await t2.settle(200); await t2.edit(1, 0, 'B変更'); t.eq(await t2.chg(), 2, '両シートの変更合計');
+  await t2.p.click('button.t[data-t=chg]'); await t2.settle(200); t.eq(await t2.p.locator('#chB tr').count(), 2); t.ok((await t2.p.locator('#chgList thead').innerText()).includes('シート'), 'シート列が出る'); const rows = await t2.p.locator('#chB tr').allInnerTexts(); t.ok(rows.some(r => r.includes('一覧')) && rows.some(r => r.includes('別表')), '各行にシート名');
+  await t2.p.click('#chAll'); await t2.p.click('#tbar2 [data-act=chgdel]'); await t2.settle(200); t.eq(await t2.chg(), 0, '複数シートの変更を一括削除'); t.eq(await t2.ev(() => S.wb.sheets.map(s => s.grid[1][0])), ['品1', '別1'], '両シートとも復元');
+  await t2.p.click('#tbar2 [data-act=undo]'); t.eq(await t2.chg(), 2, '取り消しで両シート復活'); await t2.ctx.close();
+}, { need: 'py' });
+T('multi.save-both-sheets', async t => {
+  const t2 = await open(t.browser, { file: multiFile() }); await t2.edit(0, 0, 'A変更'); await t2.p.selectOption('#sheetSel', '1'); await t2.settle(200); await t2.edit(1, 0, 'B変更'); await t2.sec('o'); const { file } = await t2.dl('#saveX');
+  const out = cp.spawnSync('python3', ['-c', `import openpyxl,sys,json\nwb=openpyxl.load_workbook(sys.argv[1])\nprint(json.dumps([wb.sheetnames,wb['一覧']['A2'].value,wb['別表']['A3'].value,wb['一覧']['C2'].value,wb['別表']['B3'].value]))`, file], { encoding: 'utf8' });
+  t.eq(JSON.parse(out.stdout), [['一覧', '別表'], 'A変更', 'B変更', '=B2*2', 20], '両シートの編集が保存され、数式と未編集セルは保持'); await t2.ctx.close();
+}, { need: 'py' });
+T('formula.readonly', async t => {
+  const t2 = await open(t.browser, { file: multiFile() }); t.eq(await t2.ev(() => [S.sh.fcells.size, S.sh.grid[1][2]]), [5, ''], '数式セルを検出(値は未計算)'); await t2.dbl('cell', 0, 2); t.ok(await t2.ev(() => $('#ed').hidden), '数式セルは編集不可');
+  await t2.click('cell', 0, 2); await t2.p.keyboard.press('Enter'); t.ok(await t2.ev(() => $('#ed').hidden), 'Enterでも編集不可'); t.eq(await t2.chg(), 0); await t2.ctx.close();
+}, { need: 'py' });
+
+/* ───────── 取り消し・やり直し ───────── */
+T('undo.stack-keys', async t => {
+  const g0 = await t.grid(); await t.edit(0, 5, 'a'); await t.edit(1, 5, 'b'); await t.edit(2, 5, 'c'); const dis = () => t.ev(() => ['undo', 'redo'].map(a => document.querySelector(`#tbar1 [data-act=${a}]`).disabled)); t.eq(await dis(), [false, true], '初期');
+  await t.p.keyboard.press('Control+z'); await t.p.keyboard.press('Control+z'); t.eq(await t.chg(), 1, 'Ctrl+Z x2'); t.eq(await dis(), [false, false]);
+  await t.p.keyboard.press('Control+Shift+z'); t.eq(await t.chg(), 2, 'Ctrl+Shift+Z'); await t.p.keyboard.press('Control+y'); t.eq(await t.chg(), 3, 'Ctrl+Y');
+  await t.p.keyboard.press('Control+z'); await t.edit(5, 5, 'new'); t.eq(await t.ev(() => S.redo.length), 0, '新規操作でredoが消える'); for (let i = 0; i < 3; i++) await t.p.keyboard.press('Control+z'); t.eq(await t.grid(), g0, '全て取り消すと初期状態');
+});
+T('undo.title-label', async t => {
+  await t.edit(0, 5, 'a'); t.ok((await t.p.getAttribute('#tbar1 [data-act=undo]', 'title')).includes('セル編集'), '直前の操作名をツールチップに表示');
+});
+T('undo.input-focus-ignored', async t => {
+  await t.edit(0, 5, 'a'); await t.p.click('#addCard'); await t.p.focus('#cards input[data-k=text]'); await t.p.keyboard.press('Control+z'); t.eq(await t.chg(), 1, '入力欄でのCtrl+Zはアプリの取り消しにしない');
+});
+T('undo.dirty-flag', async t => {
+  t.eq(await t.ev(() => dirty()), false); await t.edit(0, 5, 'x'); t.eq(await t.ev(() => dirty() && !S.saved), true); await t.p.keyboard.press('Control+z'); t.eq(await t.ev(() => dirty()), false, '取り消すと未変更');
+});
+
+/* ───────── 保存(xlsx) ───────── */
+T('save.nochange', async t => { await t.sec('o'); await t.p.click('#saveX'); await t.settle(200); t.ok((await t.p.textContent('#toast')).includes('変更がありません'), 'トースト'); });
+T('save.roundtrip', async t => {
+  const g0 = await t.grid(); await t.edit(0, 5, '保存テスト'); await t.edit(1, 10, '99.5'); await t.edit(2, 2, ''); await t.sec('o'); const { file, name } = await t.dl('#saveX'); t.eq(name, 'data_整理済.xlsx'); t.eq(await t.ev(() => S.saved), true, '保存済みフラグ');
+  const t2 = await open(t.browser, { file }); const g1 = await t2.grid(); const exp = g0.map(r => r.slice()); exp[1][5] = '保存テスト'; exp[2][10] = '99.5'; exp[3][2] = ''; t.eqGrid(g1, exp, '再読込した値');
+  t.ok(await t2.ev(() => S.sh.ncells.has(KEY(2, 10))), '数値セルは数値のまま保存'); await t2.ctx.close();
+});
+T('save.openpyxl-integrity', async t => {
+  await t.edit(0, 5, '検証'); await t.edit(1, 10, '12.5'); await t.sec('o'); const { file } = await t.dl('#saveX');
+  const py = `import openpyxl,sys,json\na=openpyxl.load_workbook(sys.argv[1]).active;b=openpyxl.load_workbook(sys.argv[2]).active\nd=[]\nfor r in range(1,a.max_row+1):\n  for c in range(1,a.max_column+1):\n    x,y=a.cell(r,c).value,b.cell(r,c).value\n    if x!=y:d.append([a.cell(r,c).coordinate,x,y])\nprint(json.dumps(d,ensure_ascii=False))`;
+  const out = cp.spawnSync('python3', ['-c', py, XLSX, file], { encoding: 'utf8' }); t.ok(out.status === 0, 'openpyxlで開けない: ' + out.stderr.slice(0, 100)); const d = JSON.parse(out.stdout); t.eq(d.map(x => x[0]).sort(), ['F2', 'K3'], '差分セル'); t.eq(d.find(x => x[0] === 'K3')[2], 12.5, '数値型');
+}, { need: 'py' });
+T('save.preserves-other-parts', async t => {
+  await t.edit(0, 5, 'x'); await t.sec('o'); const { file } = await t.dl('#saveX'); const py = `import zipfile,sys\na=zipfile.ZipFile(sys.argv[1]);b=zipfile.ZipFile(sys.argv[2])\nprint(b.testzip() is None, sorted(a.namelist())==sorted(b.namelist()), sum(1 for n in a.namelist() if n not in('xl/worksheets/sheet1.xml','xl/workbook.xml') and a.read(n)!=b.read(n)))`;
+  const out = cp.spawnSync('python3', ['-c', py, XLSX, file], { encoding: 'utf8' }); t.eq(out.stdout.trim(), 'True True 0', 'zip整合/構成/他パート不変');
+}, { need: 'py' });
+
+/* ───────── UI ───────── */
+T('ui.sections-tabs', async t => {
+  for (const [s, id] of [['q', 'sq'], ['r', 'sr'], ['o', 'so']]) { await t.p.click(`#rail [data-sec=${s}]`); if (await t.ev(() => $('#sb').classList.contains('hid'))) await t.p.click(`#rail [data-sec=${s}]`); t.ok(await t.ev(id => $('#' + id).classList.contains('on'), id), 'セクション ' + s) }
+  await t.p.click('button.t[data-t=chg]'); t.ok(await t.ev(() => $('#p-chg').classList.contains('on') && !$('#p-table').classList.contains('on')), '変更一覧タブ'); await t.p.click('button.t[data-t=table]'); t.ok(await t.ev(() => $('#p-table').classList.contains('on')), 'テーブルタブ');
+});
+T('ui.sidebar-collapse', async t => {
+  await t.p.click('#rail [data-sec=q]'); t.ok(await t.ev(() => $('#sb').classList.contains('hid')), '同じボタンで折りたたみ'); await t.p.click('#rail [data-sec=q]'); t.ok(await t.ev(() => !$('#sb').classList.contains('hid')), '再度で展開');
+});
+T('ui.splitter', async t => {
+  const w0 = await t.ev(() => $('#sb').getBoundingClientRect().width); const b = await t.p.locator('#rz').boundingBox(); await t.p.mouse.move(b.x + 1, b.y + 200); await t.p.mouse.down(); await t.p.mouse.move(b.x + 101, b.y + 200, { steps: 4 }); await t.p.mouse.up(); const w1 = await t.ev(() => $('#sb').getBoundingClientRect().width); t.ok(w1 > w0 + 50, `幅変更 ${w0}→${w1}`);
+  await t.p.mouse.dblclick(b.x + 101, b.y + 200); t.ok(Math.abs((await t.ev(() => $('#sb').getBoundingClientRect().width)) - w0) < 2, 'ダブルクリックで初期幅');
+});
+T('ui.size', async t => {
+  const f = () => t.ev(() => getComputedStyle(document.documentElement).getPropertyValue('--uf')); const f1 = await f(); await t.p.click('#wb button[data-u="2"]'); const f2 = await f(); await t.p.click('#wb button[data-u="0"]'); const f0 = await f(); t.ok(+f0 < +f1 && +f1 < +f2, `UIサイズ ${f0}<${f1}<${f2}`);
+  t.ok(await t.ev(() => document.querySelector('#tz button[data-z="0"]').disabled), 'UI小ではテーブル小を選べない');
+});
+T('ui.responsive', async t => {
+  const a = await open(t.browser, { w: 1000, h: 700 }), b = await open(t.browser, { w: 2300, h: 900 }); t.eq(await a.ev(() => G.lv), 0, '狭い画面は小'); t.eq(await b.ev(() => G.lv), 2, '広い画面は大'); await a.ctx.close(); await b.ctx.close();
+});
+T('ui.hint-tooltips', async t => {
+  const n = await t.ev(() => [...document.querySelectorAll('#tbar1 button')].filter(b => !b.textContent.trim() && !b.title && !b.getAttribute('aria-label')).length); t.eq(n, 0, 'アイコンのみのボタンに説明がある');
+});
+T('ui.sheet-select', async t => {
+  t.eq(await t.ev(() => $('#sheetSel').style.display), 'none', '1シートでは選択欄を隠す');
+});
+T('ui.no-overflow', async t => {
+  const r = await t.ev(() => ({ x: document.documentElement.scrollWidth > innerWidth + 1, y: document.documentElement.scrollHeight > innerHeight + 1 })); t.eq(r, { x: false, y: false }, 'ページ全体がはみ出さない');
+});
+
+/* ───────── 単体(関数) ───────── */
+T('unit.col-names', async t => { t.eq(await t.ev(() => [colName(0), colName(25), colName(26), colName(701), colIdx('A'), colIdx('AA'), colIdx('ZZ')]), ['A', 'Z', 'AA', 'ZZ', 0, 26, 701]) });
+T('unit.num-fmt', async t => { t.eq(await t.ev(() => [numOf('1,234'), numOf(' '), numOf('abc'), numOf('-5.5'), fmtN(0.1 + 0.2), fmtN(24.1)]), [1234, null, null, -5.5, '0.3', '24.1']) });
+T('unit.makeKey', async t => {
+  t.eq(await t.ev(() => { const m = makeKey({ width: 1, case: 1, kana: 1, sym: 1, glyph: 1, order: 0 }); const k = s => m.key(s); return [k('髙橋') === k('高橋'), k('ｷｬﾝﾊﾞｽ') === k('キャンバス'), k('ひらがな') === k('ヒラガナ'), k('ABC') === k('abc'), k('紙・墨') === k('紙墨'), k('甲 乙') === k('甲乙'), k('ア') === k('イ')] }), [true, true, true, true, true, true, false], '同一視(語順なし)');
+  t.eq(await t.ev(() => { const m = makeKey({ width: 1, case: 1, kana: 1, sym: 1, glyph: 1, order: 1 }); return [m.key('A・B') === m.key('B・A'), m.run('紙・墨').plain === m.run('紙墨').plain] }), [true, true], '語順無視ONでも記号の有無は同一視');
+  t.eq(await t.ev(() => { const m = makeKey({ width: 0, case: 0, kana: 0, sym: 0, glyph: 0, order: 0 }); return [m.key('ABC') === m.key('abc'), m.key('ｱ') === m.key('ア')] }), [false, false], 'オプションを切ると区別する');
+});
+T('unit.lev', async t => { t.eq(await t.ev(() => [lev('abcd', 'abcd', 2), lev('abcd', 'abce', 2), lev('abcd', 'abxy', 2), lev('abcd', 'wxyz', 2) > 2, digitOnlyDiff('a1b', 'a2b')]), [0, 1, 2, true, true]) });
+T('unit.rpNew', async t => { t.eq(await t.ev(() => { S.rp.unit = 'text'; S.rp.q = '紙'; S.rp.rep = '和紙'; const a = rpNew('紙・墨紙'); S.rp.unit = 'item'; S.rp.rep = 'X'; return [a, rpNew('なんでも')] }), ['和紙・墨和紙', 'X']) });
+T('unit.xlsx-writer', async t => {
+  t.eq(await t.ev(() => { const z = writeZip([{ name: 'a.txt', method: 0, raw: new TextEncoder().encode('hello'), crc: crc32(new TextEncoder().encode('hello')), csize: 5, usize: 5, time: 0, date: 0x21 }]); return z.size > 20 }), true);
+  t.eq(await t.ev(() => crc32(new TextEncoder().encode('123456789'))), 0xCBF43926, 'CRC32 標準値');
+});
+
+/* ───────── 実行 ───────── */
+(async () => {
+  const only = opt('only'), verbose = opt('verbose'); const list = tests.filter(x => !only || x.id.includes(only));
+  const browser = await chromium.launch(); const res = []; const t0 = Date.now(); let idx = 0;
+  const worker = async () => { while (idx < list.length) { const tc = list[idx++], s = Date.now();
+    if (tc.need === 'py' && !hasPy) { res.push({ id: tc.id, st: 'skip', msg: 'python3+openpyxl なし' }); continue }
+    let t, st = 'pass', msg = '';
+    try { t = await open(browser); t.browser = browser; await tc.fn(t); if (t.errs.length) throw new Fail('ページエラー: ' + t.errs[0].slice(0, 160)) }
+    catch (e) { st = 'fail'; msg = (e instanceof Fail ? '' : e.name + ': ') + String(e.message).split('\n')[0].slice(0, 220) }
+    finally { try { t && await t.ctx.close() } catch (e) {} }
+    res.push({ id: tc.id, st, msg, ms: Date.now() - s }) } };
+  await Promise.all(Array.from({ length: +(opt('jobs') || 4) }, worker)); await browser.close();
+  res.sort((a, b) => a.id.localeCompare(b.id)); const fail = res.filter(r => r.st === 'fail'), skip = res.filter(r => r.st === 'skip');
+  fs.writeFileSync(path.join(__dirname, '.result.json'), JSON.stringify({ at: new Date().toISOString(), res }, null, 1));
+  console.log(`TEST ${fail.length ? 'NG' : 'OK'}  pass ${res.length - fail.length - skip.length} / fail ${fail.length} / skip ${skip.length}  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
+  for (const r of fail) console.log(`✗ ${r.id}: ${r.msg}`); if (skip.length) console.log('skip: ' + skip.map(r => r.id).join(', '));
+  if (verbose) for (const r of res.filter(r => r.st === 'pass')) console.log(`✓ ${r.id}`);
+  process.exit(fail.length ? 1 : 0);
+})();
