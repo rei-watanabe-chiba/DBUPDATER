@@ -25,7 +25,8 @@ header select{padding:3px 6px;border-radius:6px;border:1px solid var(--line)}
 #app{flex:1;min-height:0;display:flex;position:relative}
 #drop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;color:var(--sub);z-index:30;background:var(--bg)}
 #drop.hide{display:none}
-#drop .box{border:3px dashed #aab4bf;border-radius:16px;padding:46px 70px;background:#fff}
+#drop .box{cursor:pointer;border:3px dashed #aab4bf;border-radius:16px;padding:46px 70px;background:#fff}
+#drop .box:hover{border-color:var(--acc)}
 #drop.over .box{border-color:var(--acc);background:var(--acc2)}
 svg.i{flex:none;vertical-align:middle}
 /* ---- sidebar ---- */
@@ -62,6 +63,13 @@ svg.i{flex:none;vertical-align:middle}
 .fw .ic{position:absolute;left:8px;top:0;height:30px;display:flex;align-items:center;pointer-events:none}
 .fw select,.fw input[type=text]{width:100%;padding:4px 7px 4px 28px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px}
 .fw select{padding-left:28px}
+.fw input[type=text]{padding-right:26px}
+.fw .clr,.fw .clr:hover,.fw .clr:active,.fw .clr:focus{background:none;border:0;box-shadow:none;outline:none}
+.fw .clr{position:absolute;right:4px;top:3px;width:24px;height:24px;padding:0;color:var(--sub);font-size:17px;line-height:24px;cursor:pointer;transition:transform .12s,color .12s}
+.fw .clr:hover{color:var(--ink)}
+.fw .clr:active{color:var(--ink);transform:scale(.7) rotate(90deg)}
+.fw .clr:focus-visible{color:var(--acc)}
+.fw input:placeholder-shown+.clr{display:none}
 .fw input:focus,.fw select:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .hint{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-4px);transition:grid-template-rows .28s ease,opacity .28s ease,transform .28s ease}
 .hint>div{overflow:hidden;min-height:0}
@@ -190,7 +198,7 @@ table.dt{border-collapse:separate;border-spacing:0;font-size:13px;table-layout:f
 </header>
 <div id="app">
   <div id="drop">
-    <div class="box">
+    <div class="box" id="dropBox" role="button" tabindex="0">
       <div style="font-size:18px;color:var(--ink);font-weight:700">ここにExcelファイル(.xlsx)をドラッグ&ドロップ</div>
       <div>または右上の「ファイルを開く」。ファイルはこの端末から出ません。</div>
     </div>
@@ -210,8 +218,8 @@ table.dt{border-collapse:separate;border-spacing:0;font-size:13px;table-layout:f
       <div class="sc"><div class="scope" role="radiogroup" aria-label="対象行" id="scope"></div>
         <div class="hint"><div><span class="s1" id="h1"></span><span class="s2" id="h2"></span></div></div></div>
       <div class="hw fw"><span class="ic" id="icCol"></span><select id="rCol" aria-label="対象列"></select><div class="hint"><div><span>検索・置換対象の列を選択</span></div></div></div>
-      <div class="hw fw"><span class="ic" id="icSrch"></span><input type="text" id="rQ" placeholder="検索文字列" aria-label="検索文字列"><div class="hint"><div><span>検索する文字列を入力</span></div></div></div>
-      <div class="hw fw"><span class="ic" id="icRepl"></span><input type="text" id="rRep" placeholder="置換文字列" aria-label="置換文字列"><div class="hint"><div><span>置換する文字列を入力</span></div></div></div>
+      <div class="hw fw"><span class="ic" id="icSrch"></span><input type="text" id="rQ" placeholder="検索文字列" aria-label="検索文字列"><button type="button" class="clr" data-for="rQ" title="入力を消去" aria-label="検索文字列を消去">×</button><div class="hint"><div><span>検索する文字列を入力</span></div></div></div>
+      <div class="hw fw"><span class="ic" id="icRepl"></span><input type="text" id="rRep" placeholder="置換文字列" aria-label="置換文字列"><button type="button" class="clr" data-for="rRep" title="入力を消去" aria-label="置換文字列を消去">×</button><div class="hint"><div><span>置換する文字列を入力</span></div></div></div>
       <div class="meth" id="meth"><button data-m="exact">完全一致</button><button data-m="part">部分一致</button><button data-m="fuzzy" class="on">あいまい検索</button></div>
       <div class="og" id="og">
         <div class="optt">検索オプション(複数選択可・あいまい検索で有効)</div>
@@ -693,6 +701,7 @@ function renderRP(relist=true){
 const touch=()=>{const rp=S.rp;rp.ack=false;rp.done=null};
 $('#scope').addEventListener('change',e=>{if(e.target.name!=='scope')return;S.rp.scope=e.target.value;touch();runSearch()});
 $('#rCol').onchange=e=>{S.rp.col=+e.target.value;touch();runSearch()};
+document.querySelectorAll('.fw .clr').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.for);i.value='';i.dispatchEvent(new Event('input'));i.focus()}));
 $('#rQ').addEventListener('input',e=>{S.rp.q=e.target.value;touch();deb(()=>runSearch())});
 $('#rRep').addEventListener('input',e=>{const rp=S.rp;rp.rep=e.target.value;touch();if(!rp.manual)rp.sel=defaultSel();updateSel(true)});
 $('#meth').onclick=e=>{const m=e.target.dataset.m;if(!m||m===S.rp.mode)return;S.rp.mode=m;touch();runSearch()};
@@ -738,6 +747,8 @@ function logCsv(){
 function showTab(t){$$('#mtabs button.t').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t))}
 $('#mtabs').onclick=e=>{const b=e.target.closest('button.t');if(b)showTab(b.dataset.t)};
 $('#stabs').onclick=e=>{const b=e.target.closest('button[data-st]');if(!b)return;$$('#stabs button').forEach(x=>x.classList.toggle('on',x===b));$('#sq').classList.toggle('on',b.dataset.st==='q');$('#sr').classList.toggle('on',b.dataset.st==='r');renderTable()};
+$('#dropBox').addEventListener('click',()=>$('#file').click());
+$('#dropBox').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
 $('#file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
 const dz=$('#drop');
 ['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
