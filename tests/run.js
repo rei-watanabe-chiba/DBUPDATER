@@ -182,6 +182,42 @@ T('filter.exact-candidates', async t => {
   t.eq(await t.ev(() => S.cards[0].text), l[0], '候補のクリックで入力欄にセットされる');
   t.ok(await t.ev(() => S.frows.length > 0 && S.frows.every(r => S.sh.grid[r][8] === S.cards[0].text)), 'セットした値と完全一致の行に絞り込まれる');
 });
+/* ───────── 点検(不要な入力 / 入力不備 / 数式エラー) ───────── */
+T('inspect.classify', async t => {
+  const r = await t.ev(() => { const o = S.insp, c = (v, f = false) => { const k = inspCls(v, f, o); return k.t + ':' + k.g };
+    const a = { blank: c(''), sp: c(' '), zw: c('​'), nl: c('\n'), sym: c('-'), ok: c('洋'), name: c('山田　太郎'), lead: c(' 洋'), trail: c('洋 '), tab: c('洋\t'), run: c('山田　　太郎'), nl2: c('A\nB'), ct: c('x​y'), err: c('#N/A'), fOk: c('3', true), fErr: c('#VALUE!', true) };
+    o.sym = true; a.symOn = c('-'); o.sym = false; o.fm = 'all'; a.fAll = c('3', true); o.fm = 'err'; return a });
+  t.eq(r.blank, '0:0', '本当の空欄は対象外'); t.eq(r.sp, '1:0', '空白だけは不要な入力'); t.eq(r.zw, '1:0', 'ゼロ幅だけも不要な入力'); t.eq(r.nl, '1:0', '改行だけも不要な入力');
+  t.eq(r.sym, '0:0', '記号だけは初期では対象外'); t.eq(r.symOn, '1:0', 'オプションで記号だけも不要な入力'); t.eq(r.ok, '0:0');
+  t.eq(r.name, '0:0', '氏名の全角スペース1つは正常'); t.eq(r.run, '2:1', '連続する空白は入力不備(空白)');
+  t.eq(r.lead, '2:1', '先頭の空白'); t.eq(r.trail, '2:1', '末尾のNBSP'); t.eq(r.tab, '2:1', '末尾のタブ');
+  t.eq(r.nl2, '2:2', 'セル内改行'); t.eq(r.ct, '2:4', '途中の見えない文字(制御文字)');
+  t.eq(r.err, '3:0', '#N/A は数式エラー'); t.eq(r.fOk, '0:0', '正常な数式はエラーのみのとき対象外'); t.eq(r.fAll, '3:0', 'すべてのとき数式も対象'); t.eq(r.fErr, '3:0', '数式のエラー値');
+});
+T('inspect.fix', async t => {
+  const r = await t.ev(() => { const o = S.insp, f = v => inspFix(v, o); return { a: f(' 洋 '), b: f('山田　　太郎'), c: f('A\nB'), d: f('A\n'), e: f('x​y'), g: f('洋 ​'), h: f(' '), i: f('​'), j: f('山田　太郎') } });
+  t.eq(r.a, '洋', '前後の空白を除去'); t.eq(r.b, '山田　太郎', '連続スペースは1つに'); t.eq(r.c, 'A B', '改行は空白1つ'); t.eq(r.d, 'A', '末尾の改行は削除');
+  t.eq(r.e, 'xy', '制御文字を除去'); t.eq(r.g, '洋', '除去で現れた末尾空白も取る'); t.eq(r.h, '', '不要な入力は空欄に'); t.eq(r.i, '', 'ゼロ幅だけも空欄に'); t.eq(r.j, '山田　太郎', '正常な値は変えない');
+});
+T('inspect.panel', async t => {
+  await t.sec('i'); await t.settle(300);
+  t.ok(await t.ev(() => $$('#si .iit').length === 3), '点検項目が縦に3つ'); t.ok(await t.ev(() => $$('#si .iop').length === 3), 'オンの項目の下にオプションが出る');
+  await t.p.click('#si .iit:nth-of-type(1) .isw'); await t.settle(200);
+  t.ok(await t.ev(() => !S.insp.on[0] && $$('#si .iop').length === 2), '項目をオフにするとオプションが畳まれる'); await t.p.click('#si .iit.off .isw'); await t.settle(200);
+  const before = await t.ev(() => { const g = S.sh.grid; let c = 0; for (const r of S.sh.all) if (/^\s|\s$/.test(g[r][8])) c++; return c });
+  t.ok(before > 0, 'ダミーに末尾空白の値がある');
+  t.ok(await t.ev(() => Object.keys(G.ib).length > 0), 'テーブル見出しに⚠バッジが出る');
+  await t.p.click('#iSb'); await t.p.click('#iDd .iopt[data-c="8"]'); await t.settle(300);
+  t.ok(await t.ev(() => $$('#si .icr').every(e => /不備|不要|エラー|数式/.test(e.textContent))), '列選択後、候補一覧は不備のある値だけ');
+  await t.p.click('#si .icr'); await t.settle(300);
+  t.ok(await t.ev(() => S.insp.flt && S.frows.length > 0 && S.frows.length < S.sh.all.length), '候補クリックでテーブルが絞り込まれる');
+  await t.p.click('#iClr'); await t.settle(200); t.ok(await t.ev(() => S.npred === 0), '解除で全件に戻る');
+  const h0 = await t.ev(() => S.history.length); await t.p.click('#iFix'); await t.settle(400);
+  t.eq(await t.ev(() => S.history.length), h0 + 1, '修正は履歴に1件積まれる');
+  t.eq(await t.ev(() => { let c = 0; for (const r of S.sh.all) if (/^\s|\s$/.test(S.sh.grid[r][8])) c++; return c }), 0, '修正後は前後の空白が残らない');
+  await t.p.keyboard.press('Control+z'); await t.settle(300);
+  t.eq(await t.ev(() => { let c = 0; for (const r of S.sh.all) if (/^\s|\s$/.test(S.sh.grid[r][8])) c++; return c }), before, '取り消しで元に戻る');
+});
 T('filter.fuzzy', async t => {
   const { g } = await ref(t); await t.p.click('#addCard'); await t.setFilter(2, '洋'); const exp = g.slice(1).filter(r => r[2] === '洋').length; t.eq(await t.ev(() => S.frows.length), exp, '該当件数'); t.ok((await t.p.textContent('#hit')).includes(String(exp)), '件数表示'); t.eq(await t.p.textContent('#qCnt'), '1');
 });
@@ -223,7 +259,7 @@ T('replace.scope-filter', async t => {
 });
 T('replace.no-toggle-buttons', async t => {
   await t.sec('r'); t.eq(await t.ev(() => [!!$('#scopeB'), !!$('#unitB')]), [false, false], '対象切替・モード切替ボタンは無い');
-  t.eq(await t.ev(() => [...document.querySelectorAll('#rail button[data-sec]')].map(b => b.dataset.sec).join('')), 'qrxo', '左メニュー: フィルター/一括変更/条件式/出力');
+  t.eq(await t.ev(() => [...document.querySelectorAll('#rail button[data-sec]')].map(b => b.dataset.sec).join('')), 'qirxo', '左メニュー: フィルター/点検/一括変更/条件式/出力');
 });
 T('replace.string-vs-item', async t => {
   const g0 = await t.grid(); await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.p.fill('#rQ', '紙・'); await t.p.fill('#rRep', '和紙・'); await t.settle(400);
@@ -440,7 +476,7 @@ T('ui.hint-tooltips', async t => {
 });
 T('ui.rail-hover-labels', async t => {
   const btns = await t.ev(() => [...document.querySelectorAll('#rail button')].map(b => ({ txt: b.querySelector('.rl').textContent, al: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), title: b.title })));
-  t.eq(btns.map(x => x.txt), ['開く', 'フィルター', '一括変更', '条件式', '出力'], 'ラベル文言'); t.ok(btns.every(x => x.svg && x.al && !x.title), 'アイコン+aria-label(二重ツールチップなし)');
+  t.eq(btns.map(x => x.txt), ['開く', 'フィルター', '点検', '一括変更', '条件式', '出力'], 'ラベル文言'); t.ok(btns.every(x => x.svg && x.al && !x.title), 'アイコン+aria-label(二重ツールチップなし)');
   const vis = i => t.ev(i => { const l = document.querySelectorAll('#rail .rl')[i], r = l.getBoundingClientRect(), s = getComputedStyle(l); return { v: s.visibility === 'visible' && +s.opacity > .5, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, right: r.left >= document.querySelector('#rail').getBoundingClientRect().right } }, i);
   await t.settle(200); for (let i = 0; i < 4; i++) t.ok(!(await vis(i)).v, `通常時はラベル非表示(${i})`);
   t.ok(await t.ev(() => getComputedStyle(document.querySelector('#rail')).overflow === 'visible'), 'レールがラベルを切らない');

@@ -78,6 +78,34 @@ svg.i{flex:none;vertical-align:middle}
 .seg label{white-space:nowrap}
 .hint1{color:#c0392b;font-size:calc(11px*var(--uf))}
 /* 検索・置換タブ */
+#si{padding:calc(12px*var(--uv)) calc(12px*var(--uh)) calc(14px*var(--uv));overflow:auto}
+#si .ih{display:flex;align-items:center;margin-bottom:calc(8px*var(--uv))}#si .ih b{font-size:calc(15px*var(--uf))}
+#si .isec{margin-bottom:calc(14px*var(--uv))}#si h4{margin:0 0 calc(6px*var(--uv));font-size:calc(12.5px*var(--uf));display:flex;align-items:center;gap:6px}#si h4 small{font-weight:400;color:var(--sub);font-size:calc(11.5px*var(--uf))}
+#si .inum{width:18px;height:18px;border-radius:50%;background:#14213d;color:#fff;font-size:11px;display:grid;place-items:center;flex:none}
+#si .t0{--c:#d97706;--bg:#fff1d6}#si .t1{--c:#e11d48;--bg:#ffe3ea}#si .t2{--c:#7c3aed;--bg:#efe6ff}
+.ib{display:inline-flex;align-items:center;font-size:calc(11px*var(--uf));font-weight:700;color:var(--c);background:var(--bg);border:1px solid var(--c);border-radius:10px;padding:0 calc(7px*var(--uh));line-height:1.5;white-space:nowrap}
+.ib.z{opacity:.35}.ib.ok{--c:#14632c;--bg:#e3f6e8}
+#si .iitems{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#si .iit{display:flex;align-items:center;gap:8px;padding:calc(6px*var(--uv)) calc(10px*var(--uh));background:#fff}#si .iit.off{background:#fafbfc}#si .iit.off .itx{opacity:.55}
+#si .itx{flex:1;min-width:0}#si .itx b{font-size:calc(13px*var(--uf))}#si .itx .d{font-size:calc(11px*var(--uf));color:var(--sub)}
+#si .isw{display:flex;cursor:pointer}#si .isw input{position:absolute;opacity:0;width:0;height:0}
+#si .sw{width:34px;height:19px;border-radius:10px;background:#c5cdd6;position:relative;flex:none;transition:.15s}#si .sw::after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.15s}
+#si .isw input:checked+.sw{background:var(--c)}#si .isw input:checked+.sw::after{left:17px}#si .isw input:focus-visible+.sw{outline:2px solid var(--acc);outline-offset:2px}
+#si .iop{padding:calc(4px*var(--uv)) calc(10px*var(--uh)) calc(7px*var(--uv)) calc(52px*var(--uh));background:#fafbfc;border-top:1px dashed #e3e7ec;font-size:calc(12px*var(--uf));display:flex;flex-wrap:wrap;gap:2px 12px}
+#si .iit+.iop,#si .iop+.iit{border-top:1px solid #eceff3}#si .iop .ol{width:100%;color:var(--sub);font-size:calc(11px*var(--uf))}#si .iop label{display:flex;align-items:center;gap:4px;cursor:pointer}
+#si .isel{position:relative}#si .isb{width:100%;display:flex;align-items:center;gap:6px;padding:calc(6px*var(--uv)) calc(10px*var(--uh));border-color:#9bbcf0;border-radius:8px;text-align:left}
+#si .bs{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+#si .idd{position:absolute;z-index:6;left:0;right:0;top:100%;margin-top:3px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.14);max-height:calc(300px*var(--uv));overflow:auto;display:none}#si .idd.on{display:block}
+#si .iopt{display:flex;align-items:center;gap:6px;padding:calc(5px*var(--uv)) calc(10px*var(--uh));font-size:calc(13px*var(--uf));cursor:pointer;border-bottom:1px solid #f0f2f5}#si .iopt:hover{background:#eaf1ff}#si .iopt.cur{background:#dbe8ff;font-weight:700}#si .iopt .nm{min-width:0;word-break:break-all}
+#si .icl{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#si .ich{display:flex;gap:6px;align-items:center;padding:calc(5px*var(--uv)) calc(10px*var(--uh));background:#f7f8fa;border-bottom:1px solid var(--line);font-size:calc(12px*var(--uf))}
+#si .ifl{display:flex;gap:4px;flex-wrap:wrap}#si .ifb{border-radius:11px;padding:0 calc(9px*var(--uh));font-size:calc(11.5px*var(--uf))}#si .ifb.on{background:#14213d;color:#fff;border-color:#14213d}
+#si .iflt{padding:calc(4px*var(--uv)) calc(10px*var(--uh));background:#fff3dc;font-size:calc(12px*var(--uf));border-bottom:1px solid #f4c46a;display:flex;gap:6px;align-items:center}
+#si .icr{display:flex;align-items:center;gap:6px;padding:calc(5px*var(--uv)) calc(10px*var(--uh));border-bottom:1px solid #eceff3;cursor:pointer;font-size:calc(13px*var(--uf))}#si .icr:hover{background:#f3f7ff}#si .icr.sel{background:#fff3dc}
+#si .icr code{flex:1;min-width:0;font:inherit;word-break:break-all;white-space:pre-wrap}#si .icr .n,#si .ich .n{color:var(--sub);font-size:calc(12px*var(--uf));white-space:nowrap}
+#si .sp{color:#f59e0b;font-weight:700;background:#fff3dc;border-radius:2px}#si .fxm{color:#7c3aed;font-weight:700}
+#si .iem{padding:calc(12px*var(--uv));text-align:center;color:var(--sub);font-size:calc(12.5px*var(--uf))}
+#si .ifoot{margin-top:calc(10px*var(--uv))}
 #sr{padding:calc(12px*var(--uv)) calc(12px*var(--uh)) calc(14px*var(--uv))}
 .scope{display:flex;gap:calc(6px*var(--uh))}
 .scope button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:calc(1px*var(--uv));align-items:flex-start;justify-content:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:calc(4px*var(--uv)) calc(5px*var(--uh));font-size:calc(11px*var(--uf));white-space:nowrap;cursor:pointer;color:var(--ink)}.scope button.on{border-color:var(--acc);background:var(--acc2)}
@@ -271,6 +299,7 @@ header .wb{padding:0}
   <nav id="rail" aria-label="メニュー">
     <button type="button" id="rOpen" aria-label="ファイルを開く"><span class="ri"></span><span class="rl">開く</span></button>
     <button type="button" data-sec="q" class="on" disabled aria-label="フィルター"><span class="ri"></span><span class="rl">フィルター</span><span class="cnt" id="qCnt"></span></button>
+    <button type="button" data-sec="i" disabled aria-label="点検"><span class="ri"></span><span class="rl">点検</span><span class="cnt" id="iCnt"></span></button>
     <button type="button" data-sec="r" disabled aria-label="一括変更"><span class="ri"></span><span class="rl">一括変更</span><span class="cnt" id="rCnt"></span></button>
     <button type="button" data-sec="x" disabled aria-label="条件式"><span class="ri"></span><span class="rl">条件式</span><span class="cnt" id="xCnt"></span></button>
     <button type="button" data-sec="o" disabled aria-label="出力"><span class="ri"></span><span class="rl">出力</span></button>
@@ -281,6 +310,8 @@ header .wb{padding:0}
       <div id="cards"></div>
       <div class="muted">追加した条件でAND検索</div>
     </div>
+
+    <div class="spane" id="si"></div>
 
     <div class="spane" id="sr">
       <div class="hw fw"><span class="ic" id="icCol"></span><select id="rCol" aria-label="対象列"></select><div class="hint"><div><span>変更対象の列を選択</span></div></div></div>
@@ -357,7 +388,7 @@ header .wb{padding:0}
 /* ============ 基本ユーティリティ ============ */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const vis=s=>esc(s).replace(/ /g,'<span class="sp">␣</span>').replace(/　/g,'<span class="sp">□</span>').replace(/\t/g,'<span class="sp">→</span>');
+const vis=s=>esc(s).replace(/ /g,'<span class="sp">␣</span>').replace(/\u3000/g,'<span class="sp">□</span>').replace(/\t/g,'<span class="sp">→</span>');
 const colName=c=>{let s='';c++;while(c>0){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=Math.floor((c-1)/26)}return s};
 const colIdx=l=>{let n=0;for(const ch of l)n=n*26+ch.charCodeAt(0)-64;return n-1};
 const KEY=(r,c)=>r*16384+c;
@@ -515,7 +546,7 @@ $('#icCol').innerHTML=IC(P.col,'#66727f');$('#icSrch').innerHTML=IC(P.search,'#6
 
 /* ============ 状態 ============ */
 const OPTS=[['width','全角半角','「ABC」と「ＡＢＣ」'],['case','大・小文字','「ABC」と「abc」'],['kana','ひらがな⇔カタカナ','「ゆず」と「ユズ」'],['sym','記号・スペース','「油彩・紙」と「油彩 紙」'],['glyph','字形の違い','「髙」と「高」、「ー」と「‐」'],['order','語順不同','「油彩・紙」と「紙・油彩」']];
-const S={wb:null,sh:null,view:[],frows:[],fset:new Set(),npred:0,toTop:0,rsel:new Set(),ranchor:null,rh:27,rf:0,rl:0,sort:null,cards:[],cid:0,actCard:null,hidden:new Set(),csel:new Set(),canchor:null,colw:[],colw0:[],filterOn:true,pin:false,slots:[0,1,2,5,3,4,6,7],ns:4,history:[],redo:[],saved:true,
+const S={wb:null,sh:null,view:[],frows:[],fset:new Set(),npred:0,toTop:0,rsel:new Set(),ranchor:null,rh:27,rf:0,rl:0,sort:null,cards:[],cid:0,actCard:null,insp:{on:[true,true,true],sym:false,gs:{ws:true,nl:true,ct:true},fm:'err',col:-1,ft:'bad',flt:null,dd:false},hidden:new Set(),csel:new Set(),canchor:null,colw:[],colw0:[],filterOn:true,pin:false,slots:[0,1,2,5,3,4,6,7],ns:4,history:[],redo:[],saved:true,
   rp:{col:0,q:'',rep:'',mode:'part',opt:{width:1,case:1,kana:1,sym:1,glyph:1,order:1},unit:'item',xt:[],xres:new Map(),xsk:new Map(),xskc:{},xs:{},xskip:0,rows:[],sel:new Set(),manual:false,ack:false,done:null,selRows:new Set(),eff:new Set(),effv:new Set(),cand:new Set(),off:new Set(),on:new Set(),cr:new Set(),listed:new Set()}};
 const dirty=()=>S.wb&&S.wb.sheets.some(s=>s.changed.size>0);
 window.addEventListener('beforeunload',e=>{if(dirty()&&!S.saved){e.preventDefault();e.returnValue=''}});
@@ -528,7 +559,7 @@ function commit(label,items){
   S.history.push({label,items:done});S.redo=[];S.saved=false;afterChange();return done.length}
 function undo(){const h=S.history.pop();if(!h)return;for(const d of h.items)setVal(d.sh,d.r,d.c,d.old);S.redo.push(h);S.saved=false;afterChange();toast('取り消しました: '+h.label)}
 function redo(){const h=S.redo.pop();if(!h)return;for(const d of h.items)setVal(d.sh,d.r,d.c,d.nw);S.history.push(h);S.saved=false;afterChange();toast('やり直しました: '+h.label)}
-function afterChange(){if(S.wb)for(const s of S.wb.sheets){s.ct=null;s.dc=null}refreshView();renderChanges();renderBars();renderInfo()}
+function afterChange(){if(S.wb)for(const s of S.wb.sheets){s.ct=null;s.dc=null;s.istat=null}refreshView();renderChanges();renderBars();renderInfo();renderInsp()}
 
 /* ============ ファイル ============ */
 async function openFile(f){
@@ -545,13 +576,13 @@ const colLabel=c=>{const sh=S.sh,h=sh.grid[0]||[];return`${colName(c)}: ${h[c]||
 const copts=all=>(all?`<option value="-1">${all}</option>`:'')+Array.from({length:S.sh.ncols},(_,c)=>`<option value="${c}">${esc(colLabel(c))}</option>`).join('');
 function selectSheet(i){
   const sh=S.sh=S.wb.sheets[i];sh.all=[];for(let r=1;r<sh.grid.length;r++)sh.all.push(r);
-  S.sort=null;S.hidden=new Set();S.csel=new Set();S.rsel=new Set();S.ranchor=null;G.act=null;G.actI=-1;S.toTop=1;S.cards=[];S.pin=false;S.filterOn=true;
+  S.sort=null;S.hidden=new Set();S.csel=new Set();S.rsel=new Set();S.ranchor=null;G.act=null;G.actI=-1;S.toTop=1;S.cards=[];S.pin=false;S.filterOn=true;S.insp.col=-1;S.insp.flt=null;S.insp.dd=false;sh.istat=null;
   S.slots=[0,1,2,5,3,4,6,7].map(c=>Math.min(c,sh.ncols-1));
   const dc=-1;
   S.rp={...S.rp,col:dc,q:'',rep:'',repUser:false,xc:null,xt:[],xres:new Map(),xsk:new Map(),xskc:{},xs:{},xskip:0,rows:[],sel:new Set(),manual:false,ack:false,done:null,selRows:new Set(),eff:new Set(),effv:new Set(),cand:new Set(),off:new Set(),on:new Set(),cr:new Set(),listed:new Set()};
   $('#rQ').value='';$('#rRep').value='';
   $('#rCol').innerHTML=copts('全列');$('#rCol').value=dc;
-  computeWidths();ipLoadCols();addCard();renderTable();renderChanges();renderXTokens();runSearch();renderBars();renderInfo(true)}
+  computeWidths();ipLoadCols();addCard();renderTable();renderChanges();renderXTokens();runSearch();renderBars();renderInfo(true);renderInsp()}
 
 /* ============ 列幅(自動計算・自動調整) ============ */
 const mctx=document.createElement('canvas').getContext('2d');
@@ -569,11 +600,11 @@ function cardPred(k,sh){
   if(k.mode==='blank')return c<0?null:r=>g[r][c]==='';
   if(k.text==='')return null;
   if(k.mode==='exact')return c<0?r=>g[r].includes(k.text):r=>g[r][c]===k.text;
-  const toks=k.text.split(/[\s　]+/).filter(Boolean).map(SRCH);if(!toks.length)return null;
+  const toks=k.text.split(/[\s\u3000]+/).filter(Boolean).map(SRCH);if(!toks.length)return null;
   if(c<0)return r=>{const h=g[r].map(SRCH).join('\n');return toks.every(t=>h.includes(t))};
   return r=>{const h=SRCH(g[r][c]);return toks.every(t=>h.includes(t))}}
 function computeFilter(){
-  const sh=S.sh,preds=S.cards.map(k=>cardPred(k,sh)).filter(Boolean);S.npred=preds.length;
+  const sh=S.sh,preds=[...S.cards.map(k=>cardPred(k,sh)),inspPred(sh)].filter(Boolean);S.npred=preds.length;
   if(!preds.length){S.frows=sh.all;S.fset=new Set();return}
   const out=[];for(const r of sh.all){let ok=true;for(const p of preds)if(!p(r)){ok=false;break}if(ok)out.push(r)}
   S.frows=out;S.fset=new Set(out)}
@@ -592,7 +623,7 @@ function computeView(){
 function refreshView(){
   if(!S.sh)return;computeFilter();S.view=computeView();
   $('#hit').textContent=S.npred?`該当 ${S.frows.length.toLocaleString()} / ${S.sh.all.length.toLocaleString()} 件`:'(条件なし=全件)';
-  $('#qCnt').textContent=S.npred||'';
+  $('#qCnt').textContent=(S.npred-(S.insp.flt?1:0))||'';
   runSearch({keep:true})}
 function reorder(){S.view=computeView();S.toTop=1;renderBody();renderBars()}
 
@@ -684,14 +715,16 @@ function draw(){
   /* アクティブセル */
   if(G.act&&G.actI>=r0&&G.actI<r1){const j=vis.indexOf(G.act.c);if(j>=0){const x=G.cx[j]-sx,top=hh+G.actI*rh-sy;if(x+cw(j)>gw){g2.strokeStyle='#1f6feb';g2.lineWidth=2;g2.strokeRect(x+1,top+1,cw(j)-2,rh-2)}}}
   /* 見出し */
-  const hd=sh.grid[0]||[];g2.font=G.bfont;const fc=actCardObj();
+  const hd=sh.grid[0]||[];g2.font=G.bfont;const fc=actCardObj();G.ib={};
   for(let j=j0;j<j1;j++){
     const c=vis[j],x=G.cx[j]-sx,cwid=cw(j),nx=vis[j+1],cs=S.csel.has(c);
     g2.fillStyle=cs?'#d6e4f7':'#eef2f6';g2.fillRect(x,0,cwid,hh);
     if(fc&&(fc.col<0||fc.col===c)){g2.fillStyle=fc.col<0?'rgba(245,158,11,.14)':'rgba(245,158,11,.38)';g2.fillRect(x,0,cwid,hh);if(fc.col===c){g2.fillStyle='#f59e0b';g2.fillRect(x,0,cwid,px2*1.5)}}
-    const so=S.sort&&S.sort.c===c,aw=so?Math.round(16*k):0;
+    const ibn=inspHdr(c),ibt=ibn&&cwid>=70?'⚠'+ibn.toLocaleString():'',ibw=ibt?Math.ceil(g2.measureText(ibt).width)+Math.round(10*k):0;
+    const so=S.sort&&S.sort.c===c,aw=(so?Math.round(16*k):0)+(ibw?ibw+Math.round(4*k):0);
     g2.fillStyle='#1f2933';g2.fillText(fitText(hd[c]||'',cwid-pad*2-aw,true),x+pad,hh/2);
     if(so){g2.fillStyle='#1f6feb';g2.fillText(S.sort.dir>0?'▲':'▼',x+Math.min(pad+textW(fitText(hd[c]||'',cwid-pad*2-aw,true),true)+4*k,cwid-aw),hh/2)}
+    if(ibt){const bx=x+cwid-ibw-Math.round(5*k),bh=Math.round(18*k),by=(hh-bh)/2;g2.fillStyle='#f59e0b';g2.beginPath();if(g2.roundRect)g2.roundRect(bx,by,ibw,bh,bh/2);else g2.rect(bx,by,ibw,bh);g2.fill();g2.fillStyle='#fff';g2.textAlign='center';g2.fillText(ibt,bx+ibw/2,hh/2+px1);g2.textAlign='left';G.ib[c]={l:G.cx[j]+cwid-ibw-Math.round(5*k),r:G.cx[j]+cwid-Math.round(5*k)}}
     g2.fillStyle='#c5cdd6';g2.fillRect(x,hh-px1,cwid,px1);g2.fillStyle='#d5dbe2';g2.fillRect(x+cwid-px1,0,px1,hh);
     if(G.hotRs===c){g2.fillStyle='#1f6feb';g2.fillRect(x+cwid-px2*1.5,0,px2*1.5,hh)}}
   g2.fillStyle='#eef2f6';g2.fillRect(0,0,gw,hh);
@@ -763,7 +796,7 @@ sc.addEventListener('click',e=>{
   if(G.skip||!S.sh)return;const h=hit(e);if(h.t==='none')return;sc.focus({preventScroll:true});
   if(h.t==='corner'){const v=visCols();S.csel=v.every(c=>S.csel.has(c))?new Set():new Set(v);S.canchor=v[0]??null;renderTable();return}
   if(h.t==='head'){
-    const c=h.c;
+    const c=h.c,bi=G.ib&&G.ib[c];if(bi){const ax=e.clientX-sc.getBoundingClientRect().left+sc.scrollLeft;if(ax>=bi.l&&ax<=bi.r){goInsp(c);return}}
     if(e.shiftKey){const a=S.canchor??c,lo=Math.min(a,c),hi=Math.max(a,c);S.csel=new Set(visCols().filter(x=>x>=lo&&x<=hi));if(S.canchor==null)S.canchor=c;renderTable();return}
     if(e.ctrlKey||e.metaKey){S.csel.has(c)?S.csel.delete(c):S.csel.add(c);S.canchor=c;renderTable();return}
     const only=S.csel.size===1&&S.csel.has(c);S.csel=new Set([c]);S.canchor=c;
@@ -977,14 +1010,110 @@ $('#cards').addEventListener('click',e=>{const k0=cardOf(e);if(k0)setActCard(k0.
   const ci=e.target.closest('.ci');if(ci&&k0){k0.text=ci.dataset.v;const el=ci.closest('.qc');el.querySelector('input[data-k=text]').value=k0.text;updCand(el);S.toTop=1;refreshView();return}const c=e.target.closest('.clr');if(c){const i=c.previousElementSibling;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();return}if(e.target.dataset.act==='del'){const k=cardOf(e);S.cards=S.cards.filter(x=>x!==k);renderCards();S.toTop=1;refreshView()}});
 $('#addCard').onclick=()=>{addCard();const t=[...$$('#cards input[data-k=text]')].pop();if(t)t.focus()};
 
+/* ============ 点検(不要な入力 / 入力不備 / 数式エラー) ============ */
+/* 空白=半角・全角スペース・タブ・NBSP等 / 改行=CR・LF・VT・FF・U+2028/2029 / 制御文字=制御コード・ゼロ幅・BOM・方向制御・ソフトハイフン */
+const IKW=String.raw`[ \u3000\t\u00a0\u1680\u2000-\u200a\u202f\u205f]`,IKN=String.raw`[\r\n\u000b\u000c\u2028\u2029]`,IKC=String.raw`[\u0000-\u0008\u000e-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2060\ufeff\u202a-\u202e\u2066-\u2069]`;
+const IR={inv:new RegExp(`${IKW}|${IKN}|${IKC}`,'g'),lead:new RegExp(`^${IKW}+|${IKW}+$`),run:new RegExp(`${IKW}{2,}`),nl:new RegExp(IKN),ct:new RegExp(IKC),
+  err:/^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NULL!|NUM!|SPILL!|CALC!|GETTING_DATA|UNKNOWN!)$/,sym:/^[-‐‑–—―－.．?？]+$/,
+  leadG:new RegExp(`^${IKW}+|${IKW}+$`,'g'),runG:new RegExp(`${IKW}{2,}`,'g'),nlEnd:new RegExp(`^${IKN}+|${IKN}+$`,'g'),nlG:new RegExp(`${IKN}+`,'g'),ctG:new RegExp(IKC,'g')};
+const IT=[
+ {n:'不要な入力',d:'空白・改行・見えない文字だけで、見える文字がないセル(本当の空欄は対象外)',fix:'空欄にする',b:'不要'},
+ {n:'入力不備',d:'入力はあるが、空白・改行・制御文字が混じっているセル',fix:'整える',b:'不備'},
+ {n:'数式エラー',d:'数式のセル、#N/A などのエラー値(確認のみ・自動修正しません)',fix:null,b:'数式'}];
+const IZ={t:0,g:0};
+/* セルを判定: t=0 正常 / 1 不要な入力 / 2 入力不備(g: 1空白 2改行 4制御文字) / 3 数式エラー。数式セルは編集できないので①②の対象にしない */
+function inspCls(v,f,o){
+  if(f){if(!o.on[2])return IZ;return o.fm==='all'||IR.err.test(v)?{t:3,g:0}:IZ}
+  if(v==='')return IZ;
+  if(o.on[2]&&IR.err.test(v))return{t:3,g:0};
+  const s=v.replace(IR.inv,'');
+  if(s==='')return o.on[0]?{t:1,g:0}:IZ;
+  if(o.on[0]&&o.sym&&IR.sym.test(s))return{t:1,g:0};
+  if(!o.on[1])return IZ;
+  let g=0;if(o.gs.ws&&(IR.lead.test(v)||IR.run.test(v)))g|=1;if(o.gs.nl&&IR.nl.test(v))g|=2;if(o.gs.ct&&IR.ct.test(v))g|=4;
+  return g?{t:2,g}:IZ}
+/* 修正後の値(変わらなければ同じ値)。除去で新たに乱れが出ることがあるので安定するまで繰り返す */
+function inspFix(v,o){let s=v;
+  for(let i=0;i<4;i++){const c=inspCls(s,false,o);if(c.t===1)return'';if(c.t!==2)break;
+    if(c.g&4)s=s.replace(IR.ctG,'');
+    if(c.g&2)s=s.replace(IR.nlEnd,'').replace(IR.nlG,' ');
+    if(c.g&1)s=s.replace(IR.leadG,'').replace(IR.runG,m=>m[0])}
+  return s}
+/* シート全体の件数(列×種類)。選択肢や変更のたびに作り直す */
+function inspStat(){const sh=S.sh;if(sh.istat)return sh.istat;const o=S.insp,n=sh.ncols,col=Array.from({length:n},()=>[0,0,0]),tot=[0,0,0];
+  for(const r of sh.all){const g=sh.grid[r];for(let c=0;c<n;c++){const v=g[c];if(v===''&&!sh.fcells.has(KEY(r,c)))continue;const k=inspCls(v,sh.fcells.has(KEY(r,c)),o);if(k.t){col[c][k.t-1]++;tot[k.t-1]++}}}
+  return sh.istat={col,tot}}
+const inspHdr=c=>{if(!S.sh||!S.sh.fcells)return 0;const a=inspStat().col[c];return a?a[0]+a[1]+a[2]:0};
+const inspMark=s=>esc(s).replace(/ /g,'<span class="sp">␣</span>').replace(/\u3000/g,'<span class="sp">□</span>').replace(/\t/g,'<span class="sp">→</span>').replace(/\u00a0/g,'<span class="sp">⍽</span>').replace(/[\r\n\u000b\u000c\u2028\u2029]/g,'<span class="sp">⏎</span>').replace(new RegExp(IKC,'g'),'<span class="sp">∅</span>');
+const iBadge=(t,n,x)=>`<span class="ib t${t}${n===0?' z':''}">${x||IT[t].b}${n!=null?' '+n.toLocaleString():''}</span>`;
+function inspBadges(a){const s=a.map((n,t)=>S.insp.on[t]&&n?iBadge(t,n,'①②③'[t]):'').join('');return s||'<span class="ib ok">OK</span>'}
+function inspCands(){const sh=S.sh,o=S.insp,cols=o.col<0?Array.from({length:sh.ncols},(_,c)=>c):[o.col],m=new Map();
+  for(const c of cols)for(const r of sh.all){const v=sh.grid[r][c],f=sh.fcells.has(KEY(r,c)),k=inspCls(v,f,o);
+    if(!k.t&&!(o.ft==='all'&&v!==''))continue;
+    const key=(f?'f':'v')+v;let e=m.get(key);if(!e){e={key,v,f,t:k.t,g:k.g,n:0,err:IR.err.test(v)};m.set(key,e)}e.n++}
+  let l=[...m.values()];if(o.ft===0||o.ft===1||o.ft===2)l=l.filter(e=>e.t===o.ft+1);
+  l.sort((a,b)=>(!!b.t-!!a.t)||b.n-a.n||(a.v<b.v?-1:a.v>b.v?1:0));return l}
+/* 絞り込み(候補をクリックした値の行)を表示用フィルターに加える */
+function inspPred(sh){const f=S.insp.flt;if(!f)return null;const cols=f.col<0?Array.from({length:sh.ncols},(_,c)=>c):[f.col],g=sh.grid;
+  return r=>{for(const c of cols)if(g[r][c]===f.v&&sh.fcells.has(KEY(r,c))===f.f)return true;return false}}
+function inspPlan(){const sh=S.sh,o=S.insp,f=o.flt,cols=o.col<0?Array.from({length:sh.ncols},(_,c)=>c):[o.col],items=[];
+  for(const c of cols)for(const r of sh.all){const v=sh.grid[r][c];if(sh.fcells.has(KEY(r,c)))continue;
+    if(f&&!(v===f.v&&f.col===o.col&&!f.f))continue;
+    const k=inspCls(v,false,o);if(k.t!==1&&k.t!==2)continue;const nw=inspFix(v,o);if(nw!==v)items.push({r,c,nw})}
+  return items}
+const goInsp=c=>{S.insp.col=c;S.insp.flt=null;S.insp.dd=false;showSec('i');setSbHid(false);syncRail();refreshView();renderInsp()};
+let inspSkip=false;
+function renderInsp(){const box=$('#si');if(!box)return;if(!S.sh){box.innerHTML='';return}
+  const o=S.insp,st=inspStat(),sh=S.sh,cl=o.col<0?'全列':colLabel(o.col),cs=o.col<0?st.tot:st.col[o.col];
+  const anyOn=o.on.some(Boolean),totN=st.tot.reduce((a,n,i)=>a+(o.on[i]?n:0),0);
+  $('#iCnt').textContent=totN||'';
+  const itemRow=(i,opts)=>`<div class="iit t${i}${o.on[i]?'':' off'}"><label class="isw"><input type="checkbox" data-a="on" data-i="${i}" ${o.on[i]?'checked':''}><span class="sw"></span></label><div class="itx"><b>${'①②③'[i]} ${IT[i].n}</b><div class="d">${IT[i].d}</div></div>${o.on[i]?`<span class="ib t${i}${st.tot[i]?'':' z'}">${st.tot[i].toLocaleString()}</span>`:''}</div>${o.on[i]?`<div class="iop t${i}">${opts}</div>`:''}`;
+  const ck=(a,k,t,tip)=>`<label title="${tip||''}"><input type="checkbox" data-a="${a}" ${k?'checked':''}>${t}</label>`;
+  const items=itemRow(0,ck('sym',o.sym,'記号だけのセルも含める(「-」「－」「―」「.」「?」)'))
+   +itemRow(1,`<div class="ol">乱れの種類</div>`+ck('gws',o.gs.ws,'空白','先頭・末尾の空白、連続する空白(半角・全角スペース、タブ、NBSP)')+ck('gnl',o.gs.nl,'改行','セル内の改行(修正すると空白1つに置換、前後の改行は削除)')+ck('gct',o.gs.ct,'制御文字','制御コード、ゼロ幅文字、BOM、方向制御文字、ソフトハイフン(修正すると削除)'))
+   +itemRow(2,`<div class="ol">数式の対象</div><label><input type="radio" name="ifm" data-a="fm" value="err" ${o.fm==='err'?'checked':''}>エラーのみ</label><label><input type="radio" name="ifm" data-a="fm" value="all" ${o.fm==='all'?'checked':''}>すべて</label>`);
+  const opts=`<div class="iopt${o.col<0?' cur':''}" data-c="-1"><span class="nm">全列</span><span class="sp1"></span><span class="bs">${inspBadges(st.tot)}</span></div>`+Array.from({length:sh.ncols},(_,c)=>`<div class="iopt${o.col===c?' cur':''}" data-c="${c}"><span class="nm">${esc(colLabel(c))}</span><span class="sp1"></span><span class="bs">${inspBadges(st.col[c])}</span></div>`).join('');
+  const l=anyOn?inspCands():[],shown=l.slice(0,MAXROWS);
+  const fl=[['bad','不備のみ']].concat(IT.map((t,i)=>o.on[i]?[i,`${'①②③'[i]} ${t.b}`]:null).filter(Boolean),o.col>=0?[['all','すべて']]:[]);
+  const rows=shown.map(e=>{const bd=!e.t?'<span class="ib ok">OK</span>':e.t===1?iBadge(0):e.t===2?iBadge(1,null,'不備:'+[e.g&1?'空白':'',e.g&2?'改行':'',e.g&4?'制御文字':''].filter(Boolean).join('・')):e.f&&!e.err?iBadge(2,null,'数式'):iBadge(2,null,'エラー');
+    return`<div class="icr${o.flt&&o.flt.key===e.key&&o.flt.col===o.col?' sel':''}" data-k="${esc(e.key)}"><code>${e.f?'<span class="fxm">ƒ</span> ':''}${e.v===''?'(空欄)':inspMark(e.v)}</code><span class="n">${e.n.toLocaleString()}件</span>${bd}</div>`}).join('');
+  const plan=anyOn?inspPlan():[],fixable=plan.length;
+  box.innerHTML=`<div class="ih"><b>点検</b><span class="sp1"></span><button id="iRe" title="現在の内容で点検し直します">再点検</button></div>
+   <div class="isec"><h4><span class="inum">1</span>点検項目<small>オン/オフで検知対象を切り替え</small></h4><div class="iitems">${items}</div></div>
+   <div class="isec"><h4><span class="inum">2</span>対象の列<small>バッジ=オンの項目の該当数</small></h4>
+    <div class="isel"><button id="iSb" class="isb" aria-haspopup="listbox"><span class="nm">${esc(cl)}</span><span class="sp1"></span><span class="bs">${inspBadges(cs)}</span><span>▾</span></button><div class="idd${o.dd?' on':''}" id="iDd">${opts}</div></div></div>
+   <div class="isec"><h4><span class="inum">3</span>候補一覧<small>値の内容とエラー状態</small></h4>
+    ${anyOn?`<div class="icl"><div class="ich"><div class="ifl">${fl.map(([k,t])=>`<button class="ifb${o.ft===k?' on':''}" data-f="${k}">${t}</button>`).join('')}</div><span class="sp1"></span><span class="n">${l.length.toLocaleString()}種類</span></div>
+     ${o.flt?`<div class="iflt">絞り込み中: ${o.flt.v===''?'(空欄)':inspMark(o.flt.v)} <button id="iClr">解除</button></div>`:''}
+     ${rows||'<div class="iem">該当する値はありません</div>'}${l.length>shown.length?`<div class="iem">先頭${MAXROWS}種類のみ表示</div>`:''}</div>
+     <div class="ifoot"><button id="iFix" class="primary" ${fixable?'':'disabled'}>${fixable?`${o.flt?'選択した値':o.col<0?'全列':'この列'}の不備を修正(${fixable.toLocaleString()}セル)`:'修正できる不備はありません'}</button></div>
+     ${o.on[2]&&cs[2]?'<div class="muted">数式エラーは確認のみです(数式セルは編集できません)</div>':''}`:'<div class="iem">点検項目をオンにしてください</div>'}</div>`}
+$('#si').addEventListener('click',e=>{const t=e.target,o=S.insp;
+  if(t.id==='iSb'||t.closest('#iSb')){o.dd=!o.dd;renderInsp();return}
+  const op=t.closest('.iopt');if(op){o.col=+op.dataset.c;o.flt=null;o.dd=false;S.toTop=1;refreshView();renderInsp();return}
+  if(t.id==='iRe'){S.sh.istat=null;renderInsp();toast('再点検しました');return}
+  const fb=t.closest('.ifb');if(fb){const f=fb.dataset.f;o.ft=f==='bad'||f==='all'?f:+f;renderInsp();return}
+  const cr=t.closest('.icr');if(cr){const l=inspCands().find(x=>x.key===cr.dataset.k);if(!l)return;
+    o.flt=o.flt&&o.flt.key===l.key&&o.flt.col===o.col?null:{key:l.key,v:l.v,f:l.f,col:o.col};S.toTop=1;refreshView();renderInsp();return}
+  if(t.id==='iClr'){o.flt=null;S.toTop=1;refreshView();renderInsp();return}
+  if(t.id==='iFix'){const items=inspPlan();if(!items.length)return;
+    const nc=new Set(items.map(x=>x.c)).size;
+    if(o.col<0&&!o.flt&&!confirm(`全列(${nc}列)の${items.length.toLocaleString()}セルを修正します。\n実行しますか?`))return;
+    const lab=`点検修正 ${o.col<0?'全列':colName(o.col)+'列'}${o.flt?'(選択した値)':''}`;
+    commit(lab,items);o.flt=null;toast(`${items.length.toLocaleString()}セルを修正しました(「取り消し」で戻せます)`);return}});
+$('#si').addEventListener('change',e=>{const t=e.target,o=S.insp,a=t.dataset.a;if(!a)return;
+  if(a==='on')o.on[+t.dataset.i]=t.checked;else if(a==='sym')o.sym=t.checked;else if(a==='fm')o.fm=t.value;else if(a==='gws')o.gs.ws=t.checked;else if(a==='gnl')o.gs.nl=t.checked;else if(a==='gct')o.gs.ct=t.checked;
+  if(o.ft!=='bad'&&o.ft!=='all'&&!o.on[o.ft])o.ft='bad';o.flt=null;S.sh.istat=null;S.toTop=1;refreshView();renderInsp()});
+document.addEventListener('click',e=>{if(S.insp.dd&&!e.target.closest('.isel')){S.insp.dd=false;renderInsp()}});
+
 /* ============ 検索・置換タブ ============ */
 /* 検索オプションに応じた比較キーとタグ(あいまい検索) */
 function makeKey(o){
   const pre=[['全角半角',o.width,s=>s.normalize('NFKC')],['大小文字',o.case,s=>s.toLowerCase()],['かな',o.kana,s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60))],
     ['字形',o.glyph,s=>s.replace(/[‐-―−ーｰ─\-]/g,'ー').replace(KYU_RE,c=>KYU[c])]].filter(x=>x[1]);
   const symRe=/[・.,、。:;!?'"“”‘’()\[\]{}「」『』【】〈〉《》<>~〜\/\\|*+=_]/g;
-  const post=[];if(o.sym){post.push(['記号',s=>s.replace(symRe,'')]);post.push(['空白',s=>s.replace(/[\s　]+/g,'')])}
-  const SEP=/[・,、，\/／\s　]+/;
+  const post=[];if(o.sym){post.push(['記号',s=>s.replace(symRe,'')]);post.push(['空白',s=>s.replace(/[\s\u3000]+/g,'')])}
+  const SEP=/[・,、，\/／\s\u3000]+/;
   function run(v){
     const tg=[];let s=v;
     for(const[n,,f]of pre){const t=f(s);if(t!==s)tg.push(n);s=t}
@@ -993,7 +1122,7 @@ function makeKey(o){
       if(toks.length>1&&toks.join('\u0001')!==sorted.join('\u0001'))tg.push('語順');
       const out=sorted.map(t=>{for(const[n,f]of post){const u=f(t);if(u!==t&&!tg.includes(n))tg.push(n);t=u}return t}).filter(Boolean);
       if(o.sym&&s!==toks.join('')&&!tg.includes('記号')&&/[・,、，\/／]/.test(s))tg.push('記号');
-      if(o.sym&&/[\s　]/.test(s)&&!tg.includes('空白'))tg.push('空白');
+      if(o.sym&&/[\s\u3000]/.test(s)&&!tg.includes('空白'))tg.push('空白');
       let pl=s;for(const[,f]of post)pl=f(pl);
       return{key:out.join('\u0001'),tags:tg,plain:pl}}
     for(const[n,f]of post){const t=f(s);if(t!==s)tg.push(n);s=t}
@@ -1276,7 +1405,7 @@ function delChanges(){
   const n=commit(`変更を削除(${items.length.toLocaleString()}件)`,items);
   if(n)toast(`${n.toLocaleString()}件の変更を削除しました(取り消しで元に戻せます)`)}
 $('#chgList').addEventListener('click',e=>{const th=e.target.closest('th.slot');if(!th)return;e.stopPropagation();const i=+th.dataset.i,sm=$('#slotm');
-  sm.innerHTML=Array.from({length:S.sh.ncols},(_,c)=>`<div data-c="${c}" class="${c===S.slots[i]?'cur':''}"><span>${c===S.slots[i]?'✓ ':'　'}${colName(c)}　${esc(S.sh.grid[0][c]||'')}</span></div>`).join('');
+  sm.innerHTML=Array.from({length:S.sh.ncols},(_,c)=>`<div data-c="${c}" class="${c===S.slots[i]?'cur':''}"><span>${c===S.slots[i]?'✓ ':'\u3000'}${colName(c)}\u3000${esc(S.sh.grid[0][c]||'')}</span></div>`).join('');
   sm.dataset.i=i;const r=th.getBoundingClientRect();sm.style.left=Math.min(r.left,innerWidth-260)+'px';sm.style.top=r.bottom+'px';sm.classList.add('on')});
 $('#slotm').addEventListener('click',e=>{const d=e.target.closest('div[data-c]');if(!d)return;S.slots[+$('#slotm').dataset.i]=+d.dataset.c;hideMenus();renderChanges()});
 $('#tbar2').addEventListener('click',e=>{const b=e.target.closest('button[data-sl]');if(!b||b.disabled)return;
@@ -1284,7 +1413,7 @@ $('#tbar2').addEventListener('click',e=>{const b=e.target.closest('button[data-s
 function logCsv(){
   const q=v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
   const L=['シート,セル,変更列,変更前,変更後'];for(const x of changeRows())L.push([x.sh.name,colName(x.c)+(x.r+1),x.sh.grid[0][x.c]||'',x.old,x.nw].map(q).join(','));
-  download(new Blob(['﻿'+L.join('\r\n')],{type:'text/csv'}),S.wb.name.replace(/\.[^.]+$/,'')+'_変更一覧.csv')}
+  download(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv'}),S.wb.name.replace(/\.[^.]+$/,'')+'_変更一覧.csv')}
 
 /* ============ 配線 ============ */
 function showTab(t){$$('#mtabs button.t').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(t==='chg')paintChg()}
@@ -1295,12 +1424,13 @@ let sbSec='q';
 const RIC={edit:'M2.5 4h6M2.5 8h3M2.5 12h3M8 12.8l.6-2.6 4.2-4.2 2 2-4.2 4.2z',open:'M2 4.5h4l1.5 1.5H14v7H2z',out:'M8 2v8M4.5 7L8 10.5 11.5 7M3 13h10'};
 $('#rOpen .ri').innerHTML=IC(RIC.open,'currentColor',20);
 $('#rail button[data-sec="q"] .ri').innerHTML=IC(P.funnel,'currentColor',20);
+$('#rail button[data-sec="i"] .ri').innerHTML=IC('M8 2L1.5 13.5h13zM8 6.5v3.2M8 11.6v.2','currentColor',20);
 $('#rail button[data-sec="r"] .ri').innerHTML=IC(RIC.edit,'currentColor',20);
 $('#rail button[data-sec="x"] .ri').innerHTML=IC('M6.5 14V5a2.5 2.5 0 0 1 4-2M4.5 7.5h5M9.5 9l4 5M13.5 9l-4 5','currentColor',20);
 $('#rail button[data-sec="o"] .ri').innerHTML=IC(RIC.out,'currentColor',20);
 function syncRail(){const hid=$('#sb').classList.contains('hid');$$('#rail button[data-sec]').forEach(b=>b.classList.toggle('on',!hid&&b.dataset.sec===sbSec))}
 function setSbHid(on){$('#sb').classList.toggle('hid',on);try{localStorage.setItem('dbu.sbc',on?'1':'0')}catch(_){}syncRail();if(S.sh)onResize()}
-function showSec(sec){sbSec=sec;$('#sq').classList.toggle('on',sec==='q');$('#sr').classList.toggle('on',sec==='r'||sec==='x');
+function showSec(sec){sbSec=sec;$('#sq').classList.toggle('on',sec==='q');$('#si').classList.toggle('on',sec==='i');$('#sr').classList.toggle('on',sec==='r'||sec==='x');
   if(sec==='r'||sec==='x'){const rp=S.rp,u=sec==='x'?'expr':'item';
     if(rp.unit!==u){rp.unit=u;rp.repUser=false;touch();
       if(u==='expr'){if(rp.col<0){rp.col=0;$('#rCol').value='0'}pinCol();renderXTokens()}

@@ -12,6 +12,7 @@ const OUT = path.join(__dirname, 'shots');
 const SCREENS = [
   { id: 'open',   title: '冒頭(ファイルを開く)' },
   { id: 'filter', title: '画面1: フィルター' },
+  { id: 'inspect', title: '画面: 点検' },
   { id: 'replace', title: '画面2: 一括変更' },
   { id: 'expr', title: '画面3: 条件式' },
   { id: 'output', title: '画面4: 出力' },
@@ -62,6 +63,15 @@ const STEPS = [
       await p.evaluate(() => { S.rp.xt = [{ t: 'col', c: 9 }, { t: 'op', v: '*' }, { t: 'num', v: '0.1' }]; xChanged(); }); await p.waitForTimeout(600); } },
   { screen: 'output', id: 'output-1', title: '出力', note: 'テーブル出力(.xlsx)と変更一覧出力(CSV)。',
     run: async p => { await p.click('#rail [data-sec=o]'); await p.waitForTimeout(300); } },
+  { screen: 'inspect', id: 'inspect-1', title: '点検: 項目 → 列 → 候補一覧', note: '左メニュー「点検」。①点検項目(不要な入力/入力不備/数式エラー)をスイッチで有効化し、オンの項目の下にオプションが出る。②対象の列はオンの項目の該当数をバッジ表示。③候補一覧は値の内容と不備の種類をバッジで表示。テーブル見出しにも⚠件数バッジが出る。',
+    tag: '点検機能を追加(不要な入力/入力不備/数式エラー)',
+    run: async p => { await p.reload(); await p.setInputFiles('#file', globalThis.XLSX); await p.waitForFunction(() => S.sh); await p.click('#rail [data-sec=i]'); await p.waitForTimeout(500); } },
+  { screen: 'inspect', id: 'inspect-2', title: '点検: 列を選んで候補をクリックで絞り込み', note: '列「材質・技法」を選ぶと候補は不備のある値だけになる(空白は ␣ で表示)。候補をクリックするとテーブルがその値の行に絞り込まれる。',
+    tag: '点検機能を追加(不要な入力/入力不備/数式エラー)',
+    run: async p => { await p.click('#iSb'); await p.waitForTimeout(300); await p.click('#iDd .iopt[data-c="8"]'); await p.waitForTimeout(300); await p.click('#si .icr'); await p.waitForTimeout(500); } },
+  { screen: 'inspect', id: 'inspect-3', title: '点検: 不備を修正', note: '「選択した値の不備を修正」「この列の不備を修正」で整える(取り消し可能)。数式エラーは確認のみ。',
+    tag: '点検機能を追加(不要な入力/入力不備/数式エラー)',
+    run: async p => { await p.click('#iFix'); await p.waitForTimeout(500); } },
 ];
 
 (async () => {
