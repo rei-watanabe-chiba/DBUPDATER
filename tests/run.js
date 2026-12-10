@@ -171,6 +171,17 @@ T('filter.card-target-col', async t => {
   await t.p.click('#cards .qc:nth-child(1) select'); await t.settle(200);
   t.ok(await t.ev(() => S.actCard === S.cards[0].id && $$('#cards .qc.act').length === 1), 'カードを選ぶと選択が切り替わる');
 });
+T('filter.exact-candidates', async t => {
+  await t.p.selectOption('#cards .qc select', '8'); await t.p.check('#cards input[value=exact]');
+  t.eq(await t.ev(() => $$('#cards .ci').length), 8, '完全一致は候補を最大8件出す');
+  await t.p.fill('#cards input[data-k=text]', 'キャンバス'); await t.settle(300);
+  const l = await t.ev(() => [...$$('#cards .ci')].map(e => e.dataset.v));
+  t.ok(l.length >= 2 && l.every(v => v.includes('キャンバス')), '入力に応じて候補が絞られる');
+  t.ok(l.some(v => v.endsWith(' ')), '末尾が空白の値も別候補として出る');
+  await t.p.click('#cards .ci:nth-child(1)'); await t.settle(300);
+  t.eq(await t.ev(() => S.cards[0].text), l[0], '候補のクリックで入力欄にセットされる');
+  t.ok(await t.ev(() => S.frows.length > 0 && S.frows.every(r => S.sh.grid[r][8] === S.cards[0].text)), 'セットした値と完全一致の行に絞り込まれる');
+});
 T('filter.fuzzy', async t => {
   const { g } = await ref(t); await t.p.click('#addCard'); await t.setFilter(2, '洋'); const exp = g.slice(1).filter(r => r[2] === '洋').length; t.eq(await t.ev(() => S.frows.length), exp, '該当件数'); t.ok((await t.p.textContent('#hit')).includes(String(exp)), '件数表示'); t.eq(await t.p.textContent('#qCnt'), '1');
 });

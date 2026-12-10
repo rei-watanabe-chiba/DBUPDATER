@@ -65,6 +65,11 @@ svg.i{flex:none;vertical-align:middle}
 .qc{border:1px solid var(--line);border-radius:8px;padding:calc(8px*var(--uv)) calc(10px*var(--uh));margin-bottom:calc(10px*var(--uv));background:#fafbfc}
 .qc.off{opacity:.5}
 .qc.act{border-color:#f59e0b;background:#fffaf0;box-shadow:0 0 0 1px #f59e0b}
+.qc .cl{margin:calc(-2px*var(--uv)) 0 calc(6px*var(--uv));border:1px solid var(--line);border-radius:6px;background:#fff;max-height:calc(190px*var(--uv));overflow:auto}
+.qc .ci{display:flex;gap:6px;padding:calc(3px*var(--uv)) calc(6px*var(--uh));font-size:calc(12px*var(--uf));cursor:pointer;border-bottom:1px solid #eceff3}
+.qc .ci:hover{background:#eaf1ff}.qc .ci.cur{background:#dbe8ff;font-weight:700}
+.qc .ci code{flex:1;min-width:0;font:inherit;word-break:break-all;white-space:pre-wrap}.qc .ci .n{color:var(--sub);white-space:nowrap}
+.qc .cm{padding:calc(3px*var(--uv)) calc(6px*var(--uh));font-size:calc(11px*var(--uf));color:var(--sub)}
 .qc .tg{font-size:calc(11px*var(--uf));color:#8a5a00;margin:0 0 calc(5px*var(--uv));word-break:break-all}
 .qc .qh{display:flex;justify-content:space-between;align-items:center;font-size:calc(12px*var(--uf));font-weight:600;margin-bottom:calc(5px*var(--uv))}
 .qc .qh button{border:0;background:none;color:var(--sub);padding:0 calc(4px*var(--uh));font-size:calc(16px*var(--uf));line-height:1}
@@ -523,7 +528,7 @@ function commit(label,items){
   S.history.push({label,items:done});S.redo=[];S.saved=false;afterChange();return done.length}
 function undo(){const h=S.history.pop();if(!h)return;for(const d of h.items)setVal(d.sh,d.r,d.c,d.old);S.redo.push(h);S.saved=false;afterChange();toast('取り消しました: '+h.label)}
 function redo(){const h=S.redo.pop();if(!h)return;for(const d of h.items)setVal(d.sh,d.r,d.c,d.nw);S.history.push(h);S.saved=false;afterChange();toast('やり直しました: '+h.label)}
-function afterChange(){if(S.wb)for(const s of S.wb.sheets)s.ct=null;refreshView();renderChanges();renderBars();renderInfo()}
+function afterChange(){if(S.wb)for(const s of S.wb.sheets){s.ct=null;s.dc=null}refreshView();renderChanges();renderBars();renderInfo()}
 
 /* ============ ファイル ============ */
 async function openFile(f){
@@ -936,6 +941,15 @@ function reorderView(){S.view=computeView();S.toTop=1;renderBody();renderBars()}
 
 /* ============ フィルタータブ ============ */
 function addCard(init){const k={id:++S.cid,col:-1,text:'',mode:'fuzzy',on:true,...init};S.cards.push(k);S.actCard=k.id;renderCards();refreshView();renderTable()}
+/* 完全一致の入力候補: 対象列の値(重複なし)を件数つきで。入力を含むものだけ、先頭一致を先に、件数の多い順。クリックで入力欄にセット */
+function colValues(c){const sh=S.sh;if(!sh.dc)sh.dc=new Map();if(!sh.dc.has(c)){const m=new Map();for(const r of sh.all){const v=sh.grid[r][c];if(v!=='')m.set(v,(m.get(v)||0)+1)}sh.dc.set(c,[...m].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)))}return sh.dc.get(c)}
+const CAND_MAX=8;
+function candHtml(k){if(k.mode!=='exact')return'';if(k.col<0)return'<div class="cm">列を選ぶと、入力に応じた候補が出ます</div>';
+  const q=k.text,all=colValues(k.col);let l=q===''?all:all.filter(([v])=>v.includes(q));
+  if(q!=='')l=[...l.filter(([v])=>v.startsWith(q)),...l.filter(([v])=>!v.startsWith(q))];
+  if(!l.length)return'<div class="cm">該当する値はありません</div>';
+  return l.slice(0,CAND_MAX).map(([v,n])=>`<div class="ci${v===q?' cur':''}" data-v="${esc(v)}" role="button"><code>${vis(v)}</code><span class="n">${n.toLocaleString()}件</span></div>`).join('')+(l.length>CAND_MAX?`<div class="cm">他 ${l.length-CAND_MAX} 件(入力で絞り込み)</div>`:'')}
+const updCand=el=>{const k=S.cards.find(x=>x.id==el.dataset.id),b=el.querySelector('.cl');if(k&&b)b.innerHTML=candHtml(k)};
 const actCardObj=()=>S.cards.find(x=>x.id===S.actCard&&x.on)||null;
 const tgText=k=>k.col<0?'対象: 全列':`対象: ${esc(colLabel(k.col))}${S.hidden.has(k.col)?'(非表示中)':''}`;
 function setActCard(id){if(S.actCard===id)return;S.actCard=id;$$('#cards .qc').forEach(el=>el.classList.toggle('act',+el.dataset.id===id));renderTable()}
@@ -946,19 +960,21 @@ function renderCards(){
    <select data-k="col">${opts}</select>
    <div class="tg">${tgText(k)}</div>
    <div class="iw"><input type="text" data-k="text" value="${esc(k.text)}" placeholder="検索文字列" ${k.mode==='blank'?'disabled':''}><button type="button" class="clr" title="入力を消去" aria-label="検索文字列を消去">×</button></div>
+   ${k.mode==='exact'?`<div class="cl">${candHtml(k)}</div>`:''}
    <div class="seg"><label><input type="radio" name="m${k.id}" value="fuzzy" ${k.mode==='fuzzy'?'checked':''}>部分一致</label><label><input type="radio" name="m${k.id}" value="exact" ${k.mode==='exact'?'checked':''}>完全一致</label><label><input type="radio" name="m${k.id}" value="blank" ${k.mode==='blank'?'checked':''}>空欄</label></div>
    ${k.mode==='blank'&&k.col<0?'<div class="hint1">「空欄」は列を選んでください</div>':''}</div>`).join('')||'<div class="muted">条件なし(全件表示)。「＋ 条件を追加」で絞り込み</div>';
   $$('#cards .qc').forEach(el=>{el.querySelector('select').value=S.cards.find(x=>x.id==el.dataset.id).col})}
 const cardOf=e=>{const el=e.target.closest('.qc');return el&&S.cards.find(x=>x.id==el.dataset.id)};
 let dbt;const deb=f=>{clearTimeout(dbt);dbt=setTimeout(f,150)};
-$('#cards').addEventListener('input',e=>{const k=cardOf(e);if(k&&e.target.dataset.k==='text'){k.text=e.target.value;deb(()=>{S.toTop=1;refreshView()})}});
+$('#cards').addEventListener('input',e=>{const k=cardOf(e);if(k&&e.target.dataset.k==='text'){k.text=e.target.value;updCand(e.target.closest('.qc'));deb(()=>{S.toTop=1;refreshView()})}});
 $('#cards').addEventListener('change',e=>{const k=cardOf(e);if(!k)return;const t=e.target;if(t.dataset.k==='text')return;
   if(t.dataset.k==='on'){k.on=t.checked;t.closest('.qc').classList.toggle('off',!k.on)}
   else if(t.dataset.k==='col')k.col=+t.value;
   else if(t.type==='radio')k.mode=t.value;
   if(t.dataset.k==='col'||t.type==='radio')renderCards();S.toTop=1;refreshView();renderTable()});
 $('#cards').addEventListener('focusin',e=>{const k=cardOf(e);if(k)setActCard(k.id)});
-$('#cards').addEventListener('click',e=>{const k0=cardOf(e);if(k0)setActCard(k0.id);const c=e.target.closest('.clr');if(c){const i=c.previousElementSibling;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();return}if(e.target.dataset.act==='del'){const k=cardOf(e);S.cards=S.cards.filter(x=>x!==k);renderCards();S.toTop=1;refreshView()}});
+$('#cards').addEventListener('click',e=>{const k0=cardOf(e);if(k0)setActCard(k0.id);
+  const ci=e.target.closest('.ci');if(ci&&k0){k0.text=ci.dataset.v;const el=ci.closest('.qc');el.querySelector('input[data-k=text]').value=k0.text;updCand(el);S.toTop=1;refreshView();return}const c=e.target.closest('.clr');if(c){const i=c.previousElementSibling;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();return}if(e.target.dataset.act==='del'){const k=cardOf(e);S.cards=S.cards.filter(x=>x!==k);renderCards();S.toTop=1;refreshView()}});
 $('#addCard').onclick=()=>{addCard();const t=[...$$('#cards input[data-k=text]')].pop();if(t)t.focus()};
 
 /* ============ 検索・置換タブ ============ */
