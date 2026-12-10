@@ -182,6 +182,23 @@ svg.i{flex:none;vertical-align:middle}
 #subGo .xi{width:calc(48px*var(--uh));background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;flex:none}
 #subGo .xt{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:calc(6px*var(--uv)) calc(14px*var(--uh));line-height:1.3;text-align:left}
 #subGo .xt b{font-size:calc(14px*var(--uf))}#subGo .xt span{font-size:calc(11px*var(--uf));opacity:.92}
+/* ファイルパネル */
+#sf{overflow-y:auto;padding:calc(12px*var(--uv)) calc(12px*var(--uh)) calc(14px*var(--uv));gap:calc(8px*var(--uv))}
+#sf>*{flex-shrink:0}
+#sf .fi{font-size:calc(12px*var(--uf));color:var(--sub);word-break:break-all}
+#sf .fs{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#sf .fsh{width:100%;display:flex;gap:6px;align-items:center;border:0;border-radius:0;background:#f7f8fa;padding:calc(6px*var(--uv)) calc(10px*var(--uh));font-size:calc(13px*var(--uf));text-align:left}
+#sf .fsh b{flex:none}#sf .fsh span{margin-left:auto;color:var(--sub);font-size:calc(12px*var(--uf));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#sf .fsh span.warn{color:#8a5a00;font-weight:700}
+#sf .fsb{border-top:1px solid var(--line);padding:calc(8px*var(--uv)) calc(10px*var(--uh));display:flex;flex-direction:column;gap:calc(6px*var(--uv));font-size:calc(12px*var(--uf))}
+#sf select,#sf input[type=text]{width:100%;padding:calc(3px*var(--uv)) calc(6px*var(--uh));border:1px solid var(--line);border-radius:6px;background:#fff}
+#sf .fpv{border:1px solid var(--line);border-radius:6px;max-height:calc(190px*var(--uv));overflow:auto}
+#sf .fr{display:block;width:100%;border:0;border-bottom:1px solid #eceff3;border-radius:0;text-align:left;padding:calc(3px*var(--uv)) calc(8px*var(--uh));font-size:calc(12px*var(--uf))}
+#sf .fr:hover{background:#eaf1ff}
+#sf .fr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sf .fr.cur{background:#dbe8ff;font-weight:700}#sf .fr i{display:inline-block;min-width:2.2em;font-style:normal;color:var(--sub)}
+#sf .fwarn{background:#fff6d6;border:1px solid #f0d27a;color:#6b4b00;border-radius:6px;padding:calc(4px*var(--uv)) calc(8px*var(--uh))}
+#sf .fcv{display:flex;gap:calc(6px*var(--uh))}#sf .fcv button{flex:1}
+#sf .ffoot{display:flex;align-items:center;gap:8px;font-size:calc(11.5px*var(--uf));color:var(--sub)}#sf .ffoot button{margin-left:auto;flex:none}
 /* ---- main ---- */
 #mainw{flex:1;min-width:0;display:flex;flex-direction:column}
 #mtabs{display:flex;gap:calc(2px*var(--uh));align-items:center;background:#fff;border-bottom:1px solid var(--line);padding:0 calc(10px*var(--uh))}
@@ -258,6 +275,9 @@ header .wb{padding:0}
 #xm .xi{display:flex;justify-content:space-between;gap:6px;padding:calc(3px*var(--uv)) calc(4px*var(--uh));cursor:pointer;border-radius:4px}#xm .xi:hover{background:#eef3fb}#xm .xi small{color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
 #xm .xi.dis{color:#9aa5b1;cursor:default}#xm .xi.dis:hover{background:none}
 #cvm,#xm{position:fixed;right:auto;bottom:auto;width:calc(290px*var(--uh));z-index:80;background:#fff}#xm .ilist{max-height:calc(300px*var(--uv))}.xb:not(.lit){cursor:pointer}#cvm .ilist{max-height:calc(300px*var(--uv))}#cvm .cvr{width:100%;font-size:calc(12px*var(--uf));padding:calc(2px*var(--uv)) 0}.cvm label.dim{color:#9aa5b1}
+.cvr1{display:flex;align-items:center;gap:calc(4px*var(--uh))}.cvr1 label{flex:1;min-width:0;display:flex;align-items:center;gap:calc(6px*var(--uh));padding:calc(3px*var(--uv)) calc(2px*var(--uh));cursor:pointer}.cvr1 label span{min-width:0;word-break:break-all}.cvr1 input{margin:0}.cvr1 label.tmp input{opacity:.4}
+.cvr1 .cvp{flex:none;display:flex;align-items:center;justify-content:center;width:calc(24px*var(--uh));height:calc(22px*var(--uv));padding:0;border:0;background:none;color:#c3cbd4}.cvr1 .cvp:hover:not(:disabled):not(.on){background:#eef2f6;color:var(--sub)}.cvr1 .cvp.on{color:var(--acc);background:var(--acc2)}.cvr1 .cvp:disabled{opacity:.55}
+
 #ipt.on{border-color:var(--acc);background:var(--acc2)}
 .pager{display:flex;gap:calc(8px*var(--uh));align-items:center;font-size:calc(12px*var(--uf));color:var(--sub);flex-wrap:wrap}
 .pager select{padding:0 calc(2px*var(--uh))}
@@ -302,7 +322,7 @@ header .wb{padding:0}
   </div>
 
   <nav id="rail" aria-label="メニュー">
-    <button type="button" id="rOpen" aria-label="ファイルを開く"><span class="ri"></span><span class="rl">開く</span></button>
+    <button type="button" id="rOpen" aria-label="ファイル"><span class="ri"></span><span class="rl">ファイル</span></button>
     <button type="button" data-sec="q" class="on" disabled aria-label="フィルター"><span class="ri"></span><span class="rl">フィルター</span><span class="cnt" id="qCnt"></span></button>
     <button type="button" data-sec="i" disabled aria-label="点検"><span class="ri"></span><span class="rl">点検</span><span class="cnt" id="iCnt"></span></button>
     <button type="button" data-sec="r" disabled aria-label="一括変更"><span class="ri"></span><span class="rl">一括変更</span><span class="cnt" id="rCnt"></span></button>
@@ -315,6 +335,8 @@ header .wb{padding:0}
       <div id="cards"></div>
       <div class="muted">追加した条件でAND検索</div>
     </div>
+
+    <div class="spane" id="sf"></div>
 
     <div class="spane" id="si"></div>
 
@@ -385,7 +407,7 @@ header .wb{padding:0}
 </div>
 <div id="slotm"></div>
 <div class="imenu cvm" id="xm"></div>
-<div class="imenu cvm" id="cvm"><div class="irow"><button id="cvAll">すべて表示</button><button id="cvOne" title="対象列(なければ選択中の列)だけを表示">最小表示</button></div><div class="ilist" id="cvList"></div><button id="cvReset" class="cvr">表示を初期化(ソート・列幅も戻す)</button></div>
+<div class="imenu cvm" id="cvm"><div class="irow"><button id="cvAll">すべて表示</button><button id="cvOne" title="固定列だけを表示(対象列は表示されます)">最小表示</button></div><div class="ilist" id="cvList"></div><button id="cvReset" class="cvr">表示を初期化(ソート・列幅も戻す)</button></div>
 <div id="toast"></div>
 
 <script>
@@ -397,6 +419,10 @@ const vis=s=>esc(s).replace(/ /g,'<span class="sp">␣</span>').replace(/\u3000/
 const colName=c=>{let s='';c++;while(c>0){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=Math.floor((c-1)/26)}return s};
 const colIdx=l=>{let n=0;for(const ch of l)n=n*26+ch.charCodeAt(0)-64;return n-1};
 const KEY=(r,c)=>r*16384+c;
+/* 見出し行(既定は1行目。ファイルパネルで変更できる)と、固定列・保護列 */
+const hdr=sh=>(sh||S.sh).grid[(sh||S.sh).hr||0]||[];
+const isFix=c=>!!(S.sh&&S.sh.cfg&&S.sh.cfg.fix.includes(c));
+const isProt=c=>!!(S.sh&&S.sh.cfg&&S.sh.cfg.prot.includes(c));
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 const tick=()=>new Promise(r=>setTimeout(r,0));
 
@@ -572,29 +598,91 @@ async function openFile(f){
   if(dirty()&&!S.saved&&!confirm('未保存の変更があります。破棄して別ファイルを開きますか?'))return;
   try{
     $('#fname').textContent='読み込み中…';
-    S.wb=await loadWorkbook(f);S.history=[];S.redo=[];S.saved=true;CH.sel.clear();CH.anchor=-1;
+    S.wb=await loadWorkbook(f);S.wb.sheets.forEach(loadCfg);S.history=[];S.redo=[];S.saved=true;CH.sel.clear();CH.anchor=-1;
     $('#fname').textContent=f.name;$('#drop').classList.add('hide');
     const ss=$('#sheetSel');ss.innerHTML=S.wb.sheets.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');ss.style.display=S.wb.sheets.length>1?'':'none';
-    selectSheet(0)}
+    selectSheet(0);showSec('f');setSbHid(false);syncRail()}/* 読込直後はファイル設定を開く */
   catch(e){console.error(e);$('#fname').textContent='';alert('読み込みに失敗しました: '+e.message)}}
-const colLabel=c=>{const sh=S.sh,h=sh.grid[0]||[];return`${colName(c)}: ${h[c]||'(見出しなし)'}${sh.fcells.has(KEY(1,c))?' [計算式]':''}`};
+const colLabel=c=>{const sh=S.sh,h=hdr();return`${colName(c)}: ${h[c]||'(見出しなし)'}${sh.fcells.has(KEY(sh.hr+1,c))?' [計算式]':''}`};
 const copts=all=>(all?`<option value="-1">${all}</option>`:'')+Array.from({length:S.sh.ncols},(_,c)=>`<option value="${c}">${esc(colLabel(c))}</option>`).join('');
 function selectSheet(i){
-  const sh=S.sh=S.wb.sheets[i];sh.all=[];for(let r=1;r<sh.grid.length;r++)sh.all.push(r);
+  const sh=S.sh=S.wb.sheets[i];sh.all=[];for(let r=sh.hr+1;r<sh.grid.length;r++)sh.all.push(r);sh.dc=null;sh.ct=null;
   S.sort=null;S.hidden=new Set();S.csel=new Set();S.rsel=new Set();S.ranchor=null;G.act=null;G.actI=-1;S.toTop=1;S.cards=[];S.pin=false;S.filterOn=true;S.insp.col=-1;S.insp.sel=new Set();S.insp.rows=new Set();S.insp.dd=false;sh.istat=null;
   S.slots=[0,1,2,5,3,4,6,7].map(c=>Math.min(c,sh.ncols-1));
   const dc=-1;
   S.rp={...S.rp,col:dc,q:'',rep:'',repUser:false,xc:null,xt:[],xres:new Map(),xsk:new Map(),xskc:{},xs:{},xskip:0,rows:[],sel:new Set(),manual:false,ack:false,done:null,selRows:new Set(),eff:new Set(),effv:new Set(),cand:new Set(),off:new Set(),on:new Set(),cr:new Set(),listed:new Set()};
   $('#rQ').value='';$('#rRep').value='';
-  $('#rCol').innerHTML=copts('全列');$('#rCol').value=dc;
-  computeWidths();ipLoadCols();addCard();renderTable();renderChanges();renderXTokens();runSearch();renderBars();renderInfo(true);renderInsp()}
+  syncRCol();
+  computeWidths();ipLoadCols();addCard();renderTable();renderChanges();renderXTokens();runSearch();renderBars();renderInfo(true);renderInsp();renderFile()}
+
+/* ============ ファイル設定(見出し行・ID列・固定列・保護列) ============ */
+/* 保存先はブラウザ内(localStorage)のみ。ファイルは作らない。保存するのは行番号・列番号・見出しの照合値で、セルのデータは保存しない */
+const hashS=t=>{let x=5381;for(let i=0;i<t.length;i++)x=((x<<5)+x+t.charCodeAt(i))|0;return x>>>0};
+const cfgKey=sh=>'dbu.fs.'+sh.ncols+'.'+hashS(sh.name);
+const cfgNew=()=>({id:-1,fix:[],prot:[]});
+const hrMax=sh=>Math.max(0,sh.grid.length-1);
+function loadCfg(sh){
+  sh.hr=0;sh.cfg=cfgNew();
+  try{const o=JSON.parse(lsGet(cfgKey(sh)));if(!o)return;
+    sh.hr=Math.max(0,Math.min(hrMax(sh),o.hr|0));
+    if(o.sig!==hashS(hdr(sh).join('\u0001')))return;/* 見出しが違うファイルには列の指定を使わない */
+    const ok=c=>Number.isInteger(c)&&c>=0&&c<sh.ncols;
+    sh.cfg={id:ok(o.id)?o.id:-1,fix:(o.fix||[]).filter(ok),prot:(o.prot||[]).filter(ok)};
+    const id=sh.cfg.id;if(id>=0)for(const k of['fix','prot'])if(!sh.cfg[k].includes(id))sh.cfg[k].push(id)}catch(_){}}
+function saveCfg(){const sh=S.sh;lsSet(cfgKey(sh),JSON.stringify({hr:sh.hr,sig:hashS(hdr(sh).join('\u0001')),...sh.cfg}))}
+const canStore=()=>{try{localStorage.setItem('dbu.t','1');const ok=localStorage.getItem('dbu.t')==='1';localStorage.removeItem('dbu.t');return ok}catch(_){return false}};
+/* 1行目が見出しらしくないとき(入力が下の行より極端に少ない)は候補の行番号を返す。切り替えはしない */
+function suspectHeader(sh){
+  const n=Math.min(sh.grid.length,10),cnt=[];for(let r=0;r<n;r++)cnt.push(sh.grid[r].filter(v=>v!=='').length);
+  const mx=Math.max(0,...cnt);if(mx<3||cnt[0]>=mx*.5)return-1;return cnt.findIndex(x=>x>=mx*.8)}
+function syncRCol(){const rp=S.rp,sel=$('#rCol');
+  if(isProt(rp.col))rp.col=rp.unit==='expr'?firstOpenCol():-1;
+  sel.innerHTML=copts('全列');for(const o of sel.options){const c=+o.value;if(c>=0&&isProt(c)){o.disabled=true;o.textContent+=' (保護)'}}sel.value=rp.col}
+const firstOpenCol=()=>{for(let c=0;c<S.sh.ncols;c++)if(!isProt(c))return c;return-1};
+function cfgChanged(){
+  const sh=S.sh;saveCfg();sh.cfg.fix.forEach(c=>S.hidden.delete(c));sh.istat=null;
+  syncRCol();renderXTokens();refreshView();renderTable();renderBars();renderChanges();renderInsp();renderFile();if($('#cvm').classList.contains('on'))renderCv()}
+function setHeaderRow(r){
+  const sh=S.sh;r=Math.max(0,Math.min(hrMax(sh),r));if(r===sh.hr)return renderFile();
+  if(sh.changed.size&&!confirm('このシートには変更があります。見出し行を変えると表示と絞り込みの条件が初期状態に戻ります(変更内容は残ります)。\n実行しますか?'))return renderFile();
+  sh.hr=r;sh.cfg=cfgNew();saveCfg();selectSheet(S.wb.sheets.indexOf(sh))}
+const FP={open:{h:false,i:false,c:true}};
+function renderFile(){
+  const box=$('#sf'),sh=S.sh;if(!sh){box.innerHTML='';return}
+  const cfg=sh.cfg,sus=sh.hr===0?suspectHeader(sh):-1,on=sh.hrOn??sh.hr>0;
+  const sec=(k,name,sum,body,warn)=>`<div class="fs" data-s="${k}"><button type="button" class="fsh" data-a="sec" data-k="${k}" aria-expanded="${FP.open[k]}">${FP.open[k]?'▾':'▸'} <b>${name}</b><span${warn?' class="warn"':''}>${sum}</span></button>${FP.open[k]?`<div class="fsb">${body}</div>`:''}</div>`;
+  const pv=on?`<div>見出しにする行をクリック</div><div class="fpv">${sh.grid.slice(0,Math.max(15,sh.hr+1)).map((g,r)=>`<button type="button" class="fr${r===sh.hr?' cur':''}" data-a="hr" data-r="${r}"><i>${r+1}</i>${esc(g.filter(v=>v!=='').slice(0,6).join(' ｜ '))||'(空欄)'}</button>`).join('')}</div>`:'';
+  const hb=(sus>0?`<div class="fwarn">1行目は見出しではないようです。${sus+1}行目が候補です。</div>`:'')+`<label><input type="checkbox" data-a="hrOn" ${on?'checked':''}> 見出し行を変更する</label>`+pv;
+  const idb=`<select data-a="id" aria-label="ID列"><option value="-1">指定なし</option>${copts()}</select><div class="muted">指定した列は常に固定・保護になり、変更一覧にも表示します。</div>`;
+  box.innerHTML=`<button type="button" id="fOpen" class="primary" data-a="open">ファイルを開く</button><div class="fi">${esc(S.wb.name)} ／ シート: ${esc(sh.name)}</div>`
+    +sec('h','見出し行',sus>0?'要確認':`${sh.hr+1}行目`,hb,sus>0)
+    +sec('i','ID列',cfg.id<0?'指定なし':esc(colLabel(cfg.id)),idb)
+    +sec('c','列の設定',`表示 ${vcount()}/${sh.ncols}`,'<div class="fcv"><button type="button" data-a="cvall">すべて表示</button><button type="button" data-a="cvone" title="固定列だけを表示">最小表示</button></div>'+colRows()+'<div class="muted">チェック=表示、鍵=保護(手入力・一括変更などで書き換えない)、ピン=左端に固定。</div>')
+    +`<div class="ffoot"><span>${canStore()?'設定はこのブラウザに記憶します':'このPCでは設定を記憶できません(今回のみ有効)'}</span><button type="button" data-a="reset">初期設定に戻す</button></div>`;
+  const s=box.querySelector('select[data-a=id]');if(s)s.value=cfg.id}
+$('#sf').addEventListener('click',e=>{const t=e.target.closest('button[data-pin],button[data-lock]');if(t){colToggle(t);return}
+  const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k,sh=S.sh;
+  if(a==='open')$('#file').click();
+  else if(a==='cvall')showAllCols();
+  else if(a==='cvone')showFixedOnly();
+  else if(a==='sec'){FP.open[k]=!FP.open[k];renderFile()}
+  else if(a==='hr')setHeaderRow(+b.dataset.r);
+  else if(a==='reset'){try{localStorage.removeItem(cfgKey(sh))}catch(_){}sh.cfg=cfgNew();sh.hrOn=false;
+    if(sh.hr){sh.hr=0;selectSheet(S.wb.sheets.indexOf(sh))}else cfgChanged();try{localStorage.removeItem(cfgKey(sh))}catch(_){}renderFile()}});
+$('#sf').addEventListener('change',e=>{const a=e.target.dataset.a,sh=S.sh;
+  if(!a&&e.target.dataset.c!=null){colShow(e.target);return}
+  if(a==='hrOn'){sh.hrOn=e.target.checked;if(!sh.hrOn&&sh.hr){setHeaderRow(0);sh.hrOn=sh.hr>0;renderFile()}else renderFile()}
+  else if(a==='id'){const cfg=sh.cfg,old=cfg.id,c=+e.target.value;
+    if(old>=0){cfg.fix=cfg.fix.filter(x=>x!==old);cfg.prot=cfg.prot.filter(x=>x!==old)}
+    cfg.id=c;if(c>=0){cfg.fix=[c,...cfg.fix.filter(x=>x!==c)];cfg.prot=[c,...cfg.prot.filter(x=>x!==c)]}cfgChanged()}});
+
 
 /* ============ 列幅(自動計算・自動調整) ============ */
 const mctx=document.createElement('canvas').getContext('2d');
 const FONT='13px "Yu Gothic UI","Meiryo UI","Hiragino Sans",sans-serif';
 function textW(s,bold){mctx.font=(bold?'700 ':'')+FONT;return mctx.measureText(s).width}
-function fitWidth(c,all){const sh=S.sh,g=sh.grid;let w=textW(g[0][c]||'',true)+40;const n=all?g.length:Math.min(g.length,400);
-  for(let r=1;r<n;r++){const v=g[r][c];if(v&&v.length*7>w-24){const t=textW(v);if(t+24>w)w=t+24}}
+function fitWidth(c,all){const sh=S.sh,g=sh.grid;let w=textW(hdr()[c]||'',true)+40;const n=all?g.length:Math.min(g.length,400);
+  for(let r=sh.hr+1;r<n;r++){const v=g[r][c];if(v&&v.length*7>w-24){const t=textW(v);if(t+24>w)w=t+24}}
   return Math.round(Math.max(60,Math.min(all?600:360,w)))}
 function computeWidths(){const sh=S.sh;S.colw0=Array.from({length:sh.ncols},(_,c)=>fitWidth(c,false));S.colw=S.colw0.slice()}
 
@@ -634,7 +722,14 @@ function refreshView(){
 function reorder(){S.view=computeView();S.toTop=1;renderBody();renderBars()}
 
 /* ============ メインテーブル ============ */
-const visCols=()=>{const a=[];for(let c=0;c<S.sh.ncols;c++)if(!S.hidden.has(c))a.push(c);return a};
+/* 今開いている機能の対象列は、非表示にしていても対象の間だけ表示する(S.hidden=利用者の指定はそのまま) */
+const targets=()=>{const t=new Set();if(!S.sh)return t;
+  if(sbSec==='q')for(const k of S.cards){if(k.on&&k.col>=0)t.add(k.col)}
+  else if(sbSec==='i'){if(S.insp.col>=0)t.add(S.insp.col)}
+  else if((sbSec==='r'||sbSec==='x')&&S.rp.col>=0)t.add(S.rp.col);
+  return t};
+const isShown=(c,t=targets())=>!S.hidden.has(c)||isFix(c)||t.has(c);
+const visCols=()=>{const a=[],b=[],t=targets();for(let c=0;c<S.sh.ncols;c++)if(isShown(c,t))(isFix(c)?a:b).push(c);return a.concat(b)};/* 固定列は左端に寄せる */
 let GW=46;const inRepl=()=>$('#sr').classList.contains('on');
 
 /* ---- canvas グリッド ----
@@ -647,11 +742,12 @@ const ZLV=[{k:.85,t:'小',f:11},{k:1,t:'標準',f:14},{k:1.25,t:'大',f:18}];
 /* テーブルの実倍率 = 画面サイズ(UI)の倍率 × テーブルの大中小。UI小のときテーブル小、UI大のときテーブル大は無効 */
 const tblK=()=>ZLV[G.lv].k*UIL[uiLv].t;
 const sc=$('#sc'),cv=$('#cv'),ed=$('#ed'),g2=cv.getContext('2d',{alpha:false});
-const G={k:1,dpr:1,rh:27,hh:30,fs:13,font:'',bfont:'',vis:[],cx:[],gw:46,W:0,vw:0,vh:0,hov:-1,hotRs:-1,act:null,actI:-1,ed:null,drag:null,skip:false,lv:1,raf:0,wc:new Map(),tc:new Map(),tip:''};
+const G={k:1,dpr:1,rh:27,hh:30,fs:13,font:'',bfont:'',vis:[],cx:[],gw:46,nf:0,fr:46,W:0,vw:0,vh:0,hov:-1,hotRs:-1,act:null,actI:-1,ed:null,drag:null,skip:false,lv:1,raf:0,wc:new Map(),tc:new Map(),tip:''};
 G.lv=innerWidth<1280?0:innerWidth>=2200?2:1;
 try{const v=localStorage.getItem('dbu.zlv');if(v!==null&&ZLV[+v])G.lv=+v}catch(e){}
 const snap=v=>Math.round(v*G.dpr)/G.dpr;
 const cw=j=>(j+1<G.vis.length?G.cx[j+1]:G.W)-G.cx[j];
+const colX=(j,sx)=>j<G.nf?G.cx[j]:G.cx[j]-sx;/* 列jの画面上の左端 */
 function layout(){
   if(!S.sh)return;
   const d=window.devicePixelRatio||1,k0=G.k;G.dpr=d;G.k=tblK();const k=G.k;
@@ -660,6 +756,9 @@ function layout(){
   if(k!==k0||G.fontD!==d){G.wc.clear();G.tc.clear();G.fontD=d}
   G.vis=visCols();GW=(hasCb()?32:8)+8*String(S.sh.grid.length).length;G.gw=snap(GW*k);
   G.cx=[];let x=G.gw;for(const c of G.vis){G.cx.push(x);x+=snap(S.colw[c]*k)}G.W=x;
+  /* 固定列は画面幅の7割に収まる分だけ固定する */
+  const nfix=G.vis.filter(isFix).length,lim=sc.clientWidth*.7;G.nf=0;while(G.nf<nfix&&G.cx[G.nf]+cw(G.nf)<=lim)G.nf++;
+  G.fr=G.nf?G.cx[G.nf-1]+cw(G.nf-1):G.gw;
   const sz=$('#sizer').style;sz.width=G.W.toFixed(2)+'px';sz.height=(G.hh+S.view.length*G.rh).toFixed(2)+'px';
   G.actI=G.act?S.view.indexOf(G.act.r):-1;
   sizeCanvas()}
@@ -690,14 +789,16 @@ function draw(){
   const fc=tgtInfo(),isi=!!(fc&&fc.insp),iRows=S.insp.rows,sx=Math.round(sc.scrollLeft*d)/d,sy=Math.round(sc.scrollTop*d)/d,n=S.view.length,vis=G.vis,sh=S.sh,rp=S.rp,rep=inRepl(),hc=hasCb(),pvv=rp.rep===''?'(空欄)':rp.rep;
   g2.setTransform(cv.width/w,0,0,cv.height/h,0,0);
   g2.fillStyle='#fff';g2.fillRect(0,0,w,h);g2.textBaseline='middle';g2.textAlign='left';g2.font=G.font;
-  let j0=0;while(j0<vis.length&&G.cx[j0]+cw(j0)<=sx+gw)j0++;
-  let j1=j0;while(j1<vis.length&&G.cx[j1]<sx+w)j1++;
+  const nf=G.nf,fr=G.fr,js=[];
+  let j0=nf;while(j0<vis.length&&G.cx[j0]+cw(j0)<=sx+fr)j0++;
+  for(let j=j0;j<vis.length&&G.cx[j]<sx+w;j++)js.push(j);
+  for(let j=0;j<nf;j++)js.push(j);/* 固定列は最後に上へ重ねて描く */
   const r0=Math.max(0,Math.floor(sy/rh)),r1=Math.min(n,Math.ceil((sy+h-hh)/rh));
   for(let i=r0;i<r1;i++){
     const top=hh+i*rh-sy,r=S.view[i],row=sh.grid[r];
     const isft=S.npred&&!S.filterOn&&S.fset.has(r),sl=rep&&rp.selRows.has(r),ca=(rep&&!sl&&rp.cand.has(r))||(isi&&iRows.has(r)),tc=sl?rowTgt(r):null,hov=i===G.hov,rs=S.rsel.has(r),my=top+rh/2;
-    for(let j=j0;j<j1;j++){
-      const c=vis[j],x=G.cx[j]-sx,cwid=cw(j),nx=vis[j+1],k2=KEY(r,c),v=row[c],pv=!!tc&&tc.includes(c),isf=sh.fcells.has(k2);
+    for(const j of js){
+      const c=vis[j],x=colX(j,sx),cwid=cw(j),k2=KEY(r,c),v=row[c],pv=!!tc&&tc.includes(c),isf=sh.fcells.has(k2);
       g2.fillStyle=cellBg(isft,sl,ca,S.csel.has(c),sh.changed.has(k2),pv,hov,rs&&!rep);g2.fillRect(x,top,cwid,rh);
       if(fc&&tgHit(fc,c)&&!(isi&&iRows.has(r))){g2.fillStyle=TGC.body;g2.fillRect(x,top,cwid,rh)}
       if(fc&&fc.insp&&tgHit(fc,c)&&inspK(v,sh.fcells.has(k2)).t){const tz=Math.round(9*k);g2.fillStyle='#b91c1c';g2.beginPath();g2.moveTo(x+cwid-px1,top);g2.lineTo(x+cwid-px1-tz,top);g2.lineTo(x+cwid-px1,top+tz);g2.closePath();g2.fill()}
@@ -721,25 +822,27 @@ function draw(){
     if(rep&&rs){g2.strokeStyle='#1f6feb';g2.lineWidth=2;g2.strokeRect(1,top+1,Math.min(G.W-sx,w)-2,rh-2)}
     g2.textAlign='left';g2.font=G.font}
   /* アクティブセル */
-  if(G.act&&G.actI>=r0&&G.actI<r1){const j=vis.indexOf(G.act.c);if(j>=0){const x=G.cx[j]-sx,top=hh+G.actI*rh-sy;if(x+cw(j)>gw){g2.strokeStyle='#1f6feb';g2.lineWidth=2;g2.strokeRect(x+1,top+1,cw(j)-2,rh-2)}}}
+  if(G.act&&G.actI>=r0&&G.actI<r1){const j=vis.indexOf(G.act.c);if(j>=0){const x=colX(j,sx),top=hh+G.actI*rh-sy,l=j<nf?gw:fr;if(x+cw(j)>l){g2.save();g2.beginPath();g2.rect(l,top,w,rh);g2.clip();g2.strokeStyle='#1f6feb';g2.lineWidth=2;g2.strokeRect(x+1,top+1,cw(j)-2,rh-2);g2.restore()}}}
   /* 見出し */
-  const hd=sh.grid[0]||[];g2.font=G.bfont;
-  for(let j=j0;j<j1;j++){
-    const c=vis[j],x=G.cx[j]-sx,cwid=cw(j),nx=vis[j+1],cs=S.csel.has(c);
+  const hd=hdr();g2.font=G.bfont;
+  for(const j of js){
+    const c=vis[j],x=colX(j,sx),cwid=cw(j),cs=S.csel.has(c),pr=isProt(c)?Math.round(14*k):0;
     g2.fillStyle=cs?'#d6e4f7':'#eef2f6';g2.fillRect(x,0,cwid,hh);
     if(fc){const th=tgHit(fc,c);if(th||(fc.col<0&&!fc.cols)){g2.fillStyle=th?TGC.hd:TGC.hdAll;g2.fillRect(x,0,cwid,hh);if(th){g2.fillStyle=TGC.bar;g2.fillRect(x,0,cwid,px2*1.5)}}}
-    const so=S.sort&&S.sort.c===c,aw=so?Math.round(16*k):0;
+    const so=S.sort&&S.sort.c===c,aw=(so?Math.round(16*k):0)+pr;
     g2.fillStyle='#1f2933';g2.fillText(fitText(hd[c]||'',cwid-pad*2-aw,true),x+pad,hh/2);
     if(so){g2.fillStyle='#1f6feb';g2.fillText(S.sort.dir>0?'▲':'▼',x+Math.min(pad+textW(fitText(hd[c]||'',cwid-pad*2-aw,true),true)+4*k,cwid-aw),hh/2)}
+    if(pr){const lx=x+cwid-pr,ly=hh/2;g2.fillStyle='#66727f';g2.fillRect(lx,ly-k,9*k,7*k);g2.strokeStyle='#66727f';g2.lineWidth=1.4*k;g2.beginPath();g2.arc(lx+4.5*k,ly-k,2.8*k,Math.PI,0);g2.stroke()}
     g2.fillStyle='#c5cdd6';g2.fillRect(x,hh-px1,cwid,px1);g2.fillStyle='#d5dbe2';g2.fillRect(x+cwid-px1,0,px1,hh);
     if(G.hotRs===c){g2.fillStyle='#1f6feb';g2.fillRect(x+cwid-px2*1.5,0,px2*1.5,hh)}}
   g2.fillStyle='#eef2f6';g2.fillRect(0,0,gw,hh);
   g2.fillStyle='#c5cdd6';g2.fillRect(0,hh-px1,gw,px1);g2.fillRect(gw-px2,0,px2,hh);
   g2.fillStyle='#8a94a1';g2.textAlign='center';g2.font=G.font;
   g2.fillText(vis.length&&vis.every(c=>S.csel.has(c))?'■':'◢',(gw-px2)/2,hh/2);g2.textAlign='left';
+  if(nf){g2.fillStyle='#8a97a5';g2.fillRect(fr-px2,0,px2,Math.min(h,hh+n*rh-sy))}
   if(G.ed)posEd()}
 function posEd(){
-  const e=G.ed,x=G.cx[e.j]-sc.scrollLeft,y=G.hh+e.i*G.rh-sc.scrollTop;
+  const e=G.ed,x=colX(e.j,sc.scrollLeft),y=G.hh+e.i*G.rh-sc.scrollTop;
   Object.assign(ed.style,{left:x+'px',top:y+'px',width:cw(e.j)+'px',height:G.rh+'px',font:G.font})}
 function renderBody(){
   if(!S.sh)return;
@@ -773,7 +876,7 @@ sc.addEventListener('scroll',()=>{hideMenus();draw();updInfo()});
 function hit(e){
   const b=sc.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
   if(!S.sh||x>=G.vw||y>=G.vh||x<0||y<0)return{t:'none'};
-  const ax=x+sc.scrollLeft;
+  const ax=x<G.fr?x:x+sc.scrollLeft;/* 固定列の上はスクロール量を足さない */
   if(y<G.hh){
     if(x<G.gw)return{t:'corner'};
     const j=colAt(ax);if(j<0)return{t:'none'};
@@ -790,7 +893,7 @@ sc.addEventListener('mousemove',e=>{
   if(G.drag)return;
   const h=hit(e);let cur='',tip='',hov=-1,rs=-1;
   if(h.t==='rs'){cur='col-resize';rs=h.c;tip='ドラッグで列幅変更(複数選択中は選択列をまとめて変更)・ダブルクリックで自動調整'}
-  else if(h.t==='head'){cur='pointer';tip=`${colName(h.c)}列: ${(S.sh.grid[0]||[])[h.c]||''}`}
+  else if(h.t==='head'){cur='pointer';tip=`${colName(h.c)}列: ${hdr()[h.c]||''}${isProt(h.c)?'(保護列)':''}`}
   else if(h.t==='corner'){cur='pointer';tip='クリックで全列を選択'}
   else if(h.t==='cell'){hov=h.i;tip=S.sh.grid[h.r][h.c]}
   else if(h.t==='rn'){hov=h.i;if(hasCb()&&h.x<G.k*BASE.cb){if(rowChk(h.r)){cur='pointer';tip=S.rp.selRows.has(h.r)?'置換対象から外す':'この行を置換対象にする'}else tip='この行は置換の対象にできません(候補一覧にない値)'}}
@@ -842,7 +945,8 @@ function ensureVisible(i,j){
   const top=i*G.rh,bot=top+G.rh,vh=G.vh-G.hh;
   if(top<sc.scrollTop)sc.scrollTop=top;else if(bot>sc.scrollTop+vh)sc.scrollTop=bot-vh;
   const x=G.cx[j],r=x+cw(j);
-  if(x<sc.scrollLeft+G.gw)sc.scrollLeft=x-G.gw;else if(r>sc.scrollLeft+G.vw)sc.scrollLeft=r-G.vw}
+  if(j<G.nf)return;
+  if(x<sc.scrollLeft+G.fr)sc.scrollLeft=x-G.fr;else if(r>sc.scrollLeft+G.vw)sc.scrollLeft=r-G.vw}
 function moveAct(di,dj){
   const n=S.view.length,vis=G.vis;if(!n||!vis.length)return;
   let i=G.act?G.actI:0,j=G.act?vis.indexOf(G.act.c):0;if(i<0)i=0;if(j<0)j=0;
@@ -862,6 +966,7 @@ sc.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key==='F2')&&G.act&&G.actI>=0){e.preventDefault();const j=G.vis.indexOf(G.act.c);if(j>=0&&!S.sh.fcells.has(KEY(G.act.r,G.act.c)))startEdit(G.actI,j)}});
 function startEdit(i,j){
   const r=S.view[i],c=G.vis[j],sh=S.sh,old=sh.grid[r][c];
+  if(isProt(c)){toast('保護列のため編集できません(ファイル設定で解除できます)');return}
   ensureVisible(i,j);G.ed={i,j,r,c};G.act={r,c};G.actI=i;
   ed.value=old;ed.hidden=false;posEd();ed.focus();ed.select();let done=false;
   const fin=ok=>{
@@ -876,7 +981,7 @@ const IP={on:false,h:160,vis:null,he:false,hl:true,cur:0,rows:[]};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 (()=>{IP.on=lsGet('dbu.ip.on')==='1';const h=+lsGet('dbu.ip.h');if(h>=80)IP.h=h;IP.he=lsGet('dbu.ip.he')==='1';IP.hl=lsGet('dbu.ip.hl')!=='0'})();
 const ipIcon=on=>{const c=on?'#1f6feb':'#7b8794';return`<svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="0.75" y="0.75" width="18.5" height="12.5" rx="2" fill="none" stroke="${c}" stroke-width="1.5"/><rect x="1.5" y="7.5" width="17" height="5" rx="1" fill="${c}"/></svg>`};
-const ipSig=()=>{const h=(S.sh.grid[0]||[]).join('\u0001');let x=5381;for(let i=0;i<h.length;i++)x=((x<<5)+x+h.charCodeAt(i))|0;return'dbu.ip.cols.'+S.sh.ncols+'.'+(x>>>0)};
+const ipSig=()=>{const h=hdr().join('\u0001');let x=5381;for(let i=0;i<h.length;i++)x=((x<<5)+x+h.charCodeAt(i))|0;return'dbu.ip.cols.'+S.sh.ncols+'.'+(x>>>0)};
 function ipLoadCols(){const v=lsGet(ipSig());IP.vis=null;if(v){try{const a=JSON.parse(v);if(Array.isArray(a))IP.vis=new Set(a.filter(c=>c>=0&&c<S.sh.ncols))}catch(e){}}}
 function ipSaveCols(){if(IP.vis)lsSet(ipSig(),JSON.stringify([...IP.vis]))}
 const ipVisible=c=>!IP.vis||IP.vis.has(c);
@@ -891,7 +996,7 @@ function ipRows(){
 function renderInfo(resetCur){
   if(!S.sh||!IP.on)return;
   const rows=IP.rows=ipRows();if(resetCur)IP.cur=0;if(IP.cur>=rows.length)IP.cur=0;
-  const sh=S.sh,n=sh.ncols,hd=sh.grid[0]||[];
+  const sh=S.sh,n=sh.ncols,hd=hdr();
   $('#imc').textContent=` ${IP.vis?IP.vis.size:n}/${n}`;
   $('#inav').style.display=rows.length>1?'inline-flex':'none';
   if(!rows.length){$('#isub').textContent='';$('#ipbody').innerHTML='<div class="iem">行番号をクリックすると、その行の情報を表示します</div>';return}
@@ -904,7 +1009,7 @@ function renderInfo(resetCur){
     h+=`<div class="ikv${ch?' chg':''}"><span class="k" title="${esc(colName(c)+'列: '+(hd[c]||''))}">${esc(nm)}</span><span class="v${v===''?' e':''}"${ch?` title="元の値: ${esc(sh.changed.get(k))}"`:''}>${v===''?'(空欄)':esc(v)}</span></div>`}
   $('#ipbody').innerHTML=h||'<div class="iem">表示する項目がありません。「表示項目」で選択してください</div>'}
 function renderIpList(){
-  const hd=S.sh.grid[0]||[];
+  const hd=hdr();
   $('#ilist').innerHTML=Array.from({length:S.sh.ncols},(_,c)=>`<label><input type="checkbox" data-c="${c}" ${ipVisible(c)?'checked':''}>${esc(colName(c)+'列: '+(hd[c]||'(見出しなし)'))}</label>`).join('')}
 $('#ipt').onclick=()=>{IP.on=!IP.on;lsSet('dbu.ip.on',IP.on?'1':'0');ipApplyUi();renderInfo(true)};
 $('#icl').onclick=()=>{IP.on=false;lsSet('dbu.ip.on','0');ipApplyUi()};
@@ -930,22 +1035,38 @@ ipApplyUi();
 const hideMenus=()=>{$('#slotm').classList.remove('on')};
 document.addEventListener('click',e=>{if(!e.target.closest('#ctx,#slotm,.slot'))hideMenus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideMenus()});
-function resetView(){S.sort=null;S.hidden=new Set();S.colw=S.colw0.slice();S.csel=new Set();S.canchor=null;S.view=computeView();S.toTop=1;renderTable();renderBars();toast('表示を初期化しました(ソート・非表示列・列幅)')}
-/* 検索・置換タブでは対象列を表示固定にする */
-const fixedCol=()=>S.sh&&inRepl()&&S.rp.col>=0?S.rp.col:-1;
-function pinCol(){const c=fixedCol();if(c>=0&&S.hidden.has(c)){S.hidden.delete(c);renderTable();renderBars()}}
-const vcount=()=>S.sh.ncols-S.hidden.size;
-function renderCv(){const hd=S.sh.grid[0]||[];
-  $('#cvList').innerHTML=Array.from({length:S.sh.ncols},(_,c)=>`<label><input type="checkbox" data-c="${c}" ${S.hidden.has(c)||c===fixedCol()?'':'checked'}${c===fixedCol()?' checked disabled':''}>${esc(colName(c)+'列: '+(hd[c]||'(見出しなし)'))}${c===fixedCol()?' <small>(置換対象・固定)</small>':''}</label>`).join('');
+function resetView(){S.sort=null;S.hidden=new Set();S.colw=S.colw0.slice();S.csel=new Set();S.canchor=null;S.view=computeView();S.toTop=1;renderTable();renderBars();renderFile();toast('表示を初期化しました(ソート・非表示列・列幅)')}
+const vcount=()=>visCols().length;
+const CVI={lock:'M4 7.5h8v6H4zM5.5 7.5V5.5a2.5 2.5 0 0 1 5 0v2',pin:'M5.5 2h5M6.5 2v5L4.5 9.5h7L9.5 7V2M8 9.5V14'};
+/* 1行 = 表示チェック・列名・保護・固定。ID列は常に固定・保護で、ここでは変えられない */
+function colRows(){const hd=hdr(),id=S.sh.cfg.id;
+  const tg=targets();
+  return Array.from({length:S.sh.ncols},(_,c)=>{const nm=colName(c)+'列: '+(hd[c]||'(見出しなし)'),isId=c===id,lk=isFix(c),tmp=!lk&&S.hidden.has(c)&&tg.has(c);/* tmp=対象の間だけ表示 */
+    const btn=(k,on,icon,what)=>{const t=isId?nm+'はID列のため'+what+'を解除できません':nm+(on?'の'+what+'を解除':'を'+what);return`<button type="button" class="cvp${on?' on':''}" data-${k}="${c}" aria-pressed="${on}" title="${esc(t)}" aria-label="${esc(t)}"${isId?' disabled':''}>${IC(icon,'currentColor',14)}</button>`};
+    return`<div class="cvr1"><label${tmp?' class="tmp" title="対象列のため一時的に表示しています。クリックで表示列にします"':''}><input type="checkbox" data-c="${c}" ${!S.hidden.has(c)||lk||tmp?'checked':''}${lk?' disabled':''}><span>${esc(nm)}${isId?' <small>(ID)</small>':''}${tg.has(c)?' <small>(対象列)</small>':''}</span></label>${btn('lock',isProt(c),CVI.lock,'保護')}${btn('pin',isFix(c),CVI.pin,'固定')}</div>`}).join('')}
+function colShow(i){const c=+i.dataset.c;
+  if(isFix(c))return;
+  if(S.hidden.has(c))S.hidden.delete(c);else{S.hidden.add(c);if(!vcount()){S.hidden.delete(c);toast('すべての列は非表示にできません')}}
+  cvApply()}
+function colToggle(b){const cfg=S.sh.cfg,k=b.dataset.pin!=null?'fix':'prot',c=+(b.dataset.pin??b.dataset.lock);
+  if(c===cfg.id)return;cfg[k]=cfg[k].includes(c)?cfg[k].filter(x=>x!==c):[...cfg[k],c];cfgChanged()}
+function renderCv(){
+  $('#cvList').innerHTML=colRows();
   $('#cvReset').disabled=!viewModified()}
 function toggleCv(b){const m=$('#cvm');if(m.classList.contains('on')){m.classList.remove('on');renderBars();return}
   if(!S.sh)return;renderCv();const r=b.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-10||r.left)+'px';m.style.top=r.bottom+4+'px';m.classList.add('on');
   m.style.left=Math.max(4,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';renderBars()}
-function cvApply(){S.csel=new Set([...S.csel].filter(c=>!S.hidden.has(c)));renderTable();renderBars();renderCv()}
-$('#cvm').addEventListener('change',e=>{const i=e.target.closest('input[data-c]');if(!i)return;const c=+i.dataset.c;
-  if(c===fixedCol())return;if(i.checked)S.hidden.delete(c);else{if(vcount()<=1){i.checked=true;toast('すべての列は非表示にできません');return}S.hidden.add(c)}cvApply()});
-$('#cvAll').onclick=()=>{S.hidden=new Set();cvApply()};
-$('#cvOne').onclick=()=>{const keep=fixedCol()>=0?fixedCol():S.csel.size?Math.min(...S.csel):(G.act?G.act.c:0);S.hidden=new Set(Array.from({length:S.sh.ncols},(_,c)=>c).filter(c=>c!==keep));cvApply()};
+function cvApply(){const t=targets();S.csel=new Set([...S.csel].filter(c=>isShown(c,t)));renderTable();renderBars();renderCv();renderFile()}
+$('#cvm').addEventListener('change',e=>{const i=e.target.closest('input[data-c]');if(i)colShow(i)});
+/* 保護・ピンの切り替え(ファイル設定の列一覧と同じ値) */
+$('#cvm').addEventListener('click',e=>{const b=e.target.closest('button[data-pin],button[data-lock]');if(!b)return;e.stopPropagation();/* 一覧を描き直すのでメニュー外クリック扱いにしない */
+  const top=$('#cvList').scrollTop;colToggle(b);$('#cvList').scrollTop=top});
+function showAllCols(){S.hidden=new Set();cvApply()}
+/* 最小表示 = 固定列だけ(対象列は表示される) */
+function showFixedOnly(){if(!S.sh.cfg.fix.length){toast('固定列がありません。ピンで列を固定してください');return}
+  S.hidden=new Set(Array.from({length:S.sh.ncols},(_,c)=>c).filter(c=>!isFix(c)));cvApply()}
+$('#cvAll').onclick=showAllCols;
+$('#cvOne').onclick=showFixedOnly;
 $('#cvReset').onclick=()=>{resetView();renderCv()};
 document.addEventListener('click',e=>{if(!e.target.closest('#cvm,[data-act=cols]')&&$('#cvm').classList.contains('on')){$('#cvm').classList.remove('on');renderBars()}});
 const viewModified=()=>!!S.sort||S.hidden.size>0||S.colw.some((w,i)=>w!==S.colw0[i]);
@@ -995,7 +1116,7 @@ const TGC={bar:'#f59e0b',hd:'rgba(245,158,11,.38)',hdAll:'rgba(245,158,11,.14)',
 const tgHit=(t,c)=>t.col===c||(t.col<0&&!!t.cols&&t.cols.has(c));
 function tgtInfo(){if(!S.sh||$('#sb').classList.contains('hid'))return null;if(sbSec==='i'){const o=S.insp;if(o.col>=0)return{col:o.col,insp:true};const cols=new Set();inspStat().col.forEach((a,c)=>{if(o.on.some((on,t)=>on&&a[t]))cols.add(c)});return{col:-1,cols,insp:true}}if(sbSec==='q'){const k=actCardObj();return k?{col:k.col}:null}return null}
 const actCardObj=()=>S.cards.find(x=>x.id===S.actCard&&x.on)||null;
-const tgText=k=>k.col<0?'対象: 全列':`対象: ${esc(colLabel(k.col))}${S.hidden.has(k.col)?'(非表示中)':''}`;
+const tgText=k=>k.col<0?'対象: 全列':`対象: ${esc(colLabel(k.col))}${isShown(k.col)?'':'(非表示中)'}`;
 function setActCard(id){if(S.actCard===id)return;S.actCard=id;$$('#cards .qc').forEach(el=>el.classList.toggle('act',+el.dataset.id===id));renderTable()}
 function renderCards(){
   const opts=copts('全列');
@@ -1069,7 +1190,7 @@ function inspRows(){const sh=S.sh,o=S.insp,rows=new Set();if(!sh||!o.sel.size){o
   for(const c of cols)for(const r of sh.all){if(rows.has(r))continue;const v=sh.grid[r][c],f=sh.fcells.has(KEY(r,c));if(o.sel.has((f?'f':'v')+v)&&inspK(v,f).t)rows.add(r)}
   o.rows=rows}
 function inspPlan(){const sh=S.sh,o=S.insp,f=o.sel.size?o.sel:null,cols=o.col<0?Array.from({length:sh.ncols},(_,c)=>c):[o.col],items=[];
-  for(const c of cols)for(const r of sh.all){const v=sh.grid[r][c];if(sh.fcells.has(KEY(r,c)))continue;
+  for(const c of cols)for(const r of sh.all){if(isProt(c))break;const v=sh.grid[r][c];if(sh.fcells.has(KEY(r,c)))continue;
     if(f&&!f.has('v'+v))continue;
     const k=inspK(v,false);if(k.t!==1&&k.t!==2)continue;const nw=inspFix(v,o);if(nw!==v)items.push({r,c,nw})}
   return items}
@@ -1145,7 +1266,7 @@ function lev(a,b,max){
     if(mn>max)return max+1;prev=cur}
   return prev[b.length]}
 const digitOnlyDiff=(a,b)=>a.replace(/[0-9]/g,'')===b.replace(/[0-9]/g,'');
-const searchCols=()=>S.rp.col<0?Array.from({length:S.sh.ncols},(_,c)=>c):[S.rp.col];
+const searchCols=()=>(S.rp.col<0?Array.from({length:S.sh.ncols},(_,c)=>c):[S.rp.col]).filter(c=>!isProt(c));
 const scopeRows=()=>S.frows;
 const MAXROWS=1500;
 function runSearch(opt={}){
@@ -1191,7 +1312,7 @@ const candRows=()=>S.frows;
 /* 有効な値の行でない行を個別にチェックしたとき置換するセル(文字列: 一致部分を含むセル / 項目: 対象列のセル、全列検索は候補一覧にある値のセル) */
 function manualCols(r){const rp=S.rp,g=S.sh.grid[r],out=[];
   if(rp.mode!=='fuzzy'){if(rp.q==='')return out;for(const c of searchCols())if(g[c].includes(rp.q)&&rpNew(g[c])!==g[c])out.push(c);return out}
-  if(rp.col>=0){out.push(rp.col);return out}
+  if(rp.col>=0){if(!isProt(rp.col))out.push(rp.col);return out}
   for(const c of searchCols())if(rp.listed.has(g[c]))out.push(c);return out}
 const rowTgt=r=>{const rp=S.rp;if(rp.unit==='expr')return[rp.col];const g=S.sh.grid[r];return rp.cand.has(r)?searchCols().filter(c=>rp.eff.has(g[c])):manualCols(r)};
 const rowChk=r=>{const rp=S.rp;return rp.unit!=='expr'&&(rp.cand.has(r)||(rp.cr.has(r)&&manualCols(r).length>0))};
@@ -1229,7 +1350,7 @@ function renderRP(relist=true){
     box.innerHTML=!rp.rows.length?`<div class="sub-empty">${rp.q===''&&rp.col<0?'検索文字列を入力するか対象列を選ぶと、該当する値が一覧に表示されます。':'該当する表記はありません。'}</div>`:
       rp.rows.map((x,i)=>`<div class="sr${rp.sel.has(x.v)?' sel':''}" data-i="${i}" role="button" aria-pressed="${rp.sel.has(x.v)}"><code>${vis(x.v)}${tx&&S.rp.q!==''?`<span class="aft">→ ${rpNew(x.v)===''?'(空欄)':vis(rpNew(x.v))}</span>`:''}</code><span class="n">${x.n.toLocaleString()}件</span>${x.tag?`<span class="pill ${x.kind==='base'?'base':x.kind}">${x.tag}</span>`:''}</div>`).join('')+(rp.note?`<div class="sub-empty">${rp.note}</div>`:'')}}
 const touch=()=>{const rp=S.rp;rp.ack=false;rp.done=null};
-$('#rCol').onchange=e=>{S.rp.col=+e.target.value;touch();pinCol();runSearch()};
+$('#rCol').onchange=e=>{S.rp.col=+e.target.value;touch();runSearch()};
 document.querySelectorAll('.fw .clr[data-for]').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.for);i.value='';i.dispatchEvent(new Event('input'));i.focus()}));
 $('#rQ').addEventListener('input',e=>{S.rp.q=e.target.value;S.rp.repUser=false;touch();deb(()=>runSearch())});
 $('#rRep').addEventListener('input',e=>{const rp=S.rp;rp.rep=e.target.value;rp.repUser=true;touch();if(!rp.manual)rp.sel=defaultSel();updateSel(true)});
@@ -1259,8 +1380,8 @@ $('#subGo').onclick=()=>{
 const XSYM={'+':'＋','-':'−','*':'×','/':'÷','&':'&'};
 const numOf=v=>{const t=String(v).replace(/,/g,'').trim();return t===''?NaN:Number(t)};
 function colType(c){if(c<0)return'n';const sh=S.sh;if(!sh.ct)sh.ct=new Map();if(sh.ct.has(c))return sh.ct.get(c);
-  let t='n';for(let r=1;r<sh.grid.length;r++){const v=sh.grid[r][c];if(v!==''&&!Number.isFinite(numOf(v))){t='s';break}}sh.ct.set(c,t);return t}
-const colHd=c=>(S.sh.grid[0][c]||colName(c));
+  let t='n';for(let r=sh.hr+1;r<sh.grid.length;r++){const v=sh.grid[r][c];if(v!==''&&!Number.isFinite(numOf(v))){t='s';break}}sh.ct.set(c,t);return t}
+const colHd=c=>(hdr()[c]||colName(c));
 /* 式の解析: 括弧 > ×÷ > ＋− > &(結合) の優先順位 */
 function xParse(xt){let i=0;
   const lvl=(ops,next)=>()=>{let l=next();while(xt[i]&&xt[i].t==='op'&&ops.includes(xt[i].v)){const o=xt[i++];l={k:'b',o,l,r:next()}}return l};
@@ -1293,7 +1414,7 @@ function xev(n,r,ctx){const g=S.sh.grid[r];
   if(!Number.isFinite(v))throw new Sk('数値でない');
   return ctx==='n'?v:fmtN(v)}
 function recalcExpr(){const rp=S.rp,sh=S.sh;rp.xres=new Map();rp.xsk=new Map();rp.xskc={};rp.xskip=0;rp.xs=xCheck();
-  if(rp.col<0||rp.xs.inc||rp.xs.bad.size)return;
+  if(rp.col<0||isProt(rp.col)||rp.xs.inc||rp.xs.bad.size)return;
   const c=rp.col,ast=rp.xs.ast;
   for(const r of S.frows){let v;try{v=xev(ast,r,'s')}catch(e){if(e instanceof Sk){rp.xsk.set(r,e);const key=(e.c>=0?colHd(e.c)+'が':'')+e.m;rp.xskc[key]=(rp.xskc[key]||0)+1;continue}throw e}
     if(v!==sh.grid[r][c])rp.xres.set(r,v)}
@@ -1338,7 +1459,7 @@ $('#xex').addEventListener('input',e=>{const el=e.target.closest('input[data-v]'
 let xRep=-1;
 function openXm(anchor,ri){const m=$('#xm');if(!S.sh)return;xRep=ri;m.classList.remove('nar');
   const cur=ri>=0?S.rp.xt[ri].c:-1,need=false;
-  m.innerHTML=`<div class="ilist" style="border:0">`+Array.from({length:S.sh.ncols},(_,c)=>`<div class="xi${need?' dis':''}" data-k="c${c}" ${c===cur?'style="background:#eaf1ff;font-weight:700"':''}><span><span class="xk ${colType(c)}">${colType(c)==='s'?'文':'123'}</span> ${esc(colName(c)+' '+colHd(c))}</span><small>${esc(S.sh.grid[1]?String(S.sh.grid[1][c]):'')}</small></div>`).join('')+'</div>';
+  m.innerHTML=`<div class="ilist" style="border:0">`+Array.from({length:S.sh.ncols},(_,c)=>`<div class="xi${need?' dis':''}" data-k="c${c}" ${c===cur?'style="background:#eaf1ff;font-weight:700"':''}><span><span class="xk ${colType(c)}">${colType(c)==='s'?'文':'123'}</span> ${esc(colName(c)+' '+colHd(c))}</span><small>${esc(S.sh.grid[S.sh.hr+1]?String(S.sh.grid[S.sh.hr+1][c]):'')}</small></div>`).join('')+'</div>';
   const r=anchor.getBoundingClientRect();m.classList.add('on');m.style.left=Math.max(4,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(4,Math.min(r.bottom+4,innerHeight-m.offsetHeight-8))+'px'}
 function openAdd(x,y){const m=$('#xm');xRep=-1;
   m.innerHTML=`<div class="ilist" style="border:0"><div class="xi" data-k="add:col"><span><span class="xic"><span class="xk c">${IC(P.col,'#1f6feb',14)}</span></span>列</span></div><div class="xi" data-k="add:txt"><span><span class="xic"><span class="xk s">Aa</span></span>文字列</span></div><div class="xi" data-k="add:num"><span><span class="xic"><span class="xk n">123</span></span>数字</span></div></div>`;
@@ -1374,26 +1495,28 @@ function changeRows(){const a=[];for(const sh of S.wb.sheets)for(const[k,old]of[
 const CH={a:[],sel:new Set(),anchor:-1,rh:27,raf:0};
 const chKey=x=>S.wb.sheets.indexOf(x.sh)+'|'+KEY(x.r,x.c);
 const emp='<span class="muted">(空欄)</span>';
+const hasId=()=>S.wb.sheets.some(s=>s.changed.size&&s.cfg.id>=0);
+const idOf=x=>x.sh.cfg.id>=0?x.sh.grid[x.r][x.sh.cfg.id]:'';
 function renderChanges(){
   const box=$('#chgList');if(!S.wb){box.innerHTML='';CH.a=[];CH.sel.clear();return}
   const a=CH.a=changeRows();
   const ks=new Set(a.map(chKey));for(const k of[...CH.sel])if(!ks.has(k))CH.sel.delete(k);
   if(!a.length){CH.anchor=-1;box.innerHTML='<div class="muted" style="padding:14px">変更はまだありません。</div>';return}
-  const sh=S.sh,multi=CH.multi=S.wb.sheets.filter(s=>s.changed.size).length>1,ns=CH.ns=nSlots(),wS=Array.from({length:ns},(_,i)=>Math.max(90,S.colw[S.slots[i]]||120)),W=[...wS,140,240,240];
-  const tw=GW+(multi?110:0)+W.reduce((x,y)=>x+y,0);
-  let h=`<table style="width:${tw}px"><colgroup><col style="width:${GW}px">${multi?'<col style="width:110px">':''}${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr><th class="rn"><div class="rnw"><input type="checkbox" id="chAll" tabindex="-1" aria-label="すべて選択"></div></th>${multi?'<th>シート</th>':''}`;
-  for(let i=0;i<ns;i++){const c=S.slots[i];h+=`<th class="slot" data-i="${i}" title="クリックで表示する列を選択"><span style="display:flex;justify-content:space-between;gap:4px"><span style="overflow:hidden;text-overflow:ellipsis">${esc(sh.grid[0][c]||colName(c))}</span><span style="color:#66727f;font-size:10px">▾</span></span></th>`}
+  const sh=S.sh,multi=CH.multi=S.wb.sheets.filter(s=>s.changed.size).length>1,withId=CH.id=hasId(),ns=CH.ns=nSlots(),wS=Array.from({length:ns},(_,i)=>Math.max(90,S.colw[S.slots[i]]||120)),W=[...wS,140,240,240];
+  const tw=GW+(multi?110:0)+(withId?120:0)+W.reduce((x,y)=>x+y,0);
+  let h=`<table style="width:${tw}px"><colgroup><col style="width:${GW}px">${multi?'<col style="width:110px">':''}${withId?'<col style="width:120px">':''}${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr><th class="rn"><div class="rnw"><input type="checkbox" id="chAll" tabindex="-1" aria-label="すべて選択"></div></th>${multi?'<th>シート</th>':''}${withId?'<th>ID</th>':''}`;
+  for(let i=0;i<ns;i++){const c=S.slots[i];h+=`<th class="slot" data-i="${i}" title="クリックで表示する列を選択"><span style="display:flex;justify-content:space-between;gap:4px"><span style="overflow:hidden;text-overflow:ellipsis">${esc(hdr(sh)[c]||colName(c))}</span><span style="color:#66727f;font-size:10px">▾</span></span></th>`}
   box.innerHTML=h+'<th>変更列</th><th>変更前</th><th>変更後</th></tr></thead><tbody id="chB"></tbody></table>';
   paintChg()}
 /* 可視範囲の行だけを描画(上下はスペーサー行)。件数の上限なし */
 function paintChg(){
   const box=$('#chgList'),tb=$('#chB');if(!tb||!S.wb)return;
   const a=CH.a,n=a.length,ns=CH.ns,multi=CH.multi,hh=box.querySelector('thead').offsetHeight||30,vh=box.clientHeight||800;
-  const i0=Math.max(0,Math.floor(box.scrollTop/CH.rh)-12),i1=Math.min(n,Math.ceil((box.scrollTop+vh)/CH.rh)+12),cs=1+(multi?1:0)+ns+3;
+  const i0=Math.max(0,Math.floor(box.scrollTop/CH.rh)-12),i1=Math.min(n,Math.ceil((box.scrollTop+vh)/CH.rh)+12),cs=1+(multi?1:0)+(CH.id?1:0)+ns+3;
   const sp=k=>k>0?`<tr><td colspan="${cs}" style="height:${k}px;padding:0;border:0"></td></tr>`:'';
   let h=sp(i0*CH.rh);
   for(let i=i0;i<i1;i++){const x=a[i],g=x.sh.grid[x.r];
-    h+=`<tr><td class="rn" data-i="${i}" title="${esc(colName(x.c)+(x.r+1))}"><div class="rnw"><input type="checkbox" tabindex="-1" ${CH.sel.has(chKey(x))?'checked':''}><span>${x.r+1}</span></div></td>${multi?`<td>${esc(x.sh.name)}</td>`:''}${S.slots.slice(0,ns).map(c=>`<td>${esc(g[c]??'')}</td>`).join('')}<td>${esc(x.sh.grid[0][x.c]||colName(x.c))}</td><td class="o">${x.old===''?emp:vis(x.old)}</td><td class="n">${x.nw===''?emp:vis(x.nw)}</td></tr>`}
+    h+=`<tr><td class="rn" data-i="${i}" title="${esc(colName(x.c)+(x.r+1))}"><div class="rnw"><input type="checkbox" tabindex="-1" ${CH.sel.has(chKey(x))?'checked':''}><span>${x.r+1}</span></div></td>${multi?`<td>${esc(x.sh.name)}</td>`:''}${CH.id?`<td>${esc(idOf(x))}</td>`:''}${S.slots.slice(0,ns).map(c=>`<td>${esc(g[c]??'')}</td>`).join('')}<td>${esc(hdr(x.sh)[x.c]||colName(x.c))}</td><td class="o">${x.old===''?emp:vis(x.old)}</td><td class="n">${x.nw===''?emp:vis(x.nw)}</td></tr>`}
   tb.innerHTML=h+sp((n-i1)*CH.rh);
   const r1=tb.querySelector('td.rn'),m=r1?r1.parentElement.getBoundingClientRect().height:0;
   if(m>1&&Math.abs(m-CH.rh)>.5){CH.rh=m;paintChg();return}
@@ -1415,14 +1538,15 @@ function delChanges(){
   const n=commit(`変更を削除(${items.length.toLocaleString()}件)`,items);
   if(n)toast(`${n.toLocaleString()}件の変更を削除しました(取り消しで元に戻せます)`)}
 $('#chgList').addEventListener('click',e=>{const th=e.target.closest('th.slot');if(!th)return;e.stopPropagation();const i=+th.dataset.i,sm=$('#slotm');
-  sm.innerHTML=Array.from({length:S.sh.ncols},(_,c)=>`<div data-c="${c}" class="${c===S.slots[i]?'cur':''}"><span>${c===S.slots[i]?'✓ ':'\u3000'}${colName(c)}\u3000${esc(S.sh.grid[0][c]||'')}</span></div>`).join('');
+  sm.innerHTML=Array.from({length:S.sh.ncols},(_,c)=>`<div data-c="${c}" class="${c===S.slots[i]?'cur':''}"><span>${c===S.slots[i]?'✓ ':'\u3000'}${colName(c)}\u3000${esc(hdr()[c]||'')}</span></div>`).join('');
   sm.dataset.i=i;const r=th.getBoundingClientRect();sm.style.left=Math.min(r.left,innerWidth-260)+'px';sm.style.top=r.bottom+'px';sm.classList.add('on')});
 $('#slotm').addEventListener('click',e=>{const d=e.target.closest('div[data-c]');if(!d)return;S.slots[+$('#slotm').dataset.i]=+d.dataset.c;hideMenus();renderChanges()});
 $('#tbar2').addEventListener('click',e=>{const b=e.target.closest('button[data-sl]');if(!b||b.disabled)return;
   S.ns=Math.max(1,Math.min(SLOTMAX,nSlots()+(+b.dataset.sl)));renderBars();renderChanges()});
 function logCsv(){
   const q=v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
-  const L=['シート,セル,変更列,変更前,変更後'];for(const x of changeRows())L.push([x.sh.name,colName(x.c)+(x.r+1),x.sh.grid[0][x.c]||'',x.old,x.nw].map(q).join(','));
+  const id=hasId(),add=(a,v)=>(id&&a.splice(2,0,v),a);
+  const L=[add(['シート','セル','変更列','変更前','変更後'],'ID').join(',')];for(const x of changeRows())L.push(add([x.sh.name,colName(x.c)+(x.r+1),hdr(x.sh)[x.c]||'',x.old,x.nw],idOf(x)).map(q).join(','));
   download(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv'}),S.wb.name.replace(/\.[^.]+$/,'')+'_変更一覧.csv')}
 
 /* ============ 配線 ============ */
@@ -1438,15 +1562,16 @@ $('#rail button[data-sec="i"] .ri').innerHTML=IC('M8 2L1.5 13.5h13zM8 6.5v3.2M8 
 $('#rail button[data-sec="r"] .ri').innerHTML=IC(RIC.edit,'currentColor',20);
 $('#rail button[data-sec="x"] .ri').innerHTML=IC('M6.5 14V5a2.5 2.5 0 0 1 4-2M4.5 7.5h5M9.5 9l4 5M13.5 9l-4 5','currentColor',20);
 $('#rail button[data-sec="o"] .ri').innerHTML=IC(RIC.out,'currentColor',20);
-function syncRail(){const hid=$('#sb').classList.contains('hid');$$('#rail button[data-sec]').forEach(b=>b.classList.toggle('on',!hid&&b.dataset.sec===sbSec))}
+function syncRail(){const hid=$('#sb').classList.contains('hid');$('#rOpen').classList.toggle('on',!hid&&sbSec==='f');$$('#rail button[data-sec]').forEach(b=>b.classList.toggle('on',!hid&&b.dataset.sec===sbSec))}
 function setSbHid(on){$('#sb').classList.toggle('hid',on);if(S.sh)renderBars();try{localStorage.setItem('dbu.sbc',on?'1':'0')}catch(_){}syncRail();if(S.sh)onResize()}
-function showSec(sec){sbSec=sec;$('#sq').classList.toggle('on',sec==='q');$('#si').classList.toggle('on',sec==='i');$('#sr').classList.toggle('on',sec==='r'||sec==='x');
+function showSec(sec){sbSec=sec;$('#sf').classList.toggle('on',sec==='f');if(sec==='f')renderFile();$('#sq').classList.toggle('on',sec==='q');$('#si').classList.toggle('on',sec==='i');$('#sr').classList.toggle('on',sec==='r'||sec==='x');
   if(sec==='r'||sec==='x'){const rp=S.rp,u=sec==='x'?'expr':'item';
     if(rp.unit!==u){rp.unit=u;rp.repUser=false;touch();
-      if(u==='expr'){if(rp.col<0){rp.col=0;$('#rCol').value='0'}pinCol();renderXTokens()}
+      if(u==='expr'){if(rp.col<0){rp.col=S.sh?firstOpenCol():0;$('#rCol').value=String(rp.col)}renderXTokens()}
       if(S.sh)runSearch()}}$('#so').classList.toggle('on',sec==='o');
-  if(S.sh){if(inRepl())S.hidden.delete(fixedCol());S.view=computeView();renderTable();renderBars()}}
-$('#rOpen').onclick=()=>$('#file').click();
+  if(S.sh){S.view=computeView();renderTable();renderBars()}}
+$('#rOpen').onclick=()=>{if(!S.sh){$('#file').click();return}
+  if(sbSec==='f'&&!$('#sb').classList.contains('hid'))setSbHid(true);else{showSec('f');setSbHid(false)}syncRail()};
 (()=>{const rz=$('#rz');let raf=0;
   const setW=w=>{sbPx=Math.max(sbMin(),Math.min(sbMax(),Math.round(w)));applySbw();if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(S.sh)onResize()})};
   rz.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();rz.setPointerCapture(e.pointerId);rz.classList.add('drag');const left=$('#sb').getBoundingClientRect().left;

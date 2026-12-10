@@ -11,6 +11,7 @@ const OUT = path.join(__dirname, 'shots');
 /* 画面(SCREENS)と操作(STEPS)。tag は改修ログ(CHANGELOG.md)の見出しIDに対応 */
 const SCREENS = [
   { id: 'open',   title: '冒頭(ファイルを開く)' },
+  { id: 'file',   title: '画面: ファイル設定' },
   { id: 'filter', title: '画面1: フィルター' },
   { id: 'inspect', title: '画面: 点検' },
   { id: 'replace', title: '画面2: 一括変更' },
@@ -21,12 +22,12 @@ const sel = (p, s) => p.evaluate(s);
 const STEPS = [
   { screen: 'open', id: 'open-1', title: 'ファイル未選択の状態', note: 'ドラッグ&ドロップまたはクリックでExcelを選ぶ。左メニューは無効。',
     run: async () => {} },
-  { screen: 'open', id: 'open-2', title: '冒頭画面でも左メニューのラベルが前面に出る', note: '「開く」にマウスを乗せると、ファイル入力画面の上にラベルが表示される。',
+  { screen: 'open', id: 'open-2', title: '冒頭画面でも左メニューのラベルが前面に出る', note: '「ファイル」にマウスを乗せると、ファイル入力画面の上にラベルが表示される。',
     tag: '左メニューをアイコンレール+ホバーラベルに変更',
     run: async p => { await p.hover('#rOpen'); await p.waitForTimeout(300); } },
   { screen: 'filter', id: 'filter-1', title: 'ファイル読込後: テーブル', note: '上部バー: 取り消し/やり直し(アイコン)→フィルター→表示列→先頭表示。フィルター画面の行番号列にチェックボックスはなく、行番号のクリックで行を選ぶ(情報パネル・コピー用)。',
     tag: '一括変更の対象選択を行チェック方式に整理',
-    run: async p => { await p.setInputFiles('#file', globalThis.XLSX); await p.waitForFunction(() => S.sh); } },
+    run: async p => { await p.setInputFiles('#file', globalThis.XLSX); await p.waitForFunction(() => S.sh); await p.click('#rail [data-sec=q]'); } },
   { screen: 'filter', id: 'filter-1h', title: '左メニュー: ホバーでラベル表示', note: '左メニューはアイコンのみ。マウスを乗せる(またはキーボードで選ぶ)と、右にラベルが出る。',
     tag: '左メニューをアイコンレール+ホバーラベルに変更',
     run: async p => { await p.hover('#rail [data-sec=r]'); await p.waitForTimeout(300); } },
@@ -75,6 +76,18 @@ const STEPS = [
   { screen: 'inspect', id: 'inspect-3', title: '点検: 不備を修正', note: '一括変更と同じ作りの黄色い「修正を実行」ボタンで整える(取り消し可能)。数式エラーは確認のみ。',
     tag: '点検パネルを実装案Cに更新(対象=橙・不備=赤、黄色の実行ボタン)',
     run: async p => { await p.click('#tbar1 [data-act=pin]'); await p.click('#iNone'); await p.click('#iFix'); await p.waitForTimeout(500); } },
+  { screen: 'file', id: 'file-1', title: 'ファイルパネル: 列の設定', note: 'ファイルを読み込むと、このパネルが開く(左メニュー「ファイル」でも開く)。先頭に「ファイルを開く」、下に見出し行・ID列・列の設定。列の設定は先頭に「すべて表示/最小表示」、その下は1行に「チェック(表示)・列名・鍵(保護)・ピン(固定)」で、テーブル上部の列メニューと同じ。',
+    tag: 'ファイルパネルを追加(見出し行・ID列・固定列・保護列)',
+    run: async p => { await p.reload(); await p.setInputFiles('#file', globalThis.XLSX); await p.waitForFunction(() => S.sh); await p.click('#sf [data-pin="5"]'); await p.click('#sf [data-lock="2"]'); await p.waitForTimeout(300); } },
+  { screen: 'file', id: 'file-2', title: 'ID列と保護列: 左端に固定して横スクロール', note: 'ID列を選ぶと常に固定・保護になり、一覧の鍵とピンは変更できない。固定列は左端に寄せ、横スクロールしても残る。保護列の見出しには鍵の印。',
+    tag: 'ファイルパネルを追加(見出し行・ID列・固定列・保護列)',
+    run: async p => { await p.click('#sf [data-a=reset]'); await p.click('#sf .fsh[data-k=i]'); await p.selectOption('#sf select[data-a=id]', '1'); await p.evaluate(() => { sc.scrollLeft = 700; draw(); }); await p.waitForTimeout(400); } },
+  { screen: 'file', id: 'file-3', title: '見出し行の変更(例外のとき)', note: '見出し行は通常1行目で、変更はオフ。1行目が見出しらしくないときは「要確認」と候補の行を示す。「見出し行を変更する」をオンにして、行をクリックする(図は表題と空行を足した例)。',
+    tag: 'ファイルパネルを追加(見出し行・ID列・固定列・保護列)',
+    run: async p => { await p.click('#sf [data-a=reset]'); await p.evaluate(() => { const blank = () => Array(S.sh.ncols).fill(''), t = blank(); t[0] = '収蔵品一覧(架空)'; S.sh.grid.unshift(t, blank()); selectSheet(0); FP.open = { h: true, i: false, c: false }; sc.scrollLeft = 0; renderFile(); draw(); }); await p.check('#sf [data-a=hrOn]'); await p.waitForTimeout(300); } },
+  { screen: 'file', id: 'file-4', title: 'テーブル上部の列メニュー: 保護と固定ピン', note: '1行に「チェック・列名・保護・固定ピン」。鍵で保護、ピンで固定を切り替える。オフは灰色。ID列は変更できない。',
+    tag: '列メニュー: 保護アイコンと固定ピンを追加',
+    run: async p => { await p.reload(); await p.setInputFiles('#file', globalThis.XLSX); await p.waitForFunction(() => S.sh); await p.click('#sf [data-a=reset]'); await p.click('#sf .fsh[data-k=i]'); await p.selectOption('#sf select[data-a=id]', '1'); await p.click('#tbar1 [data-act=cols]'); await p.click('#cvList [data-pin="5"]'); await p.waitForTimeout(300); } },
 ];
 
 (async () => {

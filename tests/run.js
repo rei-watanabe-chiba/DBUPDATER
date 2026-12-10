@@ -43,7 +43,7 @@ async function open(browser, o = {}) {
   p.on('dialog', d => { t.dialogs.push(d.message()); d.dismiss() });
   await p.addInitScript(() => { const oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) window.__dlname = this.download; return oc.call(this) }; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async s => { window.__clip = s } }, configurable: true }) });
   await p.goto(APP);
-  if (o.file !== false) { await p.setInputFiles('#file', o.file || XLSX); await p.waitForFunction(() => S.sh, null, { timeout: 15000 }) }
+  if (o.file !== false) { await p.setInputFiles('#file', o.file || XLSX); await p.waitForFunction(() => S.sh, null, { timeout: 15000 }); if (!o.keepSec) { await p.click('#rail [data-sec=q]'); await p.mouse.move(700, 400) } }
   return t;
 }
 const ref = async t => { const g = await t.grid(); return { g, rows: g.slice(1) } };
@@ -77,6 +77,83 @@ T('load.dropzone', async t => {
   await t2.p.waitForFunction(() => S.sh, null, { timeout: 8000 }); t.eq(await t2.ev(() => $('#fname').textContent), 'drop.xlsx'); await t2.ctx.close();
 });
 
+/* ───────── ファイル設定 ───────── */
+const openFileSec = async (t, k) => { if (!(await t.ev(() => sbSec === 'f' && !$('#sb').classList.contains('hid')))) await t.p.click('#rOpen'); if (k && !(await t.ev(k => FP.open[k], k))) await t.p.click(`#sf .fsh[data-k=${k}]`) };
+const colBtn = async (t, k, c) => { await openFileSec(t, 'c'); await t.p.click(`#sf [data-${k}="${c}"]`) };
+T('file.panel', async t => {
+  await openFileSec(t); t.eq(await t.ev(() => [$('#sf').classList.contains('on'), document.querySelectorAll('#sf .fs').length, !!$('#fOpen'), $('#rOpen').classList.contains('on')]), [true, 3, true, true]);
+  const [fc] = await Promise.all([t.p.waitForEvent('filechooser', { timeout: 3000 }), t.p.click('#fOpen')]); t.ok(!!fc, 'パネルから選択ダイアログ');
+  await t.p.click('#rOpen'); t.ok(await t.ev(() => $('#sb').classList.contains('hid')), '再クリックで閉じる');
+  const t2 = await open(t.browser, { file: false }); const [fc2] = await Promise.all([t2.p.waitForEvent('filechooser', { timeout: 3000 }), t2.p.click('#rOpen')]); t2.ok(!!fc2, '読込前はダイアログ'); await t2.ctx.close();
+});
+T('file.open-on-load', async t => {
+  const t2 = await open(t.browser, { keepSec: true }); t2.eq(await t2.ev(() => [sbSec, $('#sf').classList.contains('on'), $('#sb').classList.contains('hid'), $('#rOpen').classList.contains('on')]), ['f', true, false, true]); await t2.ctx.close();
+});
+T('table.target-cols', async t => {
+  const state = () => t.ev(() => { const l = $('#cvList input[data-c="3"]'); return [G.vis.includes(3), l.checked, l.disabled, l.parentNode.classList.contains('tmp'), S.hidden.has(3)] });
+  const menu = () => t.p.click('[data-act=cols]');
+  await menu(); await t.p.uncheck('#cvList input[data-c="3"]'); await menu();
+  await t.setFilter(3, ''); await menu(); t.eq(await state(), [true, true, false, true, true], '対象の間は半透明チェックで表示');
+  await t.p.click('#cvList input[data-c="3"]'); t.eq(await state(), [true, true, false, false, false], 'クリックで表示列');
+  await t.p.click('#cvList input[data-c="3"]'); t.eq(await state(), [true, true, false, true, true], '外すと一時表示に戻る'); await menu();
+  await t.setFilter(-1, ''); t.eq(await t.ev(() => G.vis.includes(3)), false, '対象でなくなれば消える');
+  await t.sec('r'); await t.p.selectOption('#rCol', '3'); t.eq(await t.ev(() => G.vis.includes(3)), true, '一括変更の対象列'); await t.sec('i'); t.eq(await t.ev(() => G.vis.includes(3)), false, '別の機能では消える');
+});
+T('file.show-buttons', async t => {
+  await openFileSec(t, 'c'); await t.p.click('#sf [data-a=cvone]'); t.eq(await t.ev(() => G.vis.length), 17, '固定列がなければ何もしない');
+  await colBtn(t, 'pin', 5); await t.p.click('#sf [data-a=cvone]'); t.eq(await t.ev(() => G.vis), [5], '固定列だけ'); t.ok(/表示 1\/17/.test(await t.p.textContent('#sf .fs[data-s=c] .fsh')), '要約');
+  await t.p.click('#sf [data-a=cvall]'); t.eq(await t.ev(() => G.vis.length), 17, 'すべて表示');
+});
+T('file.header-row', async t => {
+  const head = await t.ev(() => S.sh.grid[0].slice(0, 3));
+  await t.ev(() => { const blank = () => Array(S.sh.ncols).fill(''), title = blank(); title[0] = '収蔵品一覧'; S.sh.grid.unshift(title, blank()); selectSheet(0) });
+  await openFileSec(t, 'h'); t.ok(/3行目が候補/.test(await t.p.textContent('#sf')), '例外の検出');
+  t.eq(await t.ev(() => [S.sh.hr, !!$('#sf .fpv')]), [0, false], '初期はトグル無効・1行目');
+  await t.p.check('#sf [data-a=hrOn]'); await t.p.click('#sf [data-r="2"]');
+  t.eq(await t.ev(() => [S.sh.hr, hdr().slice(0, 3), S.sh.all.length, S.sh.all[0]]), [2, head, 323, 3], '3行目を見出しに');
+  await t.p.uncheck('#sf [data-a=hrOn]'); t.eq(await t.ev(() => [S.sh.hr, S.sh.all.length]), [0, 325], 'オフで1行目に戻る');
+});
+T('file.fixed-cols', async t => {
+  await colBtn(t, 'pin', 3); t.eq(await t.ev(() => [S.sh.cfg.fix, G.vis[0], G.nf]), [[3], 3, 1], '左端に固定');
+  await t.ev(() => { sc.scrollLeft = 600; draw() }); await t.settle(100); const pt = await t.xy('head', 0);
+  const x = await t.ev(() => sc.getBoundingClientRect().left + G.gw + 20); await t.p.mouse.click(x, pt.y); t.eq(await t.ev(() => [...S.csel]), [3], '横スクロール後も固定列が当たる');
+  await t.p.click('[data-act=cols]'); t.ok(await t.p.isDisabled('#cvList input[data-c="3"]'), '固定中は非表示にできない');
+  t.eq(await t.ev(() => [!!$('#cvList [data-pin="3"].on'), !!$('#cvList [data-pin="4"].on'), document.querySelectorAll('#cvList [data-lock].on').length]), [true, false, 0], 'ピン表示');
+  await t.p.click('#cvList [data-pin="3"]'); t.eq(await t.ev(() => [S.sh.cfg.fix, G.nf, $('#cvm').classList.contains('on')]), [[], 0, true], 'ピンで解除・メニューは開いたまま');
+  await t.p.click('#cvList [data-pin="3"]'); t.eq(await t.ev(() => [S.sh.cfg.fix, G.vis[0]]), [[3], 3], 'ピンで固定'); await t.p.click('[data-act=cols]');
+  await colBtn(t, 'pin', 3); t.eq(await t.ev(() => [S.sh.cfg.fix, G.vis[0], G.nf]), [[], 0, 0], '解除');
+});
+T('file.protected', async t => {
+  await colBtn(t, 'lock', 2);
+  t.eq(await t.ev(() => [S.sh.cfg.prot, !!$('#sf [data-lock="2"].on')]), [[2], true], 'ファイル設定で保護');
+  await t.p.click('[data-act=cols]'); t.eq(await t.ev(() => [...document.querySelectorAll('#cvList [data-lock].on')].map(b => +b.dataset.lock)), [2], '列メニューの保護表示');
+  await t.p.click('#cvList [data-lock="2"]'); t.eq(await t.ev(() => [S.sh.cfg.prot, $('#cvm').classList.contains('on')]), [[], true], '列メニューで解除'); await t.p.click('#cvList [data-lock="2"]');
+  t.eq(await t.ev(() => { const a = $('#cvList [data-lock="2"]').getBoundingClientRect(), b = $('#cvList [data-pin="2"]').getBoundingClientRect(); return [a.top === b.top, a.height === b.height] }), [true, true], 'アイコンの高さが揃う');
+  await t.p.click('[data-act=cols]');
+  await t.dbl('cell', 0, 2); t.eq(await t.ev(() => [$('#ed').hidden, !!G.ed]), [true, false], '手入力できない');
+  await t.sec('r'); t.ok(await t.ev(() => $('#rCol option[value="2"]').disabled), '対象列に選べない');
+  await t.p.fill('#rQ', await t.ev(() => S.sh.grid[1][2])); await t.settle(400);
+  t.eq(await t.ev(() => searchCols().includes(2)), false, '全列検索でも対象外');
+  t.eq(await t.ev(() => { S.sh.grid[1][2] = ' x '; S.sh.istat = null; return inspPlan().some(i => i.c === 2) }), false, '点検の修正対象外');
+  await t.sec('x'); t.ok(await t.ev(() => S.rp.col !== 2 && $('#rCol option[value="2"]').disabled), '条件式の対象外');
+});
+T('file.id-column', async t => {
+  await openFileSec(t, 'i'); await t.p.selectOption('#sf select[data-a=id]', '1');
+  t.eq(await t.ev(() => [S.sh.cfg.id, S.sh.cfg.fix, S.sh.cfg.prot]), [1, [1], [1]], '固定列と保護列に入る');
+  await openFileSec(t, 'c'); t.ok(await t.p.isDisabled('#sf [data-pin="1"]') && await t.p.isDisabled('#sf [data-lock="1"]'), 'ID列は固定・保護を変えられない');
+  await t.p.click('[data-act=cols]'); t.ok(await t.p.isDisabled('#cvList [data-pin="1"]') && await t.p.isDisabled('#cvList [data-lock="1"]'), '列メニューでも変えられない'); await t.p.click('[data-act=cols]');
+  await t.p.uncheck('#sf input[data-c="6"]'); t.eq(await t.ev(() => S.hidden.has(6)), true, 'ファイル設定で非表示'); await t.p.check('#sf input[data-c="6"]');
+  const id = await t.ev(() => S.sh.grid[1][1]); await t.edit(0, 3, 'テスト');
+  await t.p.click('#mtabs [data-t=chg]'); t.ok(await t.ev(id => [...document.querySelectorAll('#chgList th')].some(x => x.textContent === 'ID') && $('#chB').textContent.includes(id), id), '変更一覧にID');
+  await t.sec('o'); const d = await t.dl('#logOut'); const csv = fs.readFileSync(d.file, 'utf8'); t.ok(csv.includes('シート,セル,ID,変更列') && csv.includes(',' + id + ','), 'CSVにID');
+});
+T('file.persist', async t => {
+  await colBtn(t, 'pin', 4); await colBtn(t, 'lock', 5);
+  await t.p.reload(); await t.p.setInputFiles('#file', XLSX); await t.p.waitForFunction(() => S.sh, null, { timeout: 15000 });
+  t.eq(await t.ev(() => [S.sh.cfg.fix, S.sh.cfg.prot, G.vis[0]]), [[4], [5], 4], '開き直すと復元');
+  await openFileSec(t); await t.p.click('#sf [data-a=reset]'); t.eq(await t.ev(() => [S.sh.cfg.fix, S.sh.cfg.prot, localStorage.getItem(cfgKey(S.sh))]), [[], [], null], '初期設定に戻す');
+});
+
 /* ───────── テーブル表示 ───────── */
 T('table.info-scroll', async t => {
   t.ok(/^1–\d+ \/ 323行$/.test(await t.ev(() => $('#pInfo').textContent)), '行数表示');
@@ -104,7 +181,7 @@ T('table.corner', async t => {
 T('table.hide-cols', async t => {
   await t.p.click('[data-act=cols]'); await t.p.uncheck('#cvList input[data-c="3"]'); await t.settle(100); t.eq(await t.ev(() => [S.hidden.has(3), G.vis.length]), [true, 16], '列を非表示');
   t.ok(/表示 16\/17/.test(await t.p.textContent('[data-act=cols]')), 'ボタン表記');
-  await t.p.click('#cvOne'); t.eq(await t.ev(() => G.vis.length), 1, '最小表示'); await t.p.click('#cvAll'); t.eq(await t.ev(() => G.vis.length), 17, 'すべて表示'); await t.p.click('[data-act=cols]');
+  await t.p.click('#cvOne'); t.eq(await t.ev(() => G.vis.length), 16, '固定列がなければ最小表示は何もしない'); await t.p.click('#cvList [data-pin="5"]'); await t.p.click('#cvOne'); t.eq(await t.ev(() => G.vis), [5], '最小表示は固定列だけ'); await t.p.click('#cvList [data-pin="5"]'); await t.p.click('#cvAll'); t.eq(await t.ev(() => G.vis.length), 17, 'すべて表示'); await t.p.click('[data-act=cols]');
   await t.click('head', 2); await t.click('head', 2); t.ok(await t.ev(() => !!S.sort)); await t.p.click('[data-act=cols]'); await t.p.click('#cvReset'); t.eq(await t.ev(() => [S.sort, S.hidden.size, S.colw.every((w, i) => w === S.colw0[i])]), [null, 0, true], '表示を初期化');
 });
 T('table.zoom', async t => {
@@ -357,7 +434,7 @@ T('replace.badge', async t => {
   await t.setRepl(8, '紙・', '紙・'); await t.p.click('#subAll'); await t.settle(150); t.ok(await t.ev(() => $('#subGo').disabled), '実行不可'); t.eq(await cnt(), '', '実行不可ならバッジなし(検索=置換)');
 });
 T('replace.col-pinned', async t => {
-  await t.sec('r'); await t.p.click('[data-act=cols]'); await t.p.uncheck('#cvList input[data-c="8"]'); await t.sec('r'); await t.sec('q'); await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.settle(200); t.ok(await t.ev(() => !S.hidden.has(8)), '対象列は表示固定');
+  await t.sec('r'); await t.p.click('[data-act=cols]'); await t.p.uncheck('#cvList input[data-c="8"]'); await t.sec('r'); await t.sec('q'); await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.settle(200); t.ok(await t.ev(() => G.vis.includes(8)), '対象列は非表示指定でも表示');
 });
 
 /* 条件式 */
@@ -503,7 +580,7 @@ T('ui.hint-tooltips', async t => {
 });
 T('ui.rail-hover-labels', async t => {
   const btns = await t.ev(() => [...document.querySelectorAll('#rail button')].map(b => ({ txt: b.querySelector('.rl').textContent, al: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), title: b.title })));
-  t.eq(btns.map(x => x.txt), ['開く', 'フィルター', '点検', '一括変更', '条件式', '出力'], 'ラベル文言'); t.ok(btns.every(x => x.svg && x.al && !x.title), 'アイコン+aria-label(二重ツールチップなし)');
+  t.eq(btns.map(x => x.txt), ['ファイル', 'フィルター', '点検', '一括変更', '条件式', '出力'], 'ラベル文言'); t.ok(btns.every(x => x.svg && x.al && !x.title), 'アイコン+aria-label(二重ツールチップなし)');
   const vis = i => t.ev(i => { const l = document.querySelectorAll('#rail .rl')[i], r = l.getBoundingClientRect(), s = getComputedStyle(l); return { v: s.visibility === 'visible' && +s.opacity > .5, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, right: r.left >= document.querySelector('#rail').getBoundingClientRect().right } }, i);
   await t.settle(200); for (let i = 0; i < 4; i++) t.ok(!(await vis(i)).v, `通常時はラベル非表示(${i})`);
   t.ok(await t.ev(() => getComputedStyle(document.querySelector('#rail')).overflow === 'visible'), 'レールがラベルを切らない');
