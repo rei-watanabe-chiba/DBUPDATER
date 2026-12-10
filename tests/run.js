@@ -182,13 +182,13 @@ T('filter.exact-candidates', async t => {
   t.eq(await t.ev(() => S.cards[0].text), l[0], '候補のクリックで入力欄にセットされる');
   t.ok(await t.ev(() => S.frows.length > 0 && S.frows.every(r => S.sh.grid[r][8] === S.cards[0].text)), 'セットした値と完全一致の行に絞り込まれる');
 });
-/* ───────── 点検(不要な入力 / 入力不備 / 数式エラー) ───────── */
+/* ───────── 点検(空白のみ / 入力不備 / 数式エラー) ───────── */
 T('inspect.classify', async t => {
   const r = await t.ev(() => { const o = S.insp, c = (v, f = false) => { const k = inspCls(v, f, o); return k.t + ':' + k.g };
     const a = { blank: c(''), sp: c(' '), zw: c('​'), nl: c('\n'), sym: c('-'), ok: c('洋'), name: c('山田　太郎'), lead: c(' 洋'), trail: c('洋 '), tab: c('洋\t'), run: c('山田　　太郎'), nl2: c('A\nB'), ct: c('x​y'), err: c('#N/A'), fOk: c('3', true), fErr: c('#VALUE!', true) };
-    o.sym = true; a.symOn = c('-'); o.sym = false; o.fm = 'all'; a.fAll = c('3', true); o.fm = 'err'; return a });
-  t.eq(r.blank, '0:0', '本当の空欄は対象外'); t.eq(r.sp, '1:0', '空白だけは不要な入力'); t.eq(r.zw, '1:0', 'ゼロ幅だけも不要な入力'); t.eq(r.nl, '1:0', '改行だけも不要な入力');
-  t.eq(r.sym, '0:0', '記号だけは初期では対象外'); t.eq(r.symOn, '1:0', 'オプションで記号だけも不要な入力'); t.eq(r.ok, '0:0');
+    o.fm = 'all'; a.fAll = c('3', true); o.fm = 'err'; return a });
+  t.eq(r.blank, '0:0', '本当の空欄は対象外'); t.eq(r.sp, '1:0', '空白だけは空白のみ'); t.eq(r.zw, '1:0', 'ゼロ幅だけも空白のみ'); t.eq(r.nl, '1:0', '改行だけも空白のみ');
+  t.eq(r.sym, '0:0', '記号だけのセルは無視(正常扱い)'); t.eq(r.ok, '0:0');
   t.eq(r.name, '0:0', '氏名の全角スペース1つは正常'); t.eq(r.run, '2:1', '連続する空白は入力不備(空白)');
   t.eq(r.lead, '2:1', '先頭の空白'); t.eq(r.trail, '2:1', '末尾のNBSP'); t.eq(r.tab, '2:1', '末尾のタブ');
   t.eq(r.nl2, '2:2', 'セル内改行'); t.eq(r.ct, '2:4', '途中の見えない文字(制御文字)');
@@ -197,7 +197,7 @@ T('inspect.classify', async t => {
 T('inspect.fix', async t => {
   const r = await t.ev(() => { const o = S.insp, f = v => inspFix(v, o); return { a: f(' 洋 '), b: f('山田　　太郎'), c: f('A\nB'), d: f('A\n'), e: f('x​y'), g: f('洋 ​'), h: f(' '), i: f('​'), j: f('山田　太郎') } });
   t.eq(r.a, '洋', '前後の空白を除去'); t.eq(r.b, '山田　太郎', '連続スペースは1つに'); t.eq(r.c, 'A B', '改行は空白1つ'); t.eq(r.d, 'A', '末尾の改行は削除');
-  t.eq(r.e, 'xy', '制御文字を除去'); t.eq(r.g, '洋', '除去で現れた末尾空白も取る'); t.eq(r.h, '', '不要な入力は空欄に'); t.eq(r.i, '', 'ゼロ幅だけも空欄に'); t.eq(r.j, '山田　太郎', '正常な値は変えない');
+  t.eq(r.e, 'xy', '制御文字を除去'); t.eq(r.g, '洋', '除去で現れた末尾空白も取る'); t.eq(r.h, '', '空白のみは空欄に'); t.eq(r.i, '', 'ゼロ幅だけも空欄に'); t.eq(r.j, '山田　太郎', '正常な値は変えない');
 });
 T('inspect.items-not-squashed', async t => {
   await t.p.setViewportSize({ width: 1280, height: 480 }); await t.sec('i'); await t.settle(300);
@@ -208,11 +208,11 @@ T('inspect.items-not-squashed', async t => {
 T('inspect.panel', async t => {
   await t.sec('i'); await t.settle(300);
   t.ok(await t.ev(() => $$('#si .iit').length === 3 && !/[①②③]/.test($('#si .iitems').textContent)), '点検項目が縦に3つ(番号なし)');
-  t.ok(await t.ev(() => $$('#si .iosum').length === 3 && $$('#si .iop').length === 0), 'オプションは初期は折りたたみ(現在の設定を要約表示)');
+  t.ok(await t.ev(() => $$('#si .iosum').length === 2 && $$('#si .iop').length === 0 && !$('#si .iosum[data-o="0"]')), '空白のみにオプションはなく、他の2項目のオプションは初期は折りたたみ(現在の設定を要約表示)');
   await t.p.click('#si .iosum[data-o="1"]'); await t.settle(200);
   t.ok(await t.ev(() => $$('#si .iop').length === 1 && $('#si .iosum[data-o="1"]').textContent.includes('空白・改行・制御文字')), '開くとオプションが出る');
-  await t.p.click('#si .it:nth-child(1) .isw'); await t.settle(200);
-  t.ok(await t.ev(() => !S.insp.on[0] && $$('#si .iosum').length === 2), '項目をオフにするとオプションごと畳まれる');
+  await t.p.click('#si .it:nth-child(2) .isw'); await t.settle(200);
+  t.ok(await t.ev(() => !S.insp.on[1] && $$('#si .iosum').length === 1), '項目をオフにするとオプションごと畳まれる');
   t.ok(await t.ev(() => { const b = $('#si .it.off .ib'); return b && b.textContent.trim() !== '' && getComputedStyle(b).color === 'rgb(138, 148, 161)' }), 'オフの項目は件数バッジを残したまま灰色にする'); await t.p.click('#si .it.off .isw'); await t.settle(200);
   const before = await t.ev(() => { const g = S.sh.grid; let c = 0; for (const r of S.sh.all) if (/^\s|\s$/.test(g[r][8])) c++; return c });
   t.ok(before > 0, 'ダミーに末尾空白の値がある');
@@ -222,7 +222,7 @@ T('inspect.panel', async t => {
   await t.p.click('#iSb'); await t.p.click('#iDd .iopt[data-c="-1"]'); await t.settle(300);
   t.ok(await t.ev(() => { const i = tgtInfo(); return i.col === -1 && i.cols.has(8) && !i.cols.has(0) }), '全列のときは不備のある列だけが対象列になる');
   await t.p.click('#iSb'); await t.p.click('#iDd .iopt[data-c="8"]'); await t.settle(300);
-  t.eq(await t.ev(() => [...$$('#si .ifb')].map(b => b.textContent).join(',')), 'すべて,不要,不備,数式', '絞り込みは すべて/不要/不備/数式 の4つ');
+  t.eq(await t.ev(() => [...$$('#si .ifb')].map(b => b.textContent).join(',')), 'すべて,空白のみ,不備,数式', '絞り込みは すべて/不要/不備/数式 の4つ');
   t.ok(await t.ev(() => !$('#iRe') && !$('#si .muted') && $('#iFix').classList.contains('igo')), '再点検ボタン・確認のみの説明文はなく、修正実行ボタンは黄色の実行ボタン');
   t.ok(await t.ev(() => !document.querySelector('[data-act=inspon]') && !!document.querySelector('[data-act=pin]')), '不備のみ表示は無く、先頭表示だけ');
   t.ok(await t.ev(() => document.querySelector('[data-act=pin]').disabled), '候補を選ぶまで先頭表示は押せない');

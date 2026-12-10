@@ -551,7 +551,7 @@ $('#icCol').innerHTML=IC(P.col,'#66727f');$('#icSrch').innerHTML=IC(P.search,'#6
 
 /* ============ 状態 ============ */
 const OPTS=[['width','全角半角','「ABC」と「ＡＢＣ」'],['case','大・小文字','「ABC」と「abc」'],['kana','ひらがな⇔カタカナ','「ゆず」と「ユズ」'],['sym','記号・スペース','「油彩・紙」と「油彩 紙」'],['glyph','字形の違い','「髙」と「高」、「ー」と「‐」'],['order','語順不同','「油彩・紙」と「紙・油彩」']];
-const S={wb:null,sh:null,view:[],frows:[],fset:new Set(),npred:0,toTop:0,rsel:new Set(),ranchor:null,rh:27,rf:0,rl:0,sort:null,cards:[],cid:0,actCard:null,insp:{on:[true,true,true],sym:false,gs:{ws:true,nl:true,ct:true},fm:'err',open:[false,false,false],col:-1,ft:'all',sel:new Set(),rows:new Set(),dd:false},hidden:new Set(),csel:new Set(),canchor:null,colw:[],colw0:[],filterOn:true,pin:false,slots:[0,1,2,5,3,4,6,7],ns:4,history:[],redo:[],saved:true,
+const S={wb:null,sh:null,view:[],frows:[],fset:new Set(),npred:0,toTop:0,rsel:new Set(),ranchor:null,rh:27,rf:0,rl:0,sort:null,cards:[],cid:0,actCard:null,insp:{on:[true,true,true],gs:{ws:true,nl:true,ct:true},fm:'err',open:[false,false,false],col:-1,ft:'all',sel:new Set(),rows:new Set(),dd:false},hidden:new Set(),csel:new Set(),canchor:null,colw:[],colw0:[],filterOn:true,pin:false,slots:[0,1,2,5,3,4,6,7],ns:4,history:[],redo:[],saved:true,
   rp:{col:0,q:'',rep:'',mode:'part',opt:{width:1,case:1,kana:1,sym:1,glyph:1,order:1},unit:'item',xt:[],xres:new Map(),xsk:new Map(),xskc:{},xs:{},xskip:0,rows:[],sel:new Set(),manual:false,ack:false,done:null,selRows:new Set(),eff:new Set(),effv:new Set(),cand:new Set(),off:new Set(),on:new Set(),cr:new Set(),listed:new Set()}};
 const dirty=()=>S.wb&&S.wb.sheets.some(s=>s.changed.size>0);
 window.addEventListener('beforeunload',e=>{if(dirty()&&!S.saved){e.preventDefault();e.returnValue=''}});
@@ -1021,27 +1021,26 @@ $('#cards').addEventListener('click',e=>{const k0=cardOf(e);if(k0)setActCard(k0.
   const ci=e.target.closest('.ci');if(ci&&k0){k0.text=ci.dataset.v;const el=ci.closest('.qc');el.querySelector('input[data-k=text]').value=k0.text;updCand(el);S.toTop=1;refreshView();return}const c=e.target.closest('.clr');if(c){const i=c.previousElementSibling;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();return}if(e.target.dataset.act==='del'){const k=cardOf(e);S.cards=S.cards.filter(x=>x!==k);renderCards();S.toTop=1;refreshView()}});
 $('#addCard').onclick=()=>{addCard();const t=[...$$('#cards input[data-k=text]')].pop();if(t)t.focus()};
 
-/* ============ 点検(不要な入力 / 入力不備 / 数式エラー) ============ */
+/* ============ 点検(空白のみ / 入力不備 / 数式エラー) ============ */
 /* 空白=半角・全角スペース・タブ・NBSP等 / 改行=CR・LF・VT・FF・U+2028/2029 / 制御文字=制御コード・ゼロ幅・BOM・方向制御・ソフトハイフン */
 const IKW=String.raw`[ \u3000\t\u00a0\u1680\u2000-\u200a\u202f\u205f]`,IKN=String.raw`[\r\n\u000b\u000c\u2028\u2029]`,IKC=String.raw`[\u0000-\u0008\u000e-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2060\ufeff\u202a-\u202e\u2066-\u2069]`;
 const IR={inv:new RegExp(`${IKW}|${IKN}|${IKC}`,'g'),lead:new RegExp(`^${IKW}+|${IKW}+$`),run:new RegExp(`${IKW}{2,}`),nl:new RegExp(IKN),ct:new RegExp(IKC),
-  err:/^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NULL!|NUM!|SPILL!|CALC!|GETTING_DATA|UNKNOWN!)$/,sym:/^[-‐‑–—―－.．?？]+$/,
+  err:/^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NULL!|NUM!|SPILL!|CALC!|GETTING_DATA|UNKNOWN!)$/,
   leadG:new RegExp(`^${IKW}+|${IKW}+$`,'g'),runG:new RegExp(`${IKW}{2,}`,'g'),nlEnd:new RegExp(`^${IKN}+|${IKN}+$`,'g'),nlG:new RegExp(`${IKN}+`,'g'),ctG:new RegExp(IKC,'g')};
 const IT=[
- {n:'不要な入力',d:'空白・改行・見えない文字だけで、見える文字がないセル(本当の空欄は対象外)',fix:'空欄にする',b:'不要'},
+ {n:'空白のみ',d:'空白・改行・見えない文字だけで、見える文字がないセル(本当の空欄は対象外)',fix:'空欄にする',b:'空白のみ'},
  {n:'入力不備',d:'入力はあるが、空白・改行・制御文字が混じっているセル',fix:'整える',b:'不備'},
  {n:'数式エラー',d:'数式のセル、#N/A などのエラー値(確認のみ・自動修正しません)',fix:null,b:'数式'}];
 const IZ={t:0,g:0};
 /* 判定は項目のオン/オフと無関係(件数は常に出す)。表示・修正の対象にするときだけオンの項目で絞る */
 const inspK=(v,f)=>{const k=inspCls(v,f,S.insp);return k.t&&S.insp.on[k.t-1]?k:IZ};
-/* セルを判定: t=0 正常 / 1 不要な入力 / 2 入力不備(g: 1空白 2改行 4制御文字) / 3 数式エラー。数式セルは編集できないので①②の対象にしない */
+/* セルを判定: t=0 正常 / 1 空白のみ / 2 入力不備(g: 1空白 2改行 4制御文字) / 3 数式エラー。数式セルは編集できないので①②の対象にしない */
 function inspCls(v,f,o){
   if(f)return o.fm==='all'||IR.err.test(v)?{t:3,g:0}:IZ;
   if(v==='')return IZ;
   if(IR.err.test(v))return{t:3,g:0};
   const s=v.replace(IR.inv,'');
   if(s==='')return{t:1,g:0};
-  if(o.sym&&IR.sym.test(s))return{t:1,g:0};
   let g=0;if(o.gs.ws&&(IR.lead.test(v)||IR.run.test(v)))g|=1;if(o.gs.nl&&IR.nl.test(v))g|=2;if(o.gs.ct&&IR.ct.test(v))g|=4;
   return g?{t:2,g}:IZ}
 /* 修正後の値(変わらなければ同じ値)。除去で新たに乱れが出ることがあるので安定するまで繰り返す */
@@ -1079,10 +1078,10 @@ function renderInsp(){const box=$('#si');if(!box)return;if(!S.sh){box.innerHTML=
   inspRows();const o=S.insp,st=inspStat(),sh=S.sh,cl=o.col<0?'全列':colLabel(o.col),cs=o.col<0?st.tot:st.col[o.col];
   const anyOn=o.on.some(Boolean),totN=st.tot.reduce((a,n,i)=>a+(o.on[i]?n:0),0);
   $('#iCnt').textContent=totN||'';
-  const sum=[o.sym?'記号だけ: 含める':'記号だけ: 含めない',['空白','改行','制御文字'].filter((_,k)=>[o.gs.ws,o.gs.nl,o.gs.ct][k]).join('・')||'なし',o.fm==='all'?'数式すべて':'エラーのみ'];
-  const itemRow=(i,opts)=>`<div class="it t${i}${o.on[i]?'':' off'}"><div class="iit" title="${IT[i].d}"><b>${IT[i].n}</b><span class="ib t${i}${st.tot[i]?'':' z'}">${st.tot[i].toLocaleString()}</span><span class="sp1"></span><label class="isw"><input type="checkbox" data-a="on" data-i="${i}" ${o.on[i]?'checked':''} aria-label="${IT[i].n}"><span class="sw"></span></label></div>${o.on[i]?`<div class="iob"><button type="button" class="iosum" data-o="${i}" aria-expanded="${o.open[i]}">${o.open[i]?'▾':'▸'} オプション<em>${sum[i]}</em></button>${o.open[i]?`<div class="iop">${opts}</div>`:''}</div>`:''}</div>`;
+  const sum=['',['空白','改行','制御文字'].filter((_,k)=>[o.gs.ws,o.gs.nl,o.gs.ct][k]).join('・')||'なし',o.fm==='all'?'数式すべて':'エラーのみ'];
+  const itemRow=(i,opts)=>`<div class="it t${i}${o.on[i]?'':' off'}"><div class="iit" title="${IT[i].d}"><b>${IT[i].n}</b><span class="ib t${i}${st.tot[i]?'':' z'}">${st.tot[i].toLocaleString()}</span><span class="sp1"></span><label class="isw"><input type="checkbox" data-a="on" data-i="${i}" ${o.on[i]?'checked':''} aria-label="${IT[i].n}"><span class="sw"></span></label></div>${o.on[i]&&opts?`<div class="iob"><button type="button" class="iosum" data-o="${i}" aria-expanded="${o.open[i]}">${o.open[i]?'▾':'▸'} オプション<em>${sum[i]}</em></button>${o.open[i]?`<div class="iop">${opts}</div>`:''}</div>`:''}</div>`;
   const ck=(a,k,t,tip)=>`<label title="${tip||''}"><input type="checkbox" data-a="${a}" ${k?'checked':''}>${t}</label>`;
-  const items=itemRow(0,ck('sym',o.sym,'記号だけも含める','「-」「－」「―」「.」「?」だけのセルも不要な入力にする'))
+  const items=itemRow(0,'')
    +itemRow(1,ck('gws',o.gs.ws,'空白','先頭・末尾の空白、連続する空白(半角・全角スペース、タブ、NBSP)')+ck('gnl',o.gs.nl,'改行','セル内の改行(修正すると空白1つに置換、前後の改行は削除)')+ck('gct',o.gs.ct,'制御文字','制御コード、ゼロ幅文字、BOM、方向制御文字、ソフトハイフン(修正すると削除)'))
    +itemRow(2,`<label><input type="radio" name="ifm" data-a="fm" value="err" ${o.fm==='err'?'checked':''}>エラーのみ</label><label><input type="radio" name="ifm" data-a="fm" value="all" ${o.fm==='all'?'checked':''}>すべて</label>`);
   const opts=`<div class="iopt${o.col<0?' cur':''}" data-c="-1"><span class="nm">全列</span><span class="sp1"></span><span class="bs">${inspBadges(st.tot)}</span></div>`+Array.from({length:sh.ncols},(_,c)=>`<div class="iopt${o.col===c?' cur':''}" data-c="${c}"><span class="nm">${esc(colLabel(c))}</span><span class="sp1"></span><span class="bs">${inspBadges(st.col[c])}</span></div>`).join('');
@@ -1113,7 +1112,7 @@ $('#si').addEventListener('click',e=>{const t=e.target,o=S.insp;
     const lab=`点検修正 ${o.col<0?'全列':colName(o.col)+'列'}${o.sel.size?'(選択した値)':''}`;
     commit(lab,items);o.sel=new Set();toast(`${items.length.toLocaleString()}セルを修正しました(「取り消し」で戻せます)`);return}});
 $('#si').addEventListener('change',e=>{const t=e.target,o=S.insp,a=t.dataset.a;if(!a)return;
-  if(a==='on')o.on[+t.dataset.i]=t.checked;else if(a==='sym')o.sym=t.checked;else if(a==='fm')o.fm=t.value;else if(a==='gws')o.gs.ws=t.checked;else if(a==='gnl')o.gs.nl=t.checked;else if(a==='gct')o.gs.ct=t.checked;
+  if(a==='on')o.on[+t.dataset.i]=t.checked;else if(a==='fm')o.fm=t.value;else if(a==='gws')o.gs.ws=t.checked;else if(a==='gnl')o.gs.nl=t.checked;else if(a==='gct')o.gs.ct=t.checked;
   if(o.ft!=='all'&&!o.on[o.ft])o.ft='all';o.sel=new Set();S.sh.istat=null;S.toTop=1;refreshView();renderInsp()});
 document.addEventListener('click',e=>{if(S.insp.dd&&!e.target.closest('.isel')){S.insp.dd=false;renderInsp()}});
 

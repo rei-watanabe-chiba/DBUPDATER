@@ -63,7 +63,7 @@ const STEPS = [
       await p.evaluate(() => { S.rp.xt = [{ t: 'col', c: 9 }, { t: 'op', v: '*' }, { t: 'num', v: '0.1' }]; xChanged(); }); await p.waitForTimeout(600); } },
   { screen: 'output', id: 'output-1', title: '出力', note: 'テーブル出力(.xlsx)と変更一覧出力(CSV)。',
     run: async p => { await p.click('#rail [data-sec=o]'); await p.waitForTimeout(300); } },
-  { screen: 'inspect', id: 'inspect-1', title: '点検: 項目 → 列 → 候補一覧', note: '左メニュー「点検」。点検項目(不要な入力/入力不備/数式エラー)は縦に並び、項目名の横に該当数バッジとトグル。オプションは項目ごとに折りたたみ(現在の設定を要約表示)。対象の列はオンの項目の該当数をバッジ表示。候補一覧は値の内容と不備の中身(空白・改行など)をバッジで表示。対象の列はテーブルでも列全体が色付けされる。',
+  { screen: 'inspect', id: 'inspect-1', title: '点検: 項目 → 列 → 候補一覧', note: '左メニュー「点検」。点検項目(空白のみ/入力不備/数式エラー)は縦に並び、項目名の横に該当数バッジとトグル。オプションは項目ごとに折りたたみ(現在の設定を要約表示)。対象の列はオンの項目の該当数をバッジ表示。候補一覧は値の内容と不備の中身(空白・改行など)をバッジで表示。対象の列はテーブルでも列全体が色付けされる。',
     tag: '点検パネルを実装案Cに更新(対象=橙・不備=赤、黄色の実行ボタン)',
     run: async p => { await p.reload(); await p.setInputFiles('#file', globalThis.XLSX); await p.waitForFunction(() => S.sh); await p.click('#rail [data-sec=i]'); await p.waitForTimeout(500); } },
   { screen: 'inspect', id: 'inspect-2', title: '点検: 列を選んで候補をクリックで選択', note: '列「材質・技法」を選ぶと候補は不備のある値だけになる(空白は ␣ で表示)。候補をクリックすると選択が追加され、その値を含む行が青で表示される(絞り込みはしない)。絞り込みボタンの行の右端に「全て選択/全て解除」。',
