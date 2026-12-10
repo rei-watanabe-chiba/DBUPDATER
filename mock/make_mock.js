@@ -14,7 +14,7 @@ const SCREENS = [
   { id: 'file',   title: '画面: ファイル設定' },
   { id: 'filter', title: '画面1: フィルター' },
   { id: 'inspect', title: '画面: 点検' },
-  { id: 'replace', title: '画面2: 一括変更' },
+  { id: 'replace', title: '画面2: 検索置換' },
   { id: 'expr', title: '画面3: 条件式' },
   { id: 'output', title: '画面4: 出力' },
 ];
@@ -40,7 +40,7 @@ const STEPS = [
   { screen: 'filter', id: 'filter-3', title: 'フィルターを解除して全体を見る / 先頭表示', note: '「フィルター」を解除すると全体を表示し、フィルター結果の行が灰色になる。「先頭表示」で灰色の行を先頭にまとめる。',
     tag: '一括変更の対象選択を行チェック方式に整理',
     run: async p => { await p.check('#cards input[value=fuzzy]'); await p.selectOption('#cards select[data-k=col]', '2'); await p.fill('#cards input[data-k=text]', '洋'); await p.waitForTimeout(400); await p.click('#tbar1 [data-act=filter]'); await p.waitForTimeout(200); await p.click('#tbar1 [data-act=pin]'); await p.waitForTimeout(200); } },
-  { screen: 'replace', id: 'replace-1', title: '一括変更: 対象列と置換内容を入力', note: '切替ボタンはなく、対象は常にフィルター結果。対象列「材質・技法」、検索「紙・」、置換「和紙・」(完全一致・部分一致は一致した部分だけを文字列置換)。置換文字列は検索オプションの下・候補一覧の上。',
+  { screen: 'replace', id: 'replace-1', title: '検索置換: 対象列と置換内容を入力', note: '切替ボタンはなく、対象は常にフィルター結果。対象列「材質・技法」、検索「紙・」、置換「和紙・」(完全一致・部分一致は一致した部分だけを文字列置換)。置換文字列は検索オプションの下・候補一覧の上。',
     tag: '一括変更UIの整理(文字列モード・対象切替の廃止/条件式の分離)',
     run: async p => { await p.click('#tbar1 [data-act=pin]'); await p.click('#tbar1 [data-act=filter]'); await p.click('#rail [data-sec=r]'); await p.selectOption('#rCol', '8'); await p.fill('#rQ', '紙・'); await p.fill('#rRep', '和紙・'); await p.waitForTimeout(600); } },
   { screen: 'replace', id: 'replace-2', title: '候補をクリックして有効にする', note: '候補一覧をクリックして値を有効にする(青)。置換されるセルは緑、対象の行は薄緑、該当列は青線で囲む。「全て有効」で一括。有効な値の行は青く表示され、表示中のその行が自動でチェック(緑)されて置換前→後のプレビューが出る。候補にない行も行頭のチェックで個別に追加できる(項目モードで対象列を選んだとき)。',
@@ -70,10 +70,10 @@ const STEPS = [
   { screen: 'inspect', id: 'inspect-2', title: '点検: 列を選んで候補をクリックで選択', note: '列「材質・技法」を選ぶと候補は不備のある値だけになる(空白は ␣ で表示)。候補をクリックすると選択が追加され、その値を含む行が青で表示される(絞り込みはしない)。絞り込みボタンの行の右端に「全て選択/全て解除」。',
     tag: '点検の候補一覧を複数選択に変更(絞り込み廃止・先頭表示は選択行・選択行は青表示)',
     run: async p => { await p.click('#iSb'); await p.waitForTimeout(300); await p.click('#iDd .iopt[data-c="8"]'); await p.waitForTimeout(300); await p.click('#si .icr'); await p.waitForTimeout(500); } },
-  { screen: 'inspect', id: 'inspect-2b', title: '点検: 選択した候補の行を先頭表示', note: 'ツールバーの「先頭表示」は、候補一覧で選択した値の行を先頭へ移動する(未選択のときは押せない)。フィルターや一括変更の対象行には影響しない。',
+  { screen: 'inspect', id: 'inspect-2b', title: '点検: 選択した候補の行を先頭表示', note: 'ツールバーの「先頭表示」は、候補一覧で選択した値の行を先頭へ移動する(未選択のときは押せない)。フィルターや検索置換の対象行には影響しない。',
     tag: '点検の候補一覧を複数選択に変更(絞り込み廃止・先頭表示は選択行・選択行は青表示)',
     run: async p => { await p.click('#si .icr >> nth=1'); await p.click('#tbar1 [data-act=pin]'); await p.waitForTimeout(500); } },
-  { screen: 'inspect', id: 'inspect-3', title: '点検: 不備を修正', note: '一括変更と同じ作りの黄色い「修正を実行」ボタンで整える(取り消し可能)。数式エラーは確認のみ。',
+  { screen: 'inspect', id: 'inspect-3', title: '点検: 不備を修正', note: '検索置換と同じ作りの黄色い「修正を実行」ボタンで整える(取り消し可能)。数式エラーは確認のみ。',
     tag: '点検パネルを実装案Cに更新(対象=橙・不備=赤、黄色の実行ボタン)',
     run: async p => { await p.click('#tbar1 [data-act=pin]'); await p.click('#iNone'); await p.click('#iFix'); await p.waitForTimeout(500); } },
   { screen: 'file', id: 'file-1', title: 'ファイルパネル: 列の設定', note: 'ファイルを読み込むと、このパネルが開く(左メニュー「ファイル」でも開く)。先頭に「ファイルを開く」、下に見出し行・ID列・列の設定。列の設定は先頭に「すべて表示/最小表示」、その下は1行に「チェック(表示)・列名・鍵(保護)・ピン(固定)」で、テーブル上部の列メニューと同じ。',
@@ -106,7 +106,7 @@ const STEPS = [
   const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const body = SCREENS.map(sc => `<section><h2>${esc(sc.title)}</h2>${STEPS.filter(s => s.screen === sc.id).map((s, i) =>
     `<figure><figcaption><b>${i + 1}. ${esc(s.title)}</b>${s.tag ? `<span class="tag">${esc(s.tag)}</span>` : ''}<br><span>${esc(s.note)}</span></figcaption><a href="shots/${s.id}.png"><img src="shots/${s.id}.png" alt="${esc(s.title)}"></a></figure>`).join('')}</section>`).join('');
-  fs.writeFileSync(path.join(__dirname, 'index.html'), `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>デザインモック</title><meta name="claude:search" content="Excelの表記ゆれを検索・一括置換するツールのデザインモック。冒頭、フィルター、一括変更、出力の各画面と代表的な操作のスクリーンショットを縦に並べた画面遷移の一覧です。"><style>
+  fs.writeFileSync(path.join(__dirname, 'index.html'), `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>デザインモック</title><meta name="claude:search" content="Excelの表記ゆれを検索・一括置換するツールのデザインモック。冒頭、フィルター、検索置換、出力の各画面と代表的な操作のスクリーンショットを縦に並べた画面遷移の一覧です。"><style>
 body{font-family:"Yu Gothic UI","Meiryo UI",sans-serif;margin:0;background:#f3f5f8;color:#1f2933}header{background:#12203d;color:#fff;padding:14px 24px}h1{margin:0;font-size:18px}
 nav{padding:8px 24px;background:#fff;border-bottom:1px solid #dde3ea;position:sticky;top:0}nav a{margin-right:16px;color:#1f6feb;text-decoration:none;font-size:14px}
 section{max-width:1200px;margin:0 auto;padding:8px 24px}h2{margin:28px 0 8px;font-size:16px;border-left:4px solid #1f6feb;padding-left:8px}

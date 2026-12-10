@@ -97,7 +97,7 @@ T('table.target-cols', async t => {
   await t.p.click('#cvList input[data-c="3"]'); t.eq(await state(), [true, true, false, false, false], 'クリックで表示列');
   await t.p.click('#cvList input[data-c="3"]'); t.eq(await state(), [true, true, false, true, true], '外すと一時表示に戻る'); await menu();
   await t.setFilter(-1, ''); t.eq(await t.ev(() => G.vis.includes(3)), false, '対象でなくなれば消える');
-  await t.sec('r'); await t.p.selectOption('#rCol', '3'); t.eq(await t.ev(() => G.vis.includes(3)), true, '一括変更の対象列'); await t.sec('i'); t.eq(await t.ev(() => G.vis.includes(3)), false, '別の機能では消える');
+  await t.sec('r'); await t.p.selectOption('#rCol', '3'); t.eq(await t.ev(() => G.vis.includes(3)), true, '検索置換の対象列'); await t.sec('i'); t.eq(await t.ev(() => G.vis.includes(3)), false, '別の機能では消える');
 });
 T('file.show-buttons', async t => {
   await openFileSec(t, 'c'); await t.p.click('#sf [data-a=cvone]'); t.eq(await t.ev(() => G.vis.length), 17, '固定列がなければ何もしない');
@@ -112,7 +112,7 @@ T('table.target-cols-all', async t => {
   t.ok(f.length && f.length < 17, '該当列がある'); t.eq(await vis(), [...new Set([0, ...f])], 'フィルター: 該当列だけ');
   await t.setFilter(-1, ''); await t.sec('r'); await t.p.selectOption('#rCol', '-1'); await t.p.fill('#rQ', 'キャンバス'); await t.settle(450);
   const r = await t.ev(() => { const v = new Set(S.rp.rows.map(x => x.v)); return Array.from({ length: S.sh.ncols }, (_, c) => c).filter(c => S.frows.some(r => v.has(S.sh.grid[r][c]))) });
-  t.ok(r.length && r.length < 17, '候補列がある'); t.eq(await vis(), [...new Set([0, ...r])], '一括変更: 該当列だけ');
+  t.ok(r.length && r.length < 17, '候補列がある'); t.eq(await vis(), [...new Set([0, ...r])], '検索置換: 該当列だけ');
   await t.sec('i'); const i = await t.ev(() => inspStat().col.map((a, c) => a.some(n => n) ? c : -1).filter(c => c >= 0));
   t.ok(i.length && i.length < 17, '不備の列がある'); t.eq(await vis(), [...new Set([0, ...i])].sort((a, b) => a - b), '点検: 該当列だけ');
 });
@@ -359,7 +359,7 @@ T('filter.clear-button', async t => {
   await t.setFilter(2, '洋'); await t.p.click('#cards .iw .clr'); await t.settle(); t.eq(await t.ev(() => [S.cards[0].text, S.view.length]), ['', 323]);
 });
 
-/* ───────── 一括変更 ───────── */
+/* ───────── 検索置換 ───────── */
 const origGridOf = t => t.grid();
 const applyAll = async t => { await t.p.click('#subAll'); await t.settle(150); await t.p.click('#subGo'); await t.settle(200) };
 T('replace.text', async t => {
@@ -375,7 +375,7 @@ T('replace.scope-filter', async t => {
 });
 T('replace.no-toggle-buttons', async t => {
   await t.sec('r'); t.eq(await t.ev(() => [!!$('#scopeB'), !!$('#unitB')]), [false, false], '対象切替・モード切替ボタンは無い');
-  t.eq(await t.ev(() => [...document.querySelectorAll('#rail button[data-sec]')].map(b => b.dataset.sec).join('')), 'qirxo', '左メニュー: フィルター/点検/一括変更/条件式/出力');
+  t.eq(await t.ev(() => [...document.querySelectorAll('#rail button[data-sec]')].map(b => b.dataset.sec).join('')), 'qirxo', '左メニュー: フィルター/点検/検索置換/条件式/出力');
 });
 T('replace.string-vs-item', async t => {
   const g0 = await t.grid(); await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.p.fill('#rQ', '紙・'); await t.p.fill('#rRep', '和紙・'); await t.settle(400);
@@ -456,6 +456,7 @@ T('replace.colors', async t => {
     return [at(x + 5, y + 3), at(x + .5, y + 8)] }, [c, sel]);
   t.eq(await px(8), ['#a8dfb6', '#7fb0f5'], '置換セルは緑、該当列は青線');
   t.eq((await px(2))[0], '#e6f6ea', '対象行は薄緑'); t.eq((await px(2, true))[0], await t.ev(() => mulC(RC.sel, RC.sl)), '選んだ列は乗算');
+  await t.ev(() => { S.csel = new Set(); rowToggle([...S.rp.selRows][0]); draw() }); t.eq(await t.ev(() => { const r = [...S.rp.off][0]; return [repBg(false, false, S.rp.cand.has(r), false, false, false), S.rp.selRows.has(r)] }), ['#e6f6ea', false], '対象外の行も薄緑'); await t.ev(() => { rowToggle([...S.rp.off][0]) });
   await t.ev(() => { S.csel = new Set(); draw() }); await t.p.click('#subGo'); await t.settle(300);
   t.ok(await t.ev(() => { draw(); return $('.pager').classList.contains('rp') && S.wb.sheets[0].changed.size > 0 && repBg(false, false, false, false, false, false) === '#ffffff' }), '変更済みの色は付けない');
 });
@@ -603,14 +604,14 @@ T('ui.hint-tooltips', async t => {
 });
 T('ui.rail-hover-labels', async t => {
   const btns = await t.ev(() => [...document.querySelectorAll('#rail button')].map(b => ({ txt: b.querySelector('.rl').textContent, al: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), title: b.title })));
-  t.eq(btns.map(x => x.txt), ['ファイル', 'フィルター', '点検', '一括変更', '条件式', '出力'], 'ラベル文言'); t.ok(btns.every(x => x.svg && x.al && !x.title), 'アイコン+aria-label(二重ツールチップなし)');
+  t.eq(btns.map(x => x.txt), ['ファイル', 'フィルター', '点検', '検索置換', '条件式', '出力'], 'ラベル文言'); t.ok(btns.every(x => x.svg && x.al && !x.title), 'アイコン+aria-label(二重ツールチップなし)');
   const vis = i => t.ev(i => { const l = document.querySelectorAll('#rail .rl')[i], r = l.getBoundingClientRect(), s = getComputedStyle(l); return { v: s.visibility === 'visible' && +s.opacity > .5, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, right: r.left >= document.querySelector('#rail').getBoundingClientRect().right } }, i);
   await t.settle(200); for (let i = 0; i < 4; i++) t.ok(!(await vis(i)).v, `通常時はラベル非表示(${i})`);
   t.ok(await t.ev(() => getComputedStyle(document.querySelector('#rail')).overflow === 'visible'), 'レールがラベルを切らない');
   for (let i = 0; i < 4; i++) { const bb = await t.p.locator('#rail button').nth(i).boundingBox(); await t.p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await t.settle(250); const v = await vis(i); t.ok(v.v && v.inside && v.right, `ホバーでラベル表示(${i}) ${j(v)}`); for (let k = 0; k < 4; k++) if (k !== i) t.ok(!(await vis(k)).v, '他のラベルは出ない') }
   await t.p.mouse.move(700, 400); await t.p.locator('#rail button').nth(1).focus(); await t.p.keyboard.press('Tab'); await t.p.keyboard.press('Shift+Tab'); await t.settle(250); t.ok((await vis(1)).v, 'キーボードフォーカスでもラベル表示');
   const w = await t.ev(() => document.querySelector('#rail').getBoundingClientRect().width); t.ok(w <= 46, `レールが細い(${w}px)`);
-  t.ok(await t.ev(() => ![...document.querySelectorAll('#rail .ri svg path')].some(p => p.getAttribute('d') === P.repl)), '一括変更のアイコンは切り替えマーク(⇄)と別');
+  t.ok(await t.ev(() => ![...document.querySelectorAll('#rail .ri svg path')].some(p => p.getAttribute('d') === P.repl)), '検索置換のアイコンは切り替えマーク(⇄)と別');
 });
 T('ui.rail-over-dropzone', async t => {
   const t2 = await open(t.browser, { file: false }); const r = await t2.ev(() => { const rail = document.querySelector('#rail').getBoundingClientRect(), dz = document.querySelector('#drop').getBoundingClientRect(); return { gap: Math.round(dz.left - rail.right), zr: +getComputedStyle(document.querySelector('#rail')).zIndex, zd: +getComputedStyle(document.querySelector('#drop')).zIndex } });

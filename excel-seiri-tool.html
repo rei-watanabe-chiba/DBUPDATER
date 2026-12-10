@@ -325,7 +325,7 @@ header .wb{padding:0}
     <button type="button" id="rOpen" aria-label="ファイル"><span class="ri"></span><span class="rl">ファイル</span></button>
     <button type="button" data-sec="q" class="on" disabled aria-label="フィルター"><span class="ri"></span><span class="rl">フィルター</span><span class="cnt" id="qCnt"></span></button>
     <button type="button" data-sec="i" disabled aria-label="点検"><span class="ri"></span><span class="rl">点検</span><span class="cnt" id="iCnt"></span></button>
-    <button type="button" data-sec="r" disabled aria-label="一括変更"><span class="ri"></span><span class="rl">一括変更</span><span class="cnt" id="rCnt"></span></button>
+    <button type="button" data-sec="r" disabled aria-label="検索置換"><span class="ri"></span><span class="rl">検索置換</span><span class="cnt" id="rCnt"></span></button>
     <button type="button" data-sec="x" disabled aria-label="条件式"><span class="ri"></span><span class="rl">条件式</span><span class="cnt" id="xCnt"></span></button>
     <button type="button" data-sec="o" disabled aria-label="出力"><span class="ri"></span><span class="rl">出力</span></button>
   </nav>
@@ -397,8 +397,7 @@ header .wb{padding:0}
         <span class="leg std"><i style="width:16px;height:10px;background:#f0f1f3;border:1px solid #d0d3d8"></i>フィルター結果</span>
         <span class="leg std"><i style="width:16px;height:10px;background:#fff4c2;border:1px solid #e6d98a"></i>変更済み</span>
         <span class="leg rpl"><i style="width:16px;height:10px;background:#a8dfb6"></i>置換されるセル</span>
-        <span class="leg rpl"><i style="width:16px;height:10px;background:#e6f6ea;border:1px solid #cfe6d6"></i>置換対象の行</span>
-        <span class="leg rpl"><i style="width:16px;height:10px;background:#e9f1fd;border:1px solid #cdddf6"></i>対象外(有効な値あり)</span>
+        <span class="leg rpl"><i style="width:16px;height:10px;background:#e6f6ea;border:1px solid #cfe6d6"></i>有効な値の行</span>
         <span class="leg rpl"><i style="width:12px;height:10px;border:2px solid #7fb0f5"></i>該当列</span>
         <span>見出しクリックで並べ替え</span>
       </div>
@@ -661,7 +660,7 @@ function renderFile(){
   box.innerHTML=`<button type="button" id="fOpen" class="primary" data-a="open">ファイルを開く</button><div class="fi">${esc(S.wb.name)} ／ シート: ${esc(sh.name)}</div>`
     +sec('h','見出し行',sus>0?'要確認':`${sh.hr+1}行目`,hb,sus>0)
     +sec('i','ID列',cfg.id<0?'指定なし':esc(colLabel(cfg.id)),idb)
-    +sec('c','列の設定',`表示 ${vcount()}/${sh.ncols}`,'<div class="fcv"><button type="button" data-a="cvall">すべて表示</button><button type="button" data-a="cvone" title="固定列だけを表示">最小表示</button></div>'+colRows()+'<div class="muted">チェック=表示、鍵=保護(手入力・一括変更などで書き換えない)、ピン=左端に固定。</div>')
+    +sec('c','列の設定',`表示 ${vcount()}/${sh.ncols}`,'<div class="fcv"><button type="button" data-a="cvall">すべて表示</button><button type="button" data-a="cvone" title="固定列だけを表示">最小表示</button></div>'+colRows()+'<div class="muted">チェック=表示、鍵=保護(手入力・検索置換などで書き換えない)、ピン=左端に固定。</div>')
     +`<div class="ffoot"><span>${canStore()?'設定はこのブラウザに記憶します':'このPCでは設定を記憶できません(今回のみ有効)'}</span><button type="button" data-a="reset">初期設定に戻す</button></div>`;
   const s=box.querySelector('select[data-a=id]');if(s)s.value=cfg.id}
 $('#sf').addEventListener('click',e=>{const t=e.target.closest('button[data-pin],button[data-lock]');if(t){colToggle(t);return}
@@ -710,7 +709,7 @@ function computeFilter(){
     const toks=k.mode==='exact'?null:k.text.split(/[\s\u3000]+/).filter(Boolean).map(SRCH),
       hit=toks?v=>{const x=SRCH(v);return toks.some(t=>x.includes(t))}:v=>v===k.text;
     for(let c=0;c<sh.ncols;c++)if(!S.fhit.has(c)&&out.some(r=>hit(sh.grid[r][c])))S.fhit.add(c)}}
-/* 先頭表示の対象: フィルター=フィルター結果(解除して全体を見ているとき) / 一括変更=有効な値の行+個別にチェックした行(条件式=変更される行) */
+/* 先頭表示の対象: フィルター=フィルター結果(解除して全体を見ているとき) / 検索置換=有効な値の行+個別にチェックした行(条件式=変更される行) */
 const hasCb=()=>inRepl()&&S.rp.unit!=='expr';
 const viewRows=()=>(S.filterOn&&S.npred)?S.frows:S.sh.all;
 function pinGroup(){
@@ -788,11 +787,11 @@ function fitText(t,maxW,bold){
 function colAt(ax){const cx=G.cx;if(!cx.length||ax<G.gw||ax>=G.W)return-1;let lo=0,hi=cx.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(cx[m]<=ax)lo=m;else hi=m-1}return lo}
 /* 実行対象=緑 / 有効な値の行=青 / フィルター該当(全体表示のとき)=灰 / 変更済み=黄 */
 const cellBg=(ft,sl,ca,cs,ch,pv,hov,rs)=>pv?'#c9ecd3':ch?'#fff4c2':sl&&cs?'#bfe6cb':cs?'#e4eefb':rs?'#d3e3fb':hov?'#f3f8ff':sl?'#e3f5e8':ca?'#dbe8ff':ft?'#f0f1f3':'#fff';
-/* 一括変更の配色: 置換されるセル=緑 / 置換対象の行=薄緑 / 有効な値があり対象外の行=薄青。
+/* 検索置換の配色: 置換されるセル=緑 / 有効な値のある行・置換対象の行=薄緑(対象かどうかはチェックと濃い緑のセルで見分ける)。
    選んだ列・行は SEL を乗算で重ねる。該当列は内側の青線。フィルター外は灰色文字。変更済みの色は付けない */
-const RC={pv:'#a8dfb6',sl:'#e6f6ea',ca:'#e9f1fd',slRn:'#d5efdd',caRn:'#dce8fb',sel:'#d6e6ff',line:'#7fb0f5',off:'#9aa5b1'};
+const RC={pv:'#a8dfb6',sl:'#e6f6ea',slRn:'#d5efdd',sel:'#d6e6ff',line:'#7fb0f5',off:'#9aa5b1'};
 const mulC=(a,b)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*parseInt(b.substr(i,2),16)/255).toString(16).padStart(2,'0')).join('');
-function repBg(pv,sl,ca,hov,cs,rs){let c=pv?RC.pv:sl?RC.sl:ca?RC.ca:hov?'#f3f8ff':'#ffffff';if(cs)c=mulC(c,RC.sel);if(rs)c=mulC(c,RC.sel);return c}
+function repBg(pv,sl,ca,hov,cs,rs){let c=pv?RC.pv:sl||ca?RC.sl:hov?'#f3f8ff':'#ffffff';if(cs)c=mulC(c,RC.sel);if(rs)c=mulC(c,RC.sel);return c}
 function drawCb(cx0,cy,on,dim,col='#1f6feb'){
   const s=Math.round(13*G.k),x=Math.round(cx0-s/2),y=Math.round(cy-s/2);
   g2.fillStyle=on?col:'#fff';g2.fillRect(x,y,s,s);g2.strokeStyle=on?col:dim?'#d0d6dd':'#7b8794';g2.lineWidth=1;g2.strokeRect(x+.5,y+.5,s-1,s-1);
@@ -801,7 +800,7 @@ function requestDraw(){if(!G.raf)G.raf=requestAnimationFrame(draw)}
 function draw(){
   G.raf=0;if(!S.sh||!G.vw)return;
   const w=G.vw,h=G.vh,d=G.dpr,lw=1/d,px1=Math.max(lw,snap(1)),px2=Math.max(lw,snap(2)),k=G.k,rh=G.rh,hh=G.hh,gw=G.gw,pad=snap(BASE.pad*k);
-  const fc=tgtInfo(),isi=!!(fc&&fc.insp),iRows=S.insp.rows,sx=Math.round(sc.scrollLeft*d)/d,sy=Math.round(sc.scrollTop*d)/d,n=S.view.length,vis=G.vis,sh=S.sh,rp=S.rp,rep=inRepl(),hc=hasCb(),pvv=rp.rep===''?'(空欄)':rp.rep,nc=rep&&rp.unit!=='expr';/* nc=一括変更の配色 */
+  const fc=tgtInfo(),isi=!!(fc&&fc.insp),iRows=S.insp.rows,sx=Math.round(sc.scrollLeft*d)/d,sy=Math.round(sc.scrollTop*d)/d,n=S.view.length,vis=G.vis,sh=S.sh,rp=S.rp,rep=inRepl(),hc=hasCb(),pvv=rp.rep===''?'(空欄)':rp.rep,nc=rep&&rp.unit!=='expr';/* nc=検索置換の配色 */
   g2.setTransform(cv.width/w,0,0,cv.height/h,0,0);
   g2.fillStyle='#fff';g2.fillRect(0,0,w,h);g2.textBaseline='middle';g2.textAlign='left';g2.font=G.font;
   const nf=G.nf,fr=G.fr,js=[];
@@ -830,7 +829,7 @@ function draw(){
       g2.fillStyle='#eceff3';g2.fillRect(x+cwid-px1,top,px1,rh);g2.fillRect(x,top+rh-px1,cwid,px1);
       }
     /* 行番号列(固定) */
-    {const rb=sl?RC.slRn:ca?RC.caRn:'#eef2f6';g2.fillStyle=nc?(rs?mulC(rb,RC.sel):rb):rs?'#b9d1f5':sl?'#cfeeda':ca?'#d3e2fb':isft?'#e3e5e8':'#eef2f6'}g2.fillRect(0,top,gw,rh);
+    {const rb=sl||ca?RC.slRn:'#eef2f6';g2.fillStyle=nc?(rs?mulC(rb,RC.sel):rb):rs?'#b9d1f5':sl?'#cfeeda':ca?'#d3e2fb':isft?'#e3e5e8':'#eef2f6'}g2.fillRect(0,top,gw,rh);
     g2.fillStyle='#dfe5eb';g2.fillRect(0,top+rh-px1,gw,px1);g2.fillStyle='#c5cdd6';g2.fillRect(gw-px2,top,px2,rh);
     g2.fillStyle=rs?'#14315f':'#5b6675';g2.font=`${rs?'700 ':''}${G.fs-1}px ${FONTF}`;g2.textAlign='center';
     {const cb=hc?snap(BASE.cb*k):0;if(hc)drawCb(cb/2,my,sl,!rowChk(r),'#177a36');g2.fillStyle=off?RC.off:rs?'#14315f':'#5b6675';g2.fillText(String(r+1),cb+(gw-px2-cb)/2,my)}
@@ -1113,7 +1112,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.bar button[data
   if(a==='undo')undo();else if(a==='redo')redo();else if(a==='cols')toggleCv(b);else if(a==='chgdel')delChanges();
   else if(a==='filter'){S.filterOn=!S.filterOn;S.toTop=1;refreshView()}
   else if(a==='pin'){S.pin=!S.pin;reorderView()}});
-/* 行チェック(一括変更): 有効な値の行は「外す/戻す」、それ以外の行は「追加/外す」。クリックでは並び順を変えない */
+/* 行チェック(検索置換): 有効な値の行は「外す/戻す」、それ以外の行は「追加/外す」。クリックでは並び順を変えない */
 function rowToggle(r){const rp=S.rp;if(!rowChk(r))return;
   if(rp.cand.has(r))rp.selRows.has(r)?rp.off.add(r):rp.off.delete(r);else rp.on.has(r)?rp.on.delete(r):rp.on.add(r);
   touch();updateSel(false,true)}
@@ -1327,7 +1326,7 @@ function autoRepSel(){const rp=S.rp;if(rp.unit!=='item'||rp.mode!=='fuzzy'||rp.r
   const v=t?t.v:rp.q;if(v!==rp.rep){rp.rep=v;$('#rRep').value=v}}
 /* 候補は初期状態ですべて未選択(置換する値は利用者がチェックして選ぶ) */
 function defaultSel(){return new Set()}
-/* 一括変更の対象行 = 表示中の行 × 対象範囲。
+/* 検索置換の対象行 = 表示中の行 × 対象範囲。
    実行対象(selRows) = 有効な値の行(cand)から外した行(off)を除いたもの + 個別に追加した行(on) */
 const candRows=()=>S.frows;
 /* 有効な値の行でない行を個別にチェックしたとき置換するセル(文字列: 一致部分を含むセル / 項目: 対象列のセル、全列検索は候補一覧にある値のセル) */
