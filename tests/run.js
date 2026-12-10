@@ -199,6 +199,12 @@ T('inspect.fix', async t => {
   t.eq(r.a, '洋', '前後の空白を除去'); t.eq(r.b, '山田　太郎', '連続スペースは1つに'); t.eq(r.c, 'A B', '改行は空白1つ'); t.eq(r.d, 'A', '末尾の改行は削除');
   t.eq(r.e, 'xy', '制御文字を除去'); t.eq(r.g, '洋', '除去で現れた末尾空白も取る'); t.eq(r.h, '', '不要な入力は空欄に'); t.eq(r.i, '', 'ゼロ幅だけも空欄に'); t.eq(r.j, '山田　太郎', '正常な値は変えない');
 });
+T('inspect.items-not-squashed', async t => {
+  await t.p.setViewportSize({ width: 1280, height: 480 }); await t.sec('i'); await t.settle(300);
+  const r = await t.ev(() => ({ items: $('#si .iitems').getBoundingClientRect().height, one: $('#si .it').getBoundingClientRect().height, sc: $('#si').scrollHeight > $('#si').clientHeight }));
+  t.ok(r.items >= r.one * 3 - 2, '縦が低い画面でも点検の3項目が潰れない(' + r.items + 'px)'); t.ok(r.sc, 'はみ出す分はパネルのスクロールで見られる');
+  await t.p.setViewportSize({ width: 1400, height: 800 });
+});
 T('inspect.panel', async t => {
   await t.sec('i'); await t.settle(300);
   t.ok(await t.ev(() => $$('#si .iit').length === 3 && !/[①②③]/.test($('#si .iitems').textContent)), '点検項目が縦に3つ(番号なし)');

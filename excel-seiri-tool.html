@@ -79,6 +79,7 @@ svg.i{flex:none;vertical-align:middle}
 .hint1{color:#c0392b;font-size:calc(11px*var(--uf))}
 /* 検索・置換タブ */
 #si{padding:calc(12px*var(--uv)) calc(12px*var(--uh)) calc(14px*var(--uv));overflow:auto}
+#si>*{flex-shrink:0}/* 縦が足りないとき項目が潰れないよう、はみ出す分は #si のスクロールで見せる */
 #si .ih{display:flex;align-items:center;margin-bottom:calc(8px*var(--uv))}#si .ih b{font-size:calc(15px*var(--uf))}
 #si .isec{margin-bottom:calc(14px*var(--uv))}#si h4{margin:0 0 calc(4px*var(--uv));font-size:calc(11.5px*var(--uf));color:var(--sub);font-weight:600}
 #si .t0,#si .t1,#si .t2{--c:#b91c1c;--bg:#fee2e2}
