@@ -104,6 +104,18 @@ T('file.show-buttons', async t => {
   await colBtn(t, 'pin', 5); await t.p.click('#sf [data-a=cvone]'); t.eq(await t.ev(() => G.vis), [5], '固定列だけ'); t.ok(/表示 1\/17/.test(await t.p.textContent('#sf .fs[data-s=c] .fsh')), '要約');
   await t.p.click('#sf [data-a=cvall]'); t.eq(await t.ev(() => G.vis.length), 17, 'すべて表示');
 });
+T('table.target-cols-all', async t => {
+  const hideAll = () => t.ev(() => { S.hidden = new Set(Array.from({ length: S.sh.ncols }, (_, c) => c).filter(c => c !== 0)); cvApply() });
+  const vis = () => t.ev(() => G.vis.slice().sort((a, b) => a - b));
+  await hideAll(); t.eq(await vis(), [0], '条件なし');
+  await t.setFilter(-1, '油彩'); const f = await t.ev(() => Array.from({ length: S.sh.ncols }, (_, c) => c).filter(c => S.frows.some(r => S.sh.grid[r][c].includes('油彩'))));
+  t.ok(f.length && f.length < 17, '該当列がある'); t.eq(await vis(), [...new Set([0, ...f])], 'フィルター: 該当列だけ');
+  await t.setFilter(-1, ''); await t.sec('r'); await t.p.selectOption('#rCol', '-1'); await t.p.fill('#rQ', 'キャンバス'); await t.settle(450);
+  const r = await t.ev(() => { const v = new Set(S.rp.rows.map(x => x.v)); return Array.from({ length: S.sh.ncols }, (_, c) => c).filter(c => S.frows.some(r => v.has(S.sh.grid[r][c]))) });
+  t.ok(r.length && r.length < 17, '候補列がある'); t.eq(await vis(), [...new Set([0, ...r])], '一括変更: 該当列だけ');
+  await t.sec('i'); const i = await t.ev(() => inspStat().col.map((a, c) => a.some(n => n) ? c : -1).filter(c => c >= 0));
+  t.ok(i.length && i.length < 17, '不備の列がある'); t.eq(await vis(), [...new Set([0, ...i])].sort((a, b) => a - b), '点検: 該当列だけ');
+});
 T('file.header-row', async t => {
   const head = await t.ev(() => S.sh.grid[0].slice(0, 3));
   await t.ev(() => { const blank = () => Array(S.sh.ncols).fill(''), title = blank(); title[0] = '収蔵品一覧'; S.sh.grid.unshift(title, blank()); selectSheet(0) });
@@ -435,6 +447,17 @@ T('replace.badge', async t => {
 });
 T('replace.col-pinned', async t => {
   await t.sec('r'); await t.p.click('[data-act=cols]'); await t.p.uncheck('#cvList input[data-c="8"]'); await t.sec('r'); await t.sec('q'); await t.sec('r'); await t.p.selectOption('#rCol', '8'); await t.settle(200); t.ok(await t.ev(() => G.vis.includes(8)), '対象列は非表示指定でも表示');
+});
+
+T('replace.colors', async t => {
+  await t.setRepl(8, 'キャンバス・油彩', ''); await t.p.click('#meth [data-m=part]'); await t.p.fill('#rRep', '油絵'); await t.settle(400); await t.p.click('#subAll'); await t.settle(300);
+  const px = (c, sel) => t.ev(([c, sel]) => { if (sel) S.csel = new Set([c]); draw(); const i = S.view.findIndex(r => S.rp.selRows.has(r)), j = G.vis.indexOf(c); ensureVisible(i, j); draw();
+    const x = colX(j, sc.scrollLeft), y = G.hh + i * G.rh - sc.scrollTop, at = (ax, ay) => '#' + [...g2.getImageData(Math.round(ax * G.dpr), Math.round(ay * G.dpr), 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('');
+    return [at(x + 5, y + 3), at(x + .5, y + 8)] }, [c, sel]);
+  t.eq(await px(8), ['#a8dfb6', '#7fb0f5'], '置換セルは緑、該当列は青線');
+  t.eq((await px(2))[0], '#e6f6ea', '対象行は薄緑'); t.eq((await px(2, true))[0], await t.ev(() => mulC(RC.sel, RC.sl)), '選んだ列は乗算');
+  await t.ev(() => { S.csel = new Set(); draw() }); await t.p.click('#subGo'); await t.settle(300);
+  t.ok(await t.ev(() => { draw(); return $('.pager').classList.contains('rp') && S.wb.sheets[0].changed.size > 0 && repBg(false, false, false, false, false, false) === '#ffffff' }), '変更済みの色は付けない');
 });
 
 /* 条件式 */
