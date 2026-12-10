@@ -5,6 +5,10 @@
 
 ## 2026-12-10
 
+### ユーザーテスト用HTMLを追加(Claude 上で動作確認できる)
+- クラウドで開発してもユーザーが Claude 上で触れるよう、`tools/make_usertest.js` で実アプリ+ダミーデータ埋め込みの `usertest/index.html` を生成し、artifact に公開した。起動時に架空データが自動で読み込まれる。
+- artifact の枠では `alert`/`confirm`/ダウンロードが使えないため、生成物の末尾だけで差し替え(`confirm`は自動で実行扱い+トースト、保存は `downloads` 機能)。アプリ本体・モックの変更なし。
+
 ### 候補一覧の選択行から左端の青線を廃止
 - 選択行の左端に出していた青線(`box-shadow:inset 3px`)を削除。行の塗り(青)と太字だけで選択を示す。
 - モック: replace-2, replace-6

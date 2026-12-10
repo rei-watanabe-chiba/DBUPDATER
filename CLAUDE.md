@@ -7,6 +7,7 @@ Excel(.xlsx)の表記ゆれを検索・一括置換して整理する、ブラ�
 - `excel-seiri-tool.html` — アプリ本体(HTML/CSS/JS 1ファイル、外部依存なし。xlsx の読み書きも自前実装)。
 - `testdata/` — 動作確認用の架空ダミーデータ(`ダミーデータ.xlsx`)と生成スクリプト。実データは `closedata/`(`.gitignore` 済み。コミットしない)。
 - `mock/` — デザインモック。`make_mock.js` が実アプリを testdata で操作して `mock/shots/*.png` と `mock/index.html` を生成する。
+- `tools/make_usertest.js` — ユーザーテスト用HTML(`usertest/index.html`、生成物)を作る。実アプリにダミーデータを埋め込み、起動時に自動で読み込む。artifact の枠で使えない `alert`/`confirm`/ダウンロードだけ生成物の末尾で差し替える(本体は変更しない)。
 - `tests/run.js` — 自動テスト(Playwright)。`npm test` または `node tests/run.js`。
 - `FEATURES.md` — 機能一覧とテストIDの対応表。
 - `CHANGELOG.md` — 改修ログ。
@@ -26,6 +27,7 @@ Excel(.xlsx)の表記ゆれを検索・一括置換して整理する、ブラ�
    - 改修に関係する step には `tag`(改修ログの見出し名)を付ける。
    - `mock/index.html` と `mock/shots/` は生成物なので手で編集しない。
    - モックは artifact にも公開している(slug `c5e8a47d-9fd3-4ef9-a8ce-2b6b52d00af8`)。モックを更新したら `publish_files` で `mock/index.html` と `mock/shots/*.png` を同じ slug へ再公開する(`get_artifact` で base_version を取得)。
+   - ユーザーテスト版も artifact に公開している(slug `901a7a25-cf48-4b89-94aa-d38b1a563487`、`downloads` 宣言済み)。アプリを改修したら `node tools/make_usertest.js` で再生成し、`publish_files` で `usertest/index.html` を `index.html` として同じ slug へ再公開する(`shared_live` は `get_artifact` の read 値)。クラウド開発でもユーザーが Claude 上で動作確認できるようにするため。
 3. **改修したら自動テストを実行する(`node tests/run.js`)。** 出力は要約1行+失敗のみ(`TEST OK/NG pass N / fail N`)。失敗が出たら原因がアプリかテストかを切り分け、アプリの不具合なら直す。仕様変更でテストが古くなった場合だけテストを直す(テストを緩めて通さない)。
    - 機能を追加・変更したら、対応するテストを `tests/run.js` に追加・修正し、`FEATURES.md` の表も更新する。
    - 詳細が必要なときだけ `tests/.result.json`(全件の結果・所要時間)や `--only <ID>` `--verbose` を使う。トークン節約のため、全件の出力を貼らない。
