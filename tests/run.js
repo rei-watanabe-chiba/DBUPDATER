@@ -215,6 +215,11 @@ T('inspect.panel', async t => {
   await t.p.click('#iSb'); await t.p.click('#iDd .iopt[data-c="-1"]'); await t.settle(300);
   t.ok(await t.ev(() => { const i = tgtInfo(); return i.col === -1 && i.cols.has(8) && !i.cols.has(0) }), '全列のときは不備のある列だけが対象列になる');
   await t.p.click('#iSb'); await t.p.click('#iDd .iopt[data-c="8"]'); await t.settle(300);
+  t.eq(await t.ev(() => [...$$('#si .ifb')].map(b => b.textContent).join(',')), 'すべて,不要,不備,数式', '絞り込みは すべて/不要/不備/数式 の4つ');
+  t.ok(await t.ev(() => !$('#iRe') && !$('#si .muted') && $('#iFix').classList.contains('igo')), '再点検ボタン・確認のみの説明文はなく、修正実行ボタンは黄色の実行ボタン');
+  await t.p.click('[data-act=inspon]'); await t.settle(300);
+  t.ok(await t.ev(() => S.insp.only && S.frows.length > 0 && S.frows.length < S.sh.all.length && S.frows.every(r => inspCls(S.sh.grid[r][8], false, S.insp).t > 0)), '不備のみ表示: 不備のあるセルを含む行だけ表示');
+  await t.p.click('[data-act=inspon]'); await t.settle(300); t.ok(await t.ev(() => S.npred === 0), 'もう一度押すと全行に戻る');
   await t.p.click('#si .icr'); await t.settle(300);
   t.ok(await t.ev(() => S.insp.flt && S.frows.length > 0 && S.frows.length < S.sh.all.length), '候補クリックでテーブルが絞り込まれる');
   await t.p.click('#iClr'); await t.settle(200); t.ok(await t.ev(() => S.npred === 0), '解除で全件に戻る');
