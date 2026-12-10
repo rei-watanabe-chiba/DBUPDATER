@@ -164,6 +164,13 @@ T('info.changed-highlight', async t => {
 });
 
 /* ───────── フィルター ───────── */
+T('filter.card-target-col', async t => {
+  await t.p.click('#addCard'); await t.p.selectOption('#cards .qc:nth-child(2) select', { index: 3 }); await t.settle(300);
+  const a = await t.ev(() => ({ act: S.actCard === S.cards[1].id, tg: $$('#cards .tg')[1].textContent, lab: [...$$('#cards .seg label')].map(l => l.textContent)[0] }));
+  t.ok(a.act, '追加・操作した条件カードが選択状態になる'); t.ok(a.tg.startsWith('対象: C'), '対象列がカードに表示される: ' + a.tg); t.eq(a.lab, '部分一致', '検索方法の表記は部分一致');
+  await t.p.click('#cards .qc:nth-child(1) select'); await t.settle(200);
+  t.ok(await t.ev(() => S.actCard === S.cards[0].id && $$('#cards .qc.act').length === 1), 'カードを選ぶと選択が切り替わる');
+});
 T('filter.fuzzy', async t => {
   const { g } = await ref(t); await t.p.click('#addCard'); await t.setFilter(2, '洋'); const exp = g.slice(1).filter(r => r[2] === '洋').length; t.eq(await t.ev(() => S.frows.length), exp, '該当件数'); t.ok((await t.p.textContent('#hit')).includes(String(exp)), '件数表示'); t.eq(await t.p.textContent('#qCnt'), '1');
 });

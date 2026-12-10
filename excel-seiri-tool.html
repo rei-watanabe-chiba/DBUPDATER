@@ -64,6 +64,8 @@ svg.i{flex:none;vertical-align:middle}
 .sh button.primary,button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
 .qc{border:1px solid var(--line);border-radius:8px;padding:calc(8px*var(--uv)) calc(10px*var(--uh));margin-bottom:calc(10px*var(--uv));background:#fafbfc}
 .qc.off{opacity:.5}
+.qc.act{border-color:#f59e0b;background:#fffaf0;box-shadow:0 0 0 1px #f59e0b}
+.qc .tg{font-size:calc(11px*var(--uf));color:#8a5a00;margin:0 0 calc(5px*var(--uv));word-break:break-all}
 .qc .qh{display:flex;justify-content:space-between;align-items:center;font-size:calc(12px*var(--uf));font-weight:600;margin-bottom:calc(5px*var(--uv))}
 .qc .qh button{border:0;background:none;color:var(--sub);padding:0 calc(4px*var(--uh));font-size:calc(16px*var(--uf));line-height:1}
 .qc select,.qc input[type=text]{width:100%;padding:calc(3px*var(--uv)) calc(6px*var(--uh));border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:calc(6px*var(--uv))}
@@ -508,7 +510,7 @@ $('#icCol').innerHTML=IC(P.col,'#66727f');$('#icSrch').innerHTML=IC(P.search,'#6
 
 /* ============ 状態 ============ */
 const OPTS=[['width','全角半角','「ABC」と「ＡＢＣ」'],['case','大・小文字','「ABC」と「abc」'],['kana','ひらがな⇔カタカナ','「ゆず」と「ユズ」'],['sym','記号・スペース','「油彩・紙」と「油彩 紙」'],['glyph','字形の違い','「髙」と「高」、「ー」と「‐」'],['order','語順不同','「油彩・紙」と「紙・油彩」']];
-const S={wb:null,sh:null,view:[],frows:[],fset:new Set(),npred:0,toTop:0,rsel:new Set(),ranchor:null,rh:27,rf:0,rl:0,sort:null,cards:[],cid:0,hidden:new Set(),csel:new Set(),canchor:null,colw:[],colw0:[],filterOn:true,pin:false,slots:[0,1,2,5,3,4,6,7],ns:4,history:[],redo:[],saved:true,
+const S={wb:null,sh:null,view:[],frows:[],fset:new Set(),npred:0,toTop:0,rsel:new Set(),ranchor:null,rh:27,rf:0,rl:0,sort:null,cards:[],cid:0,actCard:null,hidden:new Set(),csel:new Set(),canchor:null,colw:[],colw0:[],filterOn:true,pin:false,slots:[0,1,2,5,3,4,6,7],ns:4,history:[],redo:[],saved:true,
   rp:{col:0,q:'',rep:'',mode:'part',opt:{width:1,case:1,kana:1,sym:1,glyph:1,order:1},unit:'item',xt:[],xres:new Map(),xsk:new Map(),xskc:{},xs:{},xskip:0,rows:[],sel:new Set(),manual:false,ack:false,done:null,selRows:new Set(),eff:new Set(),effv:new Set(),cand:new Set(),off:new Set(),on:new Set(),cr:new Set(),listed:new Set()}};
 const dirty=()=>S.wb&&S.wb.sheets.some(s=>s.changed.size>0);
 window.addEventListener('beforeunload',e=>{if(dirty()&&!S.saved){e.preventDefault();e.returnValue=''}});
@@ -677,10 +679,11 @@ function draw(){
   /* アクティブセル */
   if(G.act&&G.actI>=r0&&G.actI<r1){const j=vis.indexOf(G.act.c);if(j>=0){const x=G.cx[j]-sx,top=hh+G.actI*rh-sy;if(x+cw(j)>gw){g2.strokeStyle='#1f6feb';g2.lineWidth=2;g2.strokeRect(x+1,top+1,cw(j)-2,rh-2)}}}
   /* 見出し */
-  const hd=sh.grid[0]||[];g2.font=G.bfont;
+  const hd=sh.grid[0]||[];g2.font=G.bfont;const fc=actCardObj();
   for(let j=j0;j<j1;j++){
     const c=vis[j],x=G.cx[j]-sx,cwid=cw(j),nx=vis[j+1],cs=S.csel.has(c);
     g2.fillStyle=cs?'#d6e4f7':'#eef2f6';g2.fillRect(x,0,cwid,hh);
+    if(fc&&(fc.col<0||fc.col===c)){g2.fillStyle=fc.col<0?'rgba(245,158,11,.14)':'rgba(245,158,11,.38)';g2.fillRect(x,0,cwid,hh);if(fc.col===c){g2.fillStyle='#f59e0b';g2.fillRect(x,0,cwid,px2*1.5)}}
     const so=S.sort&&S.sort.c===c,aw=so?Math.round(16*k):0;
     g2.fillStyle='#1f2933';g2.fillText(fitText(hd[c]||'',cwid-pad*2-aw,true),x+pad,hh/2);
     if(so){g2.fillStyle='#1f6feb';g2.fillText(S.sort.dir>0?'▲':'▼',x+Math.min(pad+textW(fitText(hd[c]||'',cwid-pad*2-aw,true),true)+4*k,cwid-aw),hh/2)}
@@ -932,14 +935,18 @@ function rowToggle(r){const rp=S.rp;if(!rowChk(r))return;
 function reorderView(){S.view=computeView();S.toTop=1;renderBody();renderBars()}
 
 /* ============ フィルタータブ ============ */
-function addCard(init){S.cards.push({id:++S.cid,col:-1,text:'',mode:'fuzzy',on:true,...init});renderCards();refreshView()}
+function addCard(init){const k={id:++S.cid,col:-1,text:'',mode:'fuzzy',on:true,...init};S.cards.push(k);S.actCard=k.id;renderCards();refreshView();renderTable()}
+const actCardObj=()=>S.cards.find(x=>x.id===S.actCard&&x.on)||null;
+const tgText=k=>k.col<0?'対象: 全列':`対象: ${esc(colLabel(k.col))}${S.hidden.has(k.col)?'(非表示中)':''}`;
+function setActCard(id){if(S.actCard===id)return;S.actCard=id;$$('#cards .qc').forEach(el=>el.classList.toggle('act',+el.dataset.id===id));renderTable()}
 function renderCards(){
   const opts=copts('全列');
-  $('#cards').innerHTML=S.cards.map((k,i)=>`<div class="qc${k.on?'':' off'}" data-id="${k.id}">
+  $('#cards').innerHTML=S.cards.map((k,i)=>`<div class="qc${k.on?'':' off'}${k.id===S.actCard?' act':''}" data-id="${k.id}">
    <div class="qh"><label><input type="checkbox" data-k="on" ${k.on?'checked':''}> 条件${i+1}</label><button data-act="del" title="この条件を削除">×</button></div>
    <select data-k="col">${opts}</select>
+   <div class="tg">${tgText(k)}</div>
    <div class="iw"><input type="text" data-k="text" value="${esc(k.text)}" placeholder="検索文字列" ${k.mode==='blank'?'disabled':''}><button type="button" class="clr" title="入力を消去" aria-label="検索文字列を消去">×</button></div>
-   <div class="seg"><label><input type="radio" name="m${k.id}" value="fuzzy" ${k.mode==='fuzzy'?'checked':''}>あいまい</label><label><input type="radio" name="m${k.id}" value="exact" ${k.mode==='exact'?'checked':''}>完全一致</label><label><input type="radio" name="m${k.id}" value="blank" ${k.mode==='blank'?'checked':''}>空欄</label></div>
+   <div class="seg"><label><input type="radio" name="m${k.id}" value="fuzzy" ${k.mode==='fuzzy'?'checked':''}>部分一致</label><label><input type="radio" name="m${k.id}" value="exact" ${k.mode==='exact'?'checked':''}>完全一致</label><label><input type="radio" name="m${k.id}" value="blank" ${k.mode==='blank'?'checked':''}>空欄</label></div>
    ${k.mode==='blank'&&k.col<0?'<div class="hint1">「空欄」は列を選んでください</div>':''}</div>`).join('')||'<div class="muted">条件なし(全件表示)。「＋ 条件を追加」で絞り込み</div>';
   $$('#cards .qc').forEach(el=>{el.querySelector('select').value=S.cards.find(x=>x.id==el.dataset.id).col})}
 const cardOf=e=>{const el=e.target.closest('.qc');return el&&S.cards.find(x=>x.id==el.dataset.id)};
@@ -949,8 +956,9 @@ $('#cards').addEventListener('change',e=>{const k=cardOf(e);if(!k)return;const t
   if(t.dataset.k==='on'){k.on=t.checked;t.closest('.qc').classList.toggle('off',!k.on)}
   else if(t.dataset.k==='col')k.col=+t.value;
   else if(t.type==='radio')k.mode=t.value;
-  if(t.dataset.k==='col'||t.type==='radio')renderCards();S.toTop=1;refreshView()});
-$('#cards').addEventListener('click',e=>{const c=e.target.closest('.clr');if(c){const i=c.previousElementSibling;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();return}if(e.target.dataset.act==='del'){const k=cardOf(e);S.cards=S.cards.filter(x=>x!==k);renderCards();S.toTop=1;refreshView()}});
+  if(t.dataset.k==='col'||t.type==='radio')renderCards();S.toTop=1;refreshView();renderTable()});
+$('#cards').addEventListener('focusin',e=>{const k=cardOf(e);if(k)setActCard(k.id)});
+$('#cards').addEventListener('click',e=>{const k0=cardOf(e);if(k0)setActCard(k0.id);const c=e.target.closest('.clr');if(c){const i=c.previousElementSibling;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();return}if(e.target.dataset.act==='del'){const k=cardOf(e);S.cards=S.cards.filter(x=>x!==k);renderCards();S.toTop=1;refreshView()}});
 $('#addCard').onclick=()=>{addCard();const t=[...$$('#cards input[data-k=text]')].pop();if(t)t.focus()};
 
 /* ============ 検索・置換タブ ============ */
