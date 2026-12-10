@@ -66,15 +66,15 @@ const STEPS = [
   { screen: 'inspect', id: 'inspect-1', title: '点検: 項目 → 列 → 候補一覧', note: '左メニュー「点検」。点検項目(不要な入力/入力不備/数式エラー)は縦に並び、項目名の横に該当数バッジとトグル。オプションは項目ごとに折りたたみ(現在の設定を要約表示)。対象の列はオンの項目の該当数をバッジ表示。候補一覧は値の内容と不備の中身(空白・改行など)をバッジで表示。対象の列はテーブルでも列全体が色付けされる。',
     tag: '点検パネルを実装案Cに更新(対象=橙・不備=赤、黄色の実行ボタン)',
     run: async p => { await p.reload(); await p.setInputFiles('#file', globalThis.XLSX); await p.waitForFunction(() => S.sh); await p.click('#rail [data-sec=i]'); await p.waitForTimeout(500); } },
-  { screen: 'inspect', id: 'inspect-2', title: '点検: 列を選んで候補をクリックで絞り込み', note: '列「材質・技法」を選ぶと候補は不備のある値だけになる(空白は ␣ で表示)。候補をクリックするとテーブルがその値の行に絞り込まれる。',
-    tag: '点検パネルを実装案Cに更新(対象=橙・不備=赤、黄色の実行ボタン)',
+  { screen: 'inspect', id: 'inspect-2', title: '点検: 列を選んで候補をクリックで選択', note: '列「材質・技法」を選ぶと候補は不備のある値だけになる(空白は ␣ で表示)。候補をクリックすると選択が追加され、その値を含む行が青で表示される(絞り込みはしない)。絞り込みボタンの行の右端に「全て選択/全て解除」。',
+    tag: '点検の候補一覧を複数選択に変更(絞り込み廃止・先頭表示は選択行・選択行は青表示)',
     run: async p => { await p.click('#iSb'); await p.waitForTimeout(300); await p.click('#iDd .iopt[data-c="8"]'); await p.waitForTimeout(300); await p.click('#si .icr'); await p.waitForTimeout(500); } },
-  { screen: 'inspect', id: 'inspect-2b', title: '点検: 不備のみ表示', note: '点検画面ではツールバーの「先頭表示」が「不備のみ表示」に変わり、不備のあるセルを含む行だけを表示する(もう一度押すと全行)。',
-    tag: '点検パネルを実装案Cに更新(対象=橙・不備=赤、黄色の実行ボタン)',
-    run: async p => { await p.click('#iClr'); await p.click('#tbar1 [data-act=inspon]'); await p.waitForTimeout(500); } },
+  { screen: 'inspect', id: 'inspect-2b', title: '点検: 選択した候補の行を先頭表示', note: 'ツールバーの「先頭表示」は、候補一覧で選択した値の行を先頭へ移動する(未選択のときは押せない)。フィルターや一括変更の対象行には影響しない。',
+    tag: '点検の候補一覧を複数選択に変更(絞り込み廃止・先頭表示は選択行・選択行は青表示)',
+    run: async p => { await p.click('#si .icr >> nth=1'); await p.click('#tbar1 [data-act=pin]'); await p.waitForTimeout(500); } },
   { screen: 'inspect', id: 'inspect-3', title: '点検: 不備を修正', note: '一括変更と同じ作りの黄色い「修正を実行」ボタンで整える(取り消し可能)。数式エラーは確認のみ。',
     tag: '点検パネルを実装案Cに更新(対象=橙・不備=赤、黄色の実行ボタン)',
-    run: async p => { await p.click('#tbar1 [data-act=inspon]'); await p.click('#iFix'); await p.waitForTimeout(500); } },
+    run: async p => { await p.click('#tbar1 [data-act=pin]'); await p.click('#iNone'); await p.click('#iFix'); await p.waitForTimeout(500); } },
 ];
 
 (async () => {
