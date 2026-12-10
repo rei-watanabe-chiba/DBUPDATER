@@ -212,7 +212,8 @@ T('inspect.panel', async t => {
   await t.p.click('#si .iosum[data-o="1"]'); await t.settle(200);
   t.ok(await t.ev(() => $$('#si .iop').length === 1 && $('#si .iosum[data-o="1"]').textContent.includes('空白・改行・制御文字')), '開くとオプションが出る');
   await t.p.click('#si .it:nth-child(1) .isw'); await t.settle(200);
-  t.ok(await t.ev(() => !S.insp.on[0] && $$('#si .iosum').length === 2), '項目をオフにするとオプションごと畳まれる'); await t.p.click('#si .it.off .isw'); await t.settle(200);
+  t.ok(await t.ev(() => !S.insp.on[0] && $$('#si .iosum').length === 2), '項目をオフにするとオプションごと畳まれる');
+  t.ok(await t.ev(() => { const b = $('#si .it.off .ib'); return b && b.textContent.trim() !== '' && getComputedStyle(b).color === 'rgb(138, 148, 161)' }), 'オフの項目は件数バッジを残したまま灰色にする'); await t.p.click('#si .it.off .isw'); await t.settle(200);
   const before = await t.ev(() => { const g = S.sh.grid; let c = 0; for (const r of S.sh.all) if (/^\s|\s$/.test(g[r][8])) c++; return c });
   t.ok(before > 0, 'ダミーに末尾空白の値がある');
   await t.p.click('#iSb'); await t.p.click('#iDd .iopt[data-c="8"]'); await t.settle(300);
