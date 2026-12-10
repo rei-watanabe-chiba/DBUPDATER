@@ -201,14 +201,20 @@ T('inspect.fix', async t => {
 });
 T('inspect.panel', async t => {
   await t.sec('i'); await t.settle(300);
-  t.ok(await t.ev(() => $$('#si .iit').length === 3), '点検項目が縦に3つ'); t.ok(await t.ev(() => $$('#si .iop').length === 3), 'オンの項目の下にオプションが出る');
-  await t.p.click('#si .iit:nth-of-type(1) .isw'); await t.settle(200);
-  t.ok(await t.ev(() => !S.insp.on[0] && $$('#si .iop').length === 2), '項目をオフにするとオプションが畳まれる'); await t.p.click('#si .iit.off .isw'); await t.settle(200);
+  t.ok(await t.ev(() => $$('#si .iit').length === 3 && !/[①②③]/.test($('#si .iitems').textContent)), '点検項目が縦に3つ(番号なし)');
+  t.ok(await t.ev(() => $$('#si .iosum').length === 3 && $$('#si .iop').length === 0), 'オプションは初期は折りたたみ(現在の設定を要約表示)');
+  await t.p.click('#si .iosum[data-o="1"]'); await t.settle(200);
+  t.ok(await t.ev(() => $$('#si .iop').length === 1 && $('#si .iosum[data-o="1"]').textContent.includes('空白・改行・制御文字')), '開くとオプションが出る');
+  await t.p.click('#si .it:nth-child(1) .isw'); await t.settle(200);
+  t.ok(await t.ev(() => !S.insp.on[0] && $$('#si .iosum').length === 2), '項目をオフにするとオプションごと畳まれる'); await t.p.click('#si .it.off .isw'); await t.settle(200);
   const before = await t.ev(() => { const g = S.sh.grid; let c = 0; for (const r of S.sh.all) if (/^\s|\s$/.test(g[r][8])) c++; return c });
   t.ok(before > 0, 'ダミーに末尾空白の値がある');
-  t.ok(await t.ev(() => Object.keys(G.ib).length > 0), 'テーブル見出しに⚠バッジが出る');
   await t.p.click('#iSb'); await t.p.click('#iDd .iopt[data-c="8"]'); await t.settle(300);
-  t.ok(await t.ev(() => $$('#si .icr').every(e => /不備|不要|エラー|数式/.test(e.textContent))), '列選択後、候補一覧は不備のある値だけ');
+  t.ok(await t.ev(() => $$('#si .icr').every(e => /空白|改行|制御文字|不要|エラー|数式/.test(e.textContent))), '列選択後、候補一覧は不備のある値だけ(バッジは中身を表示)');
+  t.ok(await t.ev(() => !!tgtInfo() && tgtInfo().col === 8), '点検で選んだ列がテーブルの対象列になる');
+  await t.p.click('#iSb'); await t.p.click('#iDd .iopt[data-c="-1"]'); await t.settle(300);
+  t.ok(await t.ev(() => { const i = tgtInfo(); return i.col === -1 && i.cols.has(8) && !i.cols.has(0) }), '全列のときは不備のある列だけが対象列になる');
+  await t.p.click('#iSb'); await t.p.click('#iDd .iopt[data-c="8"]'); await t.settle(300);
   await t.p.click('#si .icr'); await t.settle(300);
   t.ok(await t.ev(() => S.insp.flt && S.frows.length > 0 && S.frows.length < S.sh.all.length), '候補クリックでテーブルが絞り込まれる');
   await t.p.click('#iClr'); await t.settle(200); t.ok(await t.ev(() => S.npred === 0), '解除で全件に戻る');

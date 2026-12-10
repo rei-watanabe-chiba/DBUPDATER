@@ -64,13 +64,13 @@ svg.i{flex:none;vertical-align:middle}
 .sh button.primary,button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
 .qc{border:1px solid var(--line);border-radius:8px;padding:calc(8px*var(--uv)) calc(10px*var(--uh));margin-bottom:calc(10px*var(--uv));background:#fafbfc}
 .qc.off{opacity:.5}
-.qc.act{border-color:#f59e0b;background:#fffaf0;box-shadow:0 0 0 1px #f59e0b}
+.qc.act{border-color:#0d9488;background:#f3fbfa;box-shadow:0 0 0 1px #0d9488}
 .qc .cl{margin:calc(-2px*var(--uv)) 0 calc(6px*var(--uv));border:1px solid var(--line);border-radius:6px;background:#fff;max-height:calc(190px*var(--uv));overflow:auto}
 .qc .ci{display:flex;gap:6px;padding:calc(3px*var(--uv)) calc(6px*var(--uh));font-size:calc(12px*var(--uf));cursor:pointer;border-bottom:1px solid #eceff3}
 .qc .ci:hover{background:#eaf1ff}.qc .ci.cur{background:#dbe8ff;font-weight:700}
 .qc .ci code{flex:1;min-width:0;font:inherit;word-break:break-all;white-space:pre-wrap}.qc .ci .n{color:var(--sub);white-space:nowrap}
 .qc .cm{padding:calc(3px*var(--uv)) calc(6px*var(--uh));font-size:calc(11px*var(--uf));color:var(--sub)}
-.qc .tg{font-size:calc(11px*var(--uf));color:#8a5a00;margin:0 0 calc(5px*var(--uv));word-break:break-all}
+.qc .tg{font-size:calc(11px*var(--uf));color:#0b6f66;margin:0 0 calc(5px*var(--uv));word-break:break-all}
 .qc .qh{display:flex;justify-content:space-between;align-items:center;font-size:calc(12px*var(--uf));font-weight:600;margin-bottom:calc(5px*var(--uv))}
 .qc .qh button{border:0;background:none;color:var(--sub);padding:0 calc(4px*var(--uh));font-size:calc(16px*var(--uf));line-height:1}
 .qc select,.qc input[type=text]{width:100%;padding:calc(3px*var(--uv)) calc(6px*var(--uh));border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:calc(6px*var(--uv))}
@@ -80,19 +80,19 @@ svg.i{flex:none;vertical-align:middle}
 /* 検索・置換タブ */
 #si{padding:calc(12px*var(--uv)) calc(12px*var(--uh)) calc(14px*var(--uv));overflow:auto}
 #si .ih{display:flex;align-items:center;margin-bottom:calc(8px*var(--uv))}#si .ih b{font-size:calc(15px*var(--uf))}
-#si .isec{margin-bottom:calc(14px*var(--uv))}#si h4{margin:0 0 calc(6px*var(--uv));font-size:calc(12.5px*var(--uf));display:flex;align-items:center;gap:6px}#si h4 small{font-weight:400;color:var(--sub);font-size:calc(11.5px*var(--uf))}
-#si .inum{width:18px;height:18px;border-radius:50%;background:#14213d;color:#fff;font-size:11px;display:grid;place-items:center;flex:none}
+#si .isec{margin-bottom:calc(14px*var(--uv))}#si h4{margin:0 0 calc(4px*var(--uv));font-size:calc(11.5px*var(--uf));color:var(--sub);font-weight:600}
 #si .t0{--c:#d97706;--bg:#fff1d6}#si .t1{--c:#e11d48;--bg:#ffe3ea}#si .t2{--c:#7c3aed;--bg:#efe6ff}
 .ib{display:inline-flex;align-items:center;font-size:calc(11px*var(--uf));font-weight:700;color:var(--c);background:var(--bg);border:1px solid var(--c);border-radius:10px;padding:0 calc(7px*var(--uh));line-height:1.5;white-space:nowrap}
 .ib.z{opacity:.35}.ib.ok{--c:#14632c;--bg:#e3f6e8}
-#si .iitems{border:1px solid var(--line);border-radius:8px;overflow:hidden}
-#si .iit{display:flex;align-items:center;gap:8px;padding:calc(6px*var(--uv)) calc(10px*var(--uh));background:#fff}#si .iit.off{background:#fafbfc}#si .iit.off .itx{opacity:.55}
-#si .itx{flex:1;min-width:0}#si .itx b{font-size:calc(13px*var(--uf))}#si .itx .d{font-size:calc(11px*var(--uf));color:var(--sub)}
+#si .iitems{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:calc(10px*var(--uv))}
+#si .it{border-bottom:1px solid #eceff3;background:#fff}#si .it:last-child{border:0}#si .it.off{background:#fafbfc}#si .it.off .iit b{color:#8a94a1}
+#si .iit{display:flex;align-items:center;gap:8px;padding:calc(6px*var(--uv)) calc(10px*var(--uh));min-height:calc(34px*var(--uv))}#si .iit b{font-size:calc(13px*var(--uf))}
+#si .iob{padding:0 calc(10px*var(--uh)) calc(6px*var(--uv))}
+#si .iosum{border:0;background:none;padding:0;font-size:calc(11.5px*var(--uf));color:var(--sub);cursor:pointer;text-align:left}#si .iosum:hover{background:none;color:#1f2933}#si .iosum em{font-style:normal;color:#8a94a1;margin-left:6px}
+#si .iop{padding-top:calc(4px*var(--uv));font-size:calc(12px*var(--uf));color:#3d4753;display:flex;flex-wrap:wrap;gap:2px 12px}#si .iop label{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
 #si .isw{display:flex;cursor:pointer}#si .isw input{position:absolute;opacity:0;width:0;height:0}
 #si .sw{width:34px;height:19px;border-radius:10px;background:#c5cdd6;position:relative;flex:none;transition:.15s}#si .sw::after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.15s}
 #si .isw input:checked+.sw{background:var(--c)}#si .isw input:checked+.sw::after{left:17px}#si .isw input:focus-visible+.sw{outline:2px solid var(--acc);outline-offset:2px}
-#si .iop{padding:calc(4px*var(--uv)) calc(10px*var(--uh)) calc(7px*var(--uv)) calc(52px*var(--uh));background:#fafbfc;border-top:1px dashed #e3e7ec;font-size:calc(12px*var(--uf));display:flex;flex-wrap:wrap;gap:2px 12px}
-#si .iit+.iop,#si .iop+.iit{border-top:1px solid #eceff3}#si .iop .ol{width:100%;color:var(--sub);font-size:calc(11px*var(--uf))}#si .iop label{display:flex;align-items:center;gap:4px;cursor:pointer}
 #si .isel{position:relative}#si .isb{width:100%;display:flex;align-items:center;gap:6px;padding:calc(6px*var(--uv)) calc(10px*var(--uh));border-color:#9bbcf0;border-radius:8px;text-align:left}
 #si .bs{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
 #si .idd{position:absolute;z-index:6;left:0;right:0;top:100%;margin-top:3px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.14);max-height:calc(300px*var(--uv));overflow:auto;display:none}#si .idd.on{display:block}
@@ -100,8 +100,8 @@ svg.i{flex:none;vertical-align:middle}
 #si .icl{border:1px solid var(--line);border-radius:8px;overflow:hidden}
 #si .ich{display:flex;gap:6px;align-items:center;padding:calc(5px*var(--uv)) calc(10px*var(--uh));background:#f7f8fa;border-bottom:1px solid var(--line);font-size:calc(12px*var(--uf))}
 #si .ifl{display:flex;gap:4px;flex-wrap:wrap}#si .ifb{border-radius:11px;padding:0 calc(9px*var(--uh));font-size:calc(11.5px*var(--uf))}#si .ifb.on{background:#14213d;color:#fff;border-color:#14213d}
-#si .iflt{padding:calc(4px*var(--uv)) calc(10px*var(--uh));background:#fff3dc;font-size:calc(12px*var(--uf));border-bottom:1px solid #f4c46a;display:flex;gap:6px;align-items:center}
-#si .icr{display:flex;align-items:center;gap:6px;padding:calc(5px*var(--uv)) calc(10px*var(--uh));border-bottom:1px solid #eceff3;cursor:pointer;font-size:calc(13px*var(--uf))}#si .icr:hover{background:#f3f7ff}#si .icr.sel{background:#fff3dc}
+#si .iflt{padding:calc(4px*var(--uv)) calc(10px*var(--uh));background:#eaf1ff;font-size:calc(12px*var(--uf));border-bottom:1px solid #c9dbf7;display:flex;gap:6px;align-items:center}
+#si .icr{display:flex;align-items:center;gap:6px;padding:calc(5px*var(--uv)) calc(10px*var(--uh));border-bottom:1px solid #eceff3;cursor:pointer;font-size:calc(13px*var(--uf))}#si .icr:hover{background:#f3f7ff}#si .icr.sel{background:#dbe8ff}
 #si .icr code{flex:1;min-width:0;font:inherit;word-break:break-all;white-space:pre-wrap}#si .icr .n,#si .ich .n{color:var(--sub);font-size:calc(12px*var(--uf));white-space:nowrap}
 #si .sp{color:#f59e0b;font-weight:700;background:#fff3dc;border-radius:2px}#si .fxm{color:#7c3aed;font-weight:700}
 #si .iem{padding:calc(12px*var(--uv));text-align:center;color:var(--sub);font-size:calc(12.5px*var(--uf))}
@@ -546,7 +546,7 @@ $('#icCol').innerHTML=IC(P.col,'#66727f');$('#icSrch').innerHTML=IC(P.search,'#6
 
 /* ============ 状態 ============ */
 const OPTS=[['width','全角半角','「ABC」と「ＡＢＣ」'],['case','大・小文字','「ABC」と「abc」'],['kana','ひらがな⇔カタカナ','「ゆず」と「ユズ」'],['sym','記号・スペース','「油彩・紙」と「油彩 紙」'],['glyph','字形の違い','「髙」と「高」、「ー」と「‐」'],['order','語順不同','「油彩・紙」と「紙・油彩」']];
-const S={wb:null,sh:null,view:[],frows:[],fset:new Set(),npred:0,toTop:0,rsel:new Set(),ranchor:null,rh:27,rf:0,rl:0,sort:null,cards:[],cid:0,actCard:null,insp:{on:[true,true,true],sym:false,gs:{ws:true,nl:true,ct:true},fm:'err',col:-1,ft:'bad',flt:null,dd:false},hidden:new Set(),csel:new Set(),canchor:null,colw:[],colw0:[],filterOn:true,pin:false,slots:[0,1,2,5,3,4,6,7],ns:4,history:[],redo:[],saved:true,
+const S={wb:null,sh:null,view:[],frows:[],fset:new Set(),npred:0,toTop:0,rsel:new Set(),ranchor:null,rh:27,rf:0,rl:0,sort:null,cards:[],cid:0,actCard:null,insp:{on:[true,true,true],sym:false,gs:{ws:true,nl:true,ct:true},fm:'err',open:[false,false,false],col:-1,ft:'bad',flt:null,dd:false},hidden:new Set(),csel:new Set(),canchor:null,colw:[],colw0:[],filterOn:true,pin:false,slots:[0,1,2,5,3,4,6,7],ns:4,history:[],redo:[],saved:true,
   rp:{col:0,q:'',rep:'',mode:'part',opt:{width:1,case:1,kana:1,sym:1,glyph:1,order:1},unit:'item',xt:[],xres:new Map(),xsk:new Map(),xskc:{},xs:{},xskip:0,rows:[],sel:new Set(),manual:false,ack:false,done:null,selRows:new Set(),eff:new Set(),effv:new Set(),cand:new Set(),off:new Set(),on:new Set(),cr:new Set(),listed:new Set()}};
 const dirty=()=>S.wb&&S.wb.sheets.some(s=>s.changed.size>0);
 window.addEventListener('beforeunload',e=>{if(dirty()&&!S.saved){e.preventDefault();e.returnValue=''}});
@@ -681,7 +681,7 @@ function requestDraw(){if(!G.raf)G.raf=requestAnimationFrame(draw)}
 function draw(){
   G.raf=0;if(!S.sh||!G.vw)return;
   const w=G.vw,h=G.vh,d=G.dpr,lw=1/d,px1=Math.max(lw,snap(1)),px2=Math.max(lw,snap(2)),k=G.k,rh=G.rh,hh=G.hh,gw=G.gw,pad=snap(BASE.pad*k);
-  const sx=Math.round(sc.scrollLeft*d)/d,sy=Math.round(sc.scrollTop*d)/d,n=S.view.length,vis=G.vis,sh=S.sh,rp=S.rp,rep=inRepl(),hc=hasCb(),pvv=rp.rep===''?'(空欄)':rp.rep;
+  const fc=tgtInfo(),sx=Math.round(sc.scrollLeft*d)/d,sy=Math.round(sc.scrollTop*d)/d,n=S.view.length,vis=G.vis,sh=S.sh,rp=S.rp,rep=inRepl(),hc=hasCb(),pvv=rp.rep===''?'(空欄)':rp.rep;
   g2.setTransform(cv.width/w,0,0,cv.height/h,0,0);
   g2.fillStyle='#fff';g2.fillRect(0,0,w,h);g2.textBaseline='middle';g2.textAlign='left';g2.font=G.font;
   let j0=0;while(j0<vis.length&&G.cx[j0]+cw(j0)<=sx+gw)j0++;
@@ -693,6 +693,7 @@ function draw(){
     for(let j=j0;j<j1;j++){
       const c=vis[j],x=G.cx[j]-sx,cwid=cw(j),nx=vis[j+1],k2=KEY(r,c),v=row[c],pv=!!tc&&tc.includes(c),isf=sh.fcells.has(k2);
       g2.fillStyle=cellBg(isft,sl,ca,S.csel.has(c),sh.changed.has(k2),pv,hov,rs&&!rep);g2.fillRect(x,top,cwid,rh);
+      if(fc&&tgHit(fc,c)){g2.fillStyle=TGC.body;g2.fillRect(x,top,cwid,rh)}
       const tw=cwid-pad*2;
       if(pv){
         g2.save();g2.beginPath();g2.rect(x,top,cwid-px1,rh);g2.clip();
@@ -715,16 +716,14 @@ function draw(){
   /* アクティブセル */
   if(G.act&&G.actI>=r0&&G.actI<r1){const j=vis.indexOf(G.act.c);if(j>=0){const x=G.cx[j]-sx,top=hh+G.actI*rh-sy;if(x+cw(j)>gw){g2.strokeStyle='#1f6feb';g2.lineWidth=2;g2.strokeRect(x+1,top+1,cw(j)-2,rh-2)}}}
   /* 見出し */
-  const hd=sh.grid[0]||[];g2.font=G.bfont;const fc=actCardObj();G.ib={};
+  const hd=sh.grid[0]||[];g2.font=G.bfont;
   for(let j=j0;j<j1;j++){
     const c=vis[j],x=G.cx[j]-sx,cwid=cw(j),nx=vis[j+1],cs=S.csel.has(c);
     g2.fillStyle=cs?'#d6e4f7':'#eef2f6';g2.fillRect(x,0,cwid,hh);
-    if(fc&&(fc.col<0||fc.col===c)){g2.fillStyle=fc.col<0?'rgba(245,158,11,.14)':'rgba(245,158,11,.38)';g2.fillRect(x,0,cwid,hh);if(fc.col===c){g2.fillStyle='#f59e0b';g2.fillRect(x,0,cwid,px2*1.5)}}
-    const ibn=inspHdr(c),ibt=ibn&&cwid>=70?'⚠'+ibn.toLocaleString():'',ibw=ibt?Math.ceil(g2.measureText(ibt).width)+Math.round(10*k):0;
-    const so=S.sort&&S.sort.c===c,aw=(so?Math.round(16*k):0)+(ibw?ibw+Math.round(4*k):0);
+    if(fc){const th=tgHit(fc,c);if(th||(fc.col<0&&!fc.cols)){g2.fillStyle=th?TGC.hd:TGC.hdAll;g2.fillRect(x,0,cwid,hh);if(th){g2.fillStyle=TGC.bar;g2.fillRect(x,0,cwid,px2*1.5)}}}
+    const so=S.sort&&S.sort.c===c,aw=so?Math.round(16*k):0;
     g2.fillStyle='#1f2933';g2.fillText(fitText(hd[c]||'',cwid-pad*2-aw,true),x+pad,hh/2);
     if(so){g2.fillStyle='#1f6feb';g2.fillText(S.sort.dir>0?'▲':'▼',x+Math.min(pad+textW(fitText(hd[c]||'',cwid-pad*2-aw,true),true)+4*k,cwid-aw),hh/2)}
-    if(ibt){const bx=x+cwid-ibw-Math.round(5*k),bh=Math.round(18*k),by=(hh-bh)/2;g2.fillStyle='#f59e0b';g2.beginPath();if(g2.roundRect)g2.roundRect(bx,by,ibw,bh,bh/2);else g2.rect(bx,by,ibw,bh);g2.fill();g2.fillStyle='#fff';g2.textAlign='center';g2.fillText(ibt,bx+ibw/2,hh/2+px1);g2.textAlign='left';G.ib[c]={l:G.cx[j]+cwid-ibw-Math.round(5*k),r:G.cx[j]+cwid-Math.round(5*k)}}
     g2.fillStyle='#c5cdd6';g2.fillRect(x,hh-px1,cwid,px1);g2.fillStyle='#d5dbe2';g2.fillRect(x+cwid-px1,0,px1,hh);
     if(G.hotRs===c){g2.fillStyle='#1f6feb';g2.fillRect(x+cwid-px2*1.5,0,px2*1.5,hh)}}
   g2.fillStyle='#eef2f6';g2.fillRect(0,0,gw,hh);
@@ -796,7 +795,7 @@ sc.addEventListener('click',e=>{
   if(G.skip||!S.sh)return;const h=hit(e);if(h.t==='none')return;sc.focus({preventScroll:true});
   if(h.t==='corner'){const v=visCols();S.csel=v.every(c=>S.csel.has(c))?new Set():new Set(v);S.canchor=v[0]??null;renderTable();return}
   if(h.t==='head'){
-    const c=h.c,bi=G.ib&&G.ib[c];if(bi){const ax=e.clientX-sc.getBoundingClientRect().left+sc.scrollLeft;if(ax>=bi.l&&ax<=bi.r){goInsp(c);return}}
+    const c=h.c;
     if(e.shiftKey){const a=S.canchor??c,lo=Math.min(a,c),hi=Math.max(a,c);S.csel=new Set(visCols().filter(x=>x>=lo&&x<=hi));if(S.canchor==null)S.canchor=c;renderTable();return}
     if(e.ctrlKey||e.metaKey){S.csel.has(c)?S.csel.delete(c):S.csel.add(c);S.canchor=c;renderTable();return}
     const only=S.csel.size===1&&S.csel.has(c);S.csel=new Set([c]);S.canchor=c;
@@ -983,6 +982,11 @@ function candHtml(k){if(k.mode!=='exact')return'';if(k.col<0)return'<div class="
   if(!l.length)return'<div class="cm">該当する値はありません</div>';
   return l.slice(0,CAND_MAX).map(([v,n])=>`<div class="ci${v===q?' cur':''}" data-v="${esc(v)}" role="button"><code>${vis(v)}</code><span class="n">${n.toLocaleString()}件</span></div>`).join('')+(l.length>CAND_MAX?`<div class="cm">他 ${l.length-CAND_MAX} 件(入力で絞り込み)</div>`:'')}
 const updCand=el=>{const k=S.cards.find(x=>x.id==el.dataset.id),b=el.querySelector('.cl');if(k&&b)b.innerHTML=candHtml(k)};
+/* 対象の列の色(フィルターの選択中カード / 点検で選んだ列)。エラー・不備の橙/赤系と被らないティール */
+const TGC={bar:'#0d9488',hd:'rgba(13,148,136,.26)',hdAll:'rgba(13,148,136,.12)',body:'rgba(13,148,136,.10)'};
+/* 対象の列か。全列のとき、点検は「不備のある列」だけ(cols)、フィルターは全見出しを薄く */
+const tgHit=(t,c)=>t.col===c||(t.col<0&&!!t.cols&&t.cols.has(c));
+function tgtInfo(){if(!S.sh||$('#sb').classList.contains('hid'))return null;if(sbSec==='i'){const o=S.insp;if(o.col>=0)return{col:o.col};const cols=new Set();inspStat().col.forEach((a,c)=>{if(o.on.some((on,t)=>on&&a[t]))cols.add(c)});return{col:-1,cols}}if(sbSec==='q'){const k=actCardObj();return k?{col:k.col}:null}return null}
 const actCardObj=()=>S.cards.find(x=>x.id===S.actCard&&x.on)||null;
 const tgText=k=>k.col<0?'対象: 全列':`対象: ${esc(colLabel(k.col))}${S.hidden.has(k.col)?'(非表示中)':''}`;
 function setActCard(id){if(S.actCard===id)return;S.actCard=id;$$('#cards .qc').forEach(el=>el.classList.toggle('act',+el.dataset.id===id));renderTable()}
@@ -1043,10 +1047,9 @@ function inspFix(v,o){let s=v;
 function inspStat(){const sh=S.sh;if(sh.istat)return sh.istat;const o=S.insp,n=sh.ncols,col=Array.from({length:n},()=>[0,0,0]),tot=[0,0,0];
   for(const r of sh.all){const g=sh.grid[r];for(let c=0;c<n;c++){const v=g[c];if(v===''&&!sh.fcells.has(KEY(r,c)))continue;const k=inspCls(v,sh.fcells.has(KEY(r,c)),o);if(k.t){col[c][k.t-1]++;tot[k.t-1]++}}}
   return sh.istat={col,tot}}
-const inspHdr=c=>{if(!S.sh||!S.sh.fcells)return 0;const a=inspStat().col[c];return a?a[0]+a[1]+a[2]:0};
 const inspMark=s=>esc(s).replace(/ /g,'<span class="sp">␣</span>').replace(/\u3000/g,'<span class="sp">□</span>').replace(/\t/g,'<span class="sp">→</span>').replace(/\u00a0/g,'<span class="sp">⍽</span>').replace(/[\r\n\u000b\u000c\u2028\u2029]/g,'<span class="sp">⏎</span>').replace(new RegExp(IKC,'g'),'<span class="sp">∅</span>');
 const iBadge=(t,n,x)=>`<span class="ib t${t}${n===0?' z':''}">${x||IT[t].b}${n!=null?' '+n.toLocaleString():''}</span>`;
-function inspBadges(a){const s=a.map((n,t)=>S.insp.on[t]&&n?iBadge(t,n,'①②③'[t]):'').join('');return s||'<span class="ib ok">OK</span>'}
+function inspBadges(a){const s=a.map((n,t)=>S.insp.on[t]&&n?iBadge(t,n,IT[t].b):'').join('');return s||'<span class="ib ok">OK</span>'}
 function inspCands(){const sh=S.sh,o=S.insp,cols=o.col<0?Array.from({length:sh.ncols},(_,c)=>c):[o.col],m=new Map();
   for(const c of cols)for(const r of sh.all){const v=sh.grid[r][c],f=sh.fcells.has(KEY(r,c)),k=inspCls(v,f,o);
     if(!k.t&&!(o.ft==='all'&&v!==''))continue;
@@ -1061,34 +1064,35 @@ function inspPlan(){const sh=S.sh,o=S.insp,f=o.flt,cols=o.col<0?Array.from({leng
     if(f&&!(v===f.v&&f.col===o.col&&!f.f))continue;
     const k=inspCls(v,false,o);if(k.t!==1&&k.t!==2)continue;const nw=inspFix(v,o);if(nw!==v)items.push({r,c,nw})}
   return items}
-const goInsp=c=>{S.insp.col=c;S.insp.flt=null;S.insp.dd=false;showSec('i');setSbHid(false);syncRail();refreshView();renderInsp()};
 let inspSkip=false;
 function renderInsp(){const box=$('#si');if(!box)return;if(!S.sh){box.innerHTML='';return}
   const o=S.insp,st=inspStat(),sh=S.sh,cl=o.col<0?'全列':colLabel(o.col),cs=o.col<0?st.tot:st.col[o.col];
   const anyOn=o.on.some(Boolean),totN=st.tot.reduce((a,n,i)=>a+(o.on[i]?n:0),0);
   $('#iCnt').textContent=totN||'';
-  const itemRow=(i,opts)=>`<div class="iit t${i}${o.on[i]?'':' off'}"><label class="isw"><input type="checkbox" data-a="on" data-i="${i}" ${o.on[i]?'checked':''}><span class="sw"></span></label><div class="itx"><b>${'①②③'[i]} ${IT[i].n}</b><div class="d">${IT[i].d}</div></div>${o.on[i]?`<span class="ib t${i}${st.tot[i]?'':' z'}">${st.tot[i].toLocaleString()}</span>`:''}</div>${o.on[i]?`<div class="iop t${i}">${opts}</div>`:''}`;
+  const sum=[o.sym?'記号だけ: 含める':'記号だけ: 含めない',['空白','改行','制御文字'].filter((_,k)=>[o.gs.ws,o.gs.nl,o.gs.ct][k]).join('・')||'なし',o.fm==='all'?'数式すべて':'エラーのみ'];
+  const itemRow=(i,opts)=>`<div class="it t${i}${o.on[i]?'':' off'}"><div class="iit" title="${IT[i].d}"><b>${IT[i].n}</b><span class="ib t${i}${st.tot[i]?'':' z'}">${st.tot[i].toLocaleString()}</span><span class="sp1"></span><label class="isw"><input type="checkbox" data-a="on" data-i="${i}" ${o.on[i]?'checked':''} aria-label="${IT[i].n}"><span class="sw"></span></label></div>${o.on[i]?`<div class="iob"><button type="button" class="iosum" data-o="${i}" aria-expanded="${o.open[i]}">${o.open[i]?'▾':'▸'} オプション<em>${sum[i]}</em></button>${o.open[i]?`<div class="iop">${opts}</div>`:''}</div>`:''}</div>`;
   const ck=(a,k,t,tip)=>`<label title="${tip||''}"><input type="checkbox" data-a="${a}" ${k?'checked':''}>${t}</label>`;
-  const items=itemRow(0,ck('sym',o.sym,'記号だけのセルも含める(「-」「－」「―」「.」「?」)'))
-   +itemRow(1,`<div class="ol">乱れの種類</div>`+ck('gws',o.gs.ws,'空白','先頭・末尾の空白、連続する空白(半角・全角スペース、タブ、NBSP)')+ck('gnl',o.gs.nl,'改行','セル内の改行(修正すると空白1つに置換、前後の改行は削除)')+ck('gct',o.gs.ct,'制御文字','制御コード、ゼロ幅文字、BOM、方向制御文字、ソフトハイフン(修正すると削除)'))
-   +itemRow(2,`<div class="ol">数式の対象</div><label><input type="radio" name="ifm" data-a="fm" value="err" ${o.fm==='err'?'checked':''}>エラーのみ</label><label><input type="radio" name="ifm" data-a="fm" value="all" ${o.fm==='all'?'checked':''}>すべて</label>`);
+  const items=itemRow(0,ck('sym',o.sym,'記号だけも含める','「-」「－」「―」「.」「?」だけのセルも不要な入力にする'))
+   +itemRow(1,ck('gws',o.gs.ws,'空白','先頭・末尾の空白、連続する空白(半角・全角スペース、タブ、NBSP)')+ck('gnl',o.gs.nl,'改行','セル内の改行(修正すると空白1つに置換、前後の改行は削除)')+ck('gct',o.gs.ct,'制御文字','制御コード、ゼロ幅文字、BOM、方向制御文字、ソフトハイフン(修正すると削除)'))
+   +itemRow(2,`<label><input type="radio" name="ifm" data-a="fm" value="err" ${o.fm==='err'?'checked':''}>エラーのみ</label><label><input type="radio" name="ifm" data-a="fm" value="all" ${o.fm==='all'?'checked':''}>すべて</label>`);
   const opts=`<div class="iopt${o.col<0?' cur':''}" data-c="-1"><span class="nm">全列</span><span class="sp1"></span><span class="bs">${inspBadges(st.tot)}</span></div>`+Array.from({length:sh.ncols},(_,c)=>`<div class="iopt${o.col===c?' cur':''}" data-c="${c}"><span class="nm">${esc(colLabel(c))}</span><span class="sp1"></span><span class="bs">${inspBadges(st.col[c])}</span></div>`).join('');
   const l=anyOn?inspCands():[],shown=l.slice(0,MAXROWS);
-  const fl=[['bad','不備のみ']].concat(IT.map((t,i)=>o.on[i]?[i,`${'①②③'[i]} ${t.b}`]:null).filter(Boolean),o.col>=0?[['all','すべて']]:[]);
-  const rows=shown.map(e=>{const bd=!e.t?'<span class="ib ok">OK</span>':e.t===1?iBadge(0):e.t===2?iBadge(1,null,'不備:'+[e.g&1?'空白':'',e.g&2?'改行':'',e.g&4?'制御文字':''].filter(Boolean).join('・')):e.f&&!e.err?iBadge(2,null,'数式'):iBadge(2,null,'エラー');
+  const fl=[['bad','不備のみ']].concat(IT.map((t,i)=>o.on[i]?[i,t.b]:null).filter(Boolean),o.col>=0?[['all','すべて']]:[]);
+  const rows=shown.map(e=>{const bd=!e.t?'<span class="ib ok">OK</span>':e.t===1?iBadge(0):e.t===2?iBadge(1,null,[e.g&1?'空白':'',e.g&2?'改行':'',e.g&4?'制御文字':''].filter(Boolean).join('・')):e.f&&!e.err?iBadge(2,null,'数式'):iBadge(2,null,'エラー');
     return`<div class="icr${o.flt&&o.flt.key===e.key&&o.flt.col===o.col?' sel':''}" data-k="${esc(e.key)}"><code>${e.f?'<span class="fxm">ƒ</span> ':''}${e.v===''?'(空欄)':inspMark(e.v)}</code><span class="n">${e.n.toLocaleString()}件</span>${bd}</div>`}).join('');
   const plan=anyOn?inspPlan():[],fixable=plan.length;
   box.innerHTML=`<div class="ih"><b>点検</b><span class="sp1"></span><button id="iRe" title="現在の内容で点検し直します">再点検</button></div>
-   <div class="isec"><h4><span class="inum">1</span>点検項目<small>オン/オフで検知対象を切り替え</small></h4><div class="iitems">${items}</div></div>
-   <div class="isec"><h4><span class="inum">2</span>対象の列<small>バッジ=オンの項目の該当数</small></h4>
+   <div class="iitems">${items}</div>
+   <div class="isec"><h4>対象の列</h4>
     <div class="isel"><button id="iSb" class="isb" aria-haspopup="listbox"><span class="nm">${esc(cl)}</span><span class="sp1"></span><span class="bs">${inspBadges(cs)}</span><span>▾</span></button><div class="idd${o.dd?' on':''}" id="iDd">${opts}</div></div></div>
-   <div class="isec"><h4><span class="inum">3</span>候補一覧<small>値の内容とエラー状態</small></h4>
+   <div class="isec"><h4>候補一覧</h4>
     ${anyOn?`<div class="icl"><div class="ich"><div class="ifl">${fl.map(([k,t])=>`<button class="ifb${o.ft===k?' on':''}" data-f="${k}">${t}</button>`).join('')}</div><span class="sp1"></span><span class="n">${l.length.toLocaleString()}種類</span></div>
      ${o.flt?`<div class="iflt">絞り込み中: ${o.flt.v===''?'(空欄)':inspMark(o.flt.v)} <button id="iClr">解除</button></div>`:''}
      ${rows||'<div class="iem">該当する値はありません</div>'}${l.length>shown.length?`<div class="iem">先頭${MAXROWS}種類のみ表示</div>`:''}</div>
      <div class="ifoot"><button id="iFix" class="primary" ${fixable?'':'disabled'}>${fixable?`${o.flt?'選択した値':o.col<0?'全列':'この列'}の不備を修正(${fixable.toLocaleString()}セル)`:'修正できる不備はありません'}</button></div>
      ${o.on[2]&&cs[2]?'<div class="muted">数式エラーは確認のみです(数式セルは編集できません)</div>':''}`:'<div class="iem">点検項目をオンにしてください</div>'}</div>`}
 $('#si').addEventListener('click',e=>{const t=e.target,o=S.insp;
+  const so=t.closest('.iosum');if(so){const i=+so.dataset.o;o.open[i]=!o.open[i];renderInsp();return}
   if(t.id==='iSb'||t.closest('#iSb')){o.dd=!o.dd;renderInsp();return}
   const op=t.closest('.iopt');if(op){o.col=+op.dataset.c;o.flt=null;o.dd=false;S.toTop=1;refreshView();renderInsp();return}
   if(t.id==='iRe'){S.sh.istat=null;renderInsp();toast('再点検しました');return}
