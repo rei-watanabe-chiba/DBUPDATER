@@ -71,7 +71,7 @@ const STEPS = [
     run: async p => { await p.click('#iSb'); await p.waitForTimeout(300); await p.click('#iDd .iopt[data-c="8"]'); await p.waitForTimeout(300); await p.click('#si .icr'); await p.waitForTimeout(500); } },
   { screen: 'inspect', id: 'inspect-2b', title: '点検: 不備のみ表示', note: '点検画面ではツールバーの「先頭表示」が「不備のみ表示」に変わり、不備のあるセルを含む行だけを表示する(もう一度押すと全行)。',
     tag: '点検パネルを実装案Cに更新(対象=橙・不備=赤、黄色の実行ボタン)',
-    run: async p => { await p.click('#si .icr'); await p.click('#iClr'); await p.click('#tbar1 [data-act=inspon]'); await p.waitForTimeout(500); } },
+    run: async p => { await p.click('#iClr'); await p.click('#tbar1 [data-act=inspon]'); await p.waitForTimeout(500); } },
   { screen: 'inspect', id: 'inspect-3', title: '点検: 不備を修正', note: '一括変更と同じ作りの黄色い「修正を実行」ボタンで整える(取り消し可能)。数式エラーは確認のみ。',
     tag: '点検パネルを実装案Cに更新(対象=橙・不備=赤、黄色の実行ボタン)',
     run: async p => { await p.click('#tbar1 [data-act=inspon]'); await p.click('#iFix'); await p.waitForTimeout(500); } },
